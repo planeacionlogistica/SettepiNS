@@ -543,8 +543,13 @@ themeBtn.addEventListener('click', () => {
 const EXCLUIR_ID = 'GVE';
 const TOL_MIN = 60;
 
-const C_CONF = { idsrv:1, ruta:3, carro:7, tipo:9, planta:10, fecha:11, horario:12 };
-const C_CARTA = { planta:0, ruta:1, desc:2, tipo:4, idsrv:8, horario:11, carro:23, lun:16, mar:17, mie:18, jue:19, vie:20, sab:21, dom:22 };
+// Viajes Facturación (xlsx): id(0) id_servicio(1) business_unit(2) des(3) Tipo de Viaje(4)
+// ID Ruta(5) desc_adicional(6) car(7) status(8) shift(9) group(10) start_date(11) start_time(12)...
+const C_CONF = { idsrv:1, ruta:5, carro:7, tipo:4, planta:10, fecha:11, horario:12 };
+// Carta Operativa (csv): Planta(0) Ruta(1) Des Ruta(2) E/S(3) Tip Rut(4) Tur(5) Tip Ser.(6)
+// Operador(7) ID Servicio(8) ID Servicio Mae(9) D X Hr(10) Horario(11) H Ini(12) H Fin(13)
+// C X Hr(14) Carro(15) Desc. Adc(16) SL(17) SM(18) SR(19) SJ(20) SV(21) SS(22) SD(23) Km(24) V(25)
+const C_CARTA = { planta:0, ruta:1, desc:2, tipo:4, idsrv:8, horario:11, carro:15, lun:17, mar:18, mie:19, jue:20, vie:21, sab:22, dom:23 };
 
 let rawConf=null, rawCarta=null, _detalle=[], calculado=false;
 let _asigRows=[], _asigMap={};
