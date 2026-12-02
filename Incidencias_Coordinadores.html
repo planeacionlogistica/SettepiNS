@@ -2303,11 +2303,9 @@ function onCoordChange(){
   const pSel = document.getElementById('fPlanta');
   pSel.innerHTML = '<option value="">— Selecciona planta —</option>';
   if(!c) return;
-  // Si el coordinador está en el catálogo → filtramos por él.
-  // Si no (nombre escrito a mano) → mostramos TODAS las plantas del catálogo.
-  const enCatalogo = state.coordinadores.includes(c);
-  const filas = enCatalogo ? state.catalogo.filter(r=>r.coordinador===c) : state.catalogo;
-  const plantas = [...new Set(filas.map(r=>r.planta))].sort();
+  // Cualquier coordinador puede reportar en CUALQUIER planta:
+  // mostramos SIEMPRE todas las plantas del catálogo, sin filtrar por coordinador.
+  const plantas = [...new Set(state.catalogo.map(r=>r.planta))].sort();
   plantas.forEach(p=>{
     const o=document.createElement('option'); o.value=p; o.textContent=p; pSel.appendChild(o);
   });
@@ -2337,9 +2335,8 @@ function onPlantaChange(){
     carInput.placeholder='Primero elige planta';
     return;
   }
-  // Si el coord no está en el catálogo, filtramos rutas/carros sólo por planta.
-  const enCatalogo = state.coordinadores.includes(c);
-  const filas = state.catalogo.filter(r=> (enCatalogo ? r.coordinador===c : true) && r.planta===p);
+  // Rutas y carros se sugieren SÓLO por planta (cualquier coordinador puede usarlas).
+  const filas = state.catalogo.filter(r=> r.planta===p);
   const rutas = [...new Set(filas.map(r=>r.ruta).filter(Boolean))].sort();
   const carros= [...new Set(filas.map(r=>r.carro).filter(Boolean))].sort();
 
