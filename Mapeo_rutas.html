@@ -1109,6 +1109,32 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     white-space: nowrap;
   }
   #kpiBar .kpi:last-child { border-right: none; }
+  /* Botón para ocultar la barra de resumen (×) */
+  #kpiClose {
+    border: none; background: transparent; cursor: pointer;
+    font-size: 15px; color: #94a3b8; padding: 0 2px 0 6px;
+    align-self: center; line-height: 1; flex-shrink: 0;
+  }
+  #kpiClose:hover { color: #ef4444; }
+  #kpiBar.kpi-oculto { display: none; }
+  /* Chip flotante para volver a mostrar la barra */
+  #kpiToggle {
+    position: absolute;
+    top: 12px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 501;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.6);
+    box-shadow: var(--shadow-md);
+    border-radius: 12px;
+    padding: 7px 14px;
+    font-size: 13px; font-weight: 700; color: #0f172a;
+    cursor: pointer;
+    display: none; align-items: center; gap: 6px;
+  }
+  #kpiToggle:hover { background: #fff; }
+  body.kpi-oculto #kpiToggle { display: inline-flex; }
   #kpiBar .kpi-ico {
     width: 34px; height: 34px; border-radius: 9px;
     display: flex; align-items: center; justify-content: center;
@@ -2518,7 +2544,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         <div class="kpi-ico" style="background:#ede9fe;color:#6d28d9">🧬</div>
         <div class="kpi-body"><div class="kpi-num" id="kpiReing">0</div><div class="kpi-lbl">Reingenierías</div></div>
       </div>
+      <button id="kpiClose" title="Ocultar resumen">✕</button>
     </div>
+    <button id="kpiToggle" title="Mostrar resumen">📊 Resumen</button>
     <div id="map"></div>
 
     <!-- Panel flotante: Crear ruta punto por punto -->
@@ -4058,6 +4086,23 @@ async function _soltarArrastreTrazo(ev) {
   renderLista(document.getElementById('filtro').value);
   flashToast('✏ Trazo ajustado — arrastra el punto morado o clic derecho para borrarlo');
 }
+
+// Modo "Editar trazo": un clic sobre la línea agrega un punto morado (via-point)
+// justo donde se hizo clic. Luego ese punto se arrastra para cambiar por dónde
+// pasa la unidad. (Esta función faltaba y provocaba que el botón no respondiera.)
+async function agregarViaPoint(id, latlng) {
+  const r = rutas[id];
+  if (!r) return;
+  pushUndo();
+  if (!r.viaPoints) r.viaPoints = [];
+  const afterIdx = _indiceParadaTrasPunto(r, latlng);
+  r.viaPoints.push({ lat: latlng.lat, lng: latlng.lng, _afterIdx: afterIdx });
+  delete cacheCalles[id];
+  await dibujarRuta(id);
+  renderLista(document.getElementById('filtro').value);
+  flashToast('✏ Punto de trazo agregado — arrástralo para ajustar, clic derecho para borrarlo');
+}
+window.agregarViaPoint = agregarViaPoint;
 
 // Alternar "evitar pistas/casetas" para una ruta y recalcular su trazo
 async function toggleEvitarPeaje(id) {
@@ -5761,6 +5806,21 @@ map.on('click', (e) => {
   _addLatLng = e.latlng;
   abrirModalAgregar();
 });
+
+// --------- Ocultar / mostrar barra de resumen (KPIs) ---------
+(function initKpiToggle() {
+  const bar = document.getElementById('kpiBar');
+  const closeBtn = document.getElementById('kpiClose');
+  const showBtn = document.getElementById('kpiToggle');
+  function setOculto(oculto) {
+    document.body.classList.toggle('kpi-oculto', oculto);
+    if (bar) bar.classList.toggle('kpi-oculto', oculto);
+    try { localStorage.setItem('kpiBarOculto', oculto ? '1' : '0'); } catch (e) {}
+  }
+  if (closeBtn) closeBtn.addEventListener('click', () => setOculto(true));
+  if (showBtn) showBtn.addEventListener('click', () => setOculto(false));
+  try { if (localStorage.getItem('kpiBarOculto') === '1') setOculto(true); } catch (e) {}
+})();
 
 // --------- Botón Editar trazo (línea por donde pasa la unidad) ---------
 document.getElementById('btnEditarTrazo').addEventListener('click', async () => {
