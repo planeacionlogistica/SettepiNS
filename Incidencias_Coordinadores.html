@@ -1195,6 +1195,7 @@ const state = {
   step: 1,
   catalogo: [], // filas del Asignacion: {planta, ruta, coordinador, carro}
   coordinadores: [],
+  plantasMaster: [], // lista maestra de plantas/clientes (pestaña Inputs → columna CLIENTE)
   data: { coordinador:"", planta:"", ruta:"", carro:"", indicador:"", descripcion:"", foto:"", fotoName:"", fotoType:"" }
 };
 
@@ -1251,8 +1252,13 @@ async function loadCatalogo(){
         carro:     (r[iCarro]||"").trim()
       }));
 
-    // Coordinadores únicos
-    state.coordinadores = [...new Set(state.catalogo.map(r=>r.coordinador))].sort();
+    // Respaldo: coordinadores y plantas desde Asignacion (por si falla la pestaña Inputs)
+    state.coordinadores = [...new Set(state.catalogo.map(r=>r.coordinador).filter(Boolean))].sort();
+    state.plantasMaster = [...new Set(state.catalogo.map(r=>r.planta).filter(Boolean))].sort();
+
+    // Lista maestra oficial desde la pestaña "Inputs":
+    //   Plantas/clientes -> columna "CLIENTE"  ·  Coordinadores -> columna "COORDINADOR"
+    await loadInputs();
 
     // Cargar UI
     initUI();
@@ -1266,6 +1272,35 @@ async function loadCatalogo(){
           Verifica que el Sheet esté compartido como "Cualquiera con el enlace puede ver".</div>
         </div>
       </div>`;
+  }
+}
+
+/* ---------- LISTA MAESTRA DESDE LA PESTAÑA "Inputs" ---------- */
+/* Plantas (clientes) de la columna CLIENTE y coordinadores de la columna COORDINADOR.
+   Si la hoja Inputs no se puede leer, se conserva el respaldo tomado de Asignacion. */
+async function loadInputs(){
+  try{
+    const res = await fetch(`${GVIZ_BASE}&sheet=Inputs&t=${Date.now()}`);
+    if(!res.ok) return;
+    const csv = await res.text();
+    const rows = parseCSV(csv);
+    if(!rows.length) return;
+    const header = rows.shift().map(h=>h.trim().toLowerCase());
+    const iCliente = header.findIndex(h=>h==='cliente');
+    const iCoord   = header.findIndex(h=>h==='coordinador');
+
+    if(iCliente>=0){
+      const plantas = [...new Set(rows.map(r=>(r[iCliente]||'').trim()).filter(Boolean))]
+        .sort((a,b)=>a.localeCompare(b,'es'));
+      if(plantas.length) state.plantasMaster = plantas;
+    }
+    if(iCoord>=0){
+      const coords = [...new Set(rows.map(r=>(r[iCoord]||'').trim()).filter(Boolean))]
+        .sort((a,b)=>a.localeCompare(b,'es'));
+      if(coords.length) state.coordinadores = coords;
+    }
+  }catch(e){
+    console.warn('[Inputs] no se pudo leer la pestaña Inputs; uso Asignacion como respaldo:', e);
   }
 }
 
@@ -2304,8 +2339,8 @@ function onCoordChange(){
   pSel.innerHTML = '<option value="">— Selecciona planta —</option>';
   if(!c) return;
   // Cualquier coordinador puede reportar en CUALQUIER planta:
-  // mostramos SIEMPRE todas las plantas del catálogo, sin filtrar por coordinador.
-  const plantas = [...new Set(state.catalogo.map(r=>r.planta))].sort();
+  // el menú muestra SIEMPRE la lista maestra de plantas (pestaña Inputs → CLIENTE).
+  const plantas = state.plantasMaster;
   plantas.forEach(p=>{
     const o=document.createElement('option'); o.value=p; o.textContent=p; pSel.appendChild(o);
   });
@@ -2335,8 +2370,11 @@ function onPlantaChange(){
     carInput.placeholder='Primero elige planta';
     return;
   }
-  // Rutas y carros se sugieren SÓLO por planta (cualquier coordinador puede usarlas).
-  const filas = state.catalogo.filter(r=> r.planta===p);
+  // Rutas y carros se sugieren por planta. Como el menú de plantas viene de "Inputs"
+  // (ej. "BAN-BANAMEX") y Asignacion usa otro formato (ej. "BAN BANAMEX"), emparejamos
+  // por el CÓDIGO de planta (las primeras letras) para seguir sugiriendo ruta/carro.
+  const codP = plantaCode(p);
+  const filas = state.catalogo.filter(r=> plantaCode(r.planta)===codP);
   const rutas = [...new Set(filas.map(r=>r.ruta).filter(Boolean))].sort();
   const carros= [...new Set(filas.map(r=>r.carro).filter(Boolean))].sort();
 
@@ -2658,6 +2696,14 @@ function normDepto(s){
 
 function debounce(fn, ms){
   let t; return (...a)=>{clearTimeout(t); t=setTimeout(()=>fn(...a), ms);};
+}
+
+/* Código corto de planta: las primeras letras antes de un espacio o guión.
+   "BAN-BANAMEX" -> "BAN"; "BAN BANAMEX" -> "BAN"; "BAT-BRITISH..." -> "BAT".
+   Sirve para emparejar la lista de Inputs con las rutas/carros de Asignacion. */
+function plantaCode(s){
+  const m = String(s||'').trim().toUpperCase().match(/^[A-ZÑ]+/);
+  return m ? m[0] : String(s||'').trim().toUpperCase();
 }
 
 function resetForm(){
