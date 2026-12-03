@@ -511,6 +511,7 @@ nav{background:var(--navy);padding:0 26px;display:flex;align-items:center;height
 const SHEET_ID   = '1YZG92UT4EI8VbNoKy0Vm0mWrujTr-8mSccJHphswKeg';
 const SHEET_NAME = 'Flota';
 const ODDO_SHEET = 'Oddo';
+const ADBLU_SHEET = 'Cancelaciones Adblu';
 
 // URL del Web App de Apps Script (para editar Motivo / Fecha de ingreso).
 // OJO: si moviste de spreadsheet, este Web App debe re-publicarse apuntando a la hoja nueva.
@@ -777,10 +778,55 @@ function getOddoOrden(unitId){
   return open?{label:'Abierta',cls:'green',tip:'Oddo: '+original}:{label:'Abrir Orden',cls:'red',tip:'Oddo dice: '+original};
 }
 
+/* ── Cancelaciones AdBlue (hoja dedicada) ── */
+let ADBLU_ROWS=[], ADBLU_COLS={}, ADBLU_LOADED=false;
+function adbluDone(st){return /\bok\b|hecho|listo|realiz|cancel|termin|conclu|\bsi\b|\bs[ií]\b/i.test((st==null?'':st).toString());}
+async function loadAdblu(){
+  const candidates=[ADBLU_SHEET,'Cancelaciones Adblue','Cancelaciones AdBlue','Cancelaciones Ad Blue','Cancelacion Adblu','cancelaciones adblu','Cancelaciones adblu','Adblu','AdBlue'];
+  let rows=null;
+  for(const sn of candidates){
+    try{
+      const res=await fetch(csvUrl(sn));if(!res.ok)continue;
+      const text=await res.text();if(text.trim().startsWith('<'))continue;
+      const parsed=parseCSV(text);if(parsed&&parsed.length){rows=parsed;break;}
+    }catch(e){}
+  }
+  if(!rows){console.warn('Hoja "Cancelaciones Adblu" no disponible.');return;}
+  const hdrs=Object.keys(rows[0]);
+  const pick=(...cands)=>{for(const c of cands){const nc=low(c);const h=hdrs.find(x=>low(x)===nc);if(h)return h;}for(const c of cands){const nc=low(c);const h=hdrs.find(x=>low(x).includes(nc));if(h)return h;}return '';};
+  ADBLU_COLS={
+    id:pick('IDS','ID','economico','unidad'),
+    planta:pick('PLANTA','Cliente'),
+    gerente:pick('GERENTE','Gerente'),
+    marca:pick('MARCA','Marca'),
+    modelo:pick('MODELO','Modelo'),
+    estatus:pick('ESTATUS','Status','Estatus'),
+    fecha:pick('FECHA','Fecha'),
+    realizo:pick('REALIZO','Realizó','Realizo','Responsable'),
+  };
+  ADBLU_ROWS=rows.filter(r=>Object.values(r).some(v=>String(v).trim()));
+  ADBLU_LOADED=true;
+  console.log('Cancelaciones Adblu: '+ADBLU_ROWS.length+' registros');
+}
+function openAdbluModal(){
+  if(!ADBLU_LOADED||!ADBLU_ROWS.length){alert('No se encontró la hoja "Cancelaciones Adblu" o está vacía. Verifica que el nombre de la pestaña sea exactamente ese y que el Sheet sea público.');return;}
+  const A=ADBLU_COLS, units=ADBLU_ROWS;
+  const hechas=units.filter(u=>adbluDone(u[A.estatus])).length, pend=units.length-hechas;
+  const COL_AID ={key:'id',label:'IDS',getRaw:u=>u[A.id],render:u=>`<td style="font-weight:600;color:var(--ink)">${u[A.id]||'–'}</td>`};
+  const COL_APL ={key:'planta',label:'Cliente',getRaw:u=>A.planta?u[A.planta]:'',render:u=>`<td>${A.planta?((u[A.planta]||'–').toString().trim()):'–'}</td>`};
+  const COL_AGER={key:'gerente',label:'Gerente',getRaw:u=>A.gerente?u[A.gerente]:'',render:u=>`<td>${A.gerente?((u[A.gerente]||'').toString().trim()||'–'):'–'}</td>`};
+  const COL_AEST={key:'estatus',label:'Estatus',getRaw:u=>u[A.estatus],render:u=>{const raw=(u[A.estatus]||'').toString().trim();const done=adbluDone(raw);const col=done?'#1E874B':'#D97706';const txt=raw||(done?'OK':'Pendiente');return `<td><span class="estatus-pill" style="background:rgba(${hexToRgb(col)},.12);color:${col}">${txt}</span></td>`;}};
+  const COL_AFEC={key:'fecha',label:'Fecha',getRaw:u=>A.fecha?u[A.fecha]:'',render:u=>`<td>${A.fecha?((u[A.fecha]||'').toString().trim()||'<span style="color:var(--muted-2)">–</span>'):'–'}</td>`};
+  const COL_ARE ={key:'realizo',label:'Realizó',getRaw:u=>A.realizo?u[A.realizo]:'',render:u=>`<td>${A.realizo?((u[A.realizo]||'').toString().trim()||'<span style="color:var(--muted-2)">–</span>'):'–'}</td>`};
+  openModalGeneric('Cancelaciones AdBlue',`${units.length} registro${units.length!==1?'s':''} · ${hechas} hechas · ${pend} pendientes`,units,
+    [COL_AID,COL_APL,COL_AGER,COL_AEST,COL_AFEC,COL_ARE],'Cancelaciones AdBlue',
+    arr=>arr.slice().sort((a,b)=>{const da=adbluDone(a[A.estatus])?1:0,db=adbluDone(b[A.estatus])?1:0;if(da!==db)return da-db;return (a[A.planta]||'').toString().localeCompare((b[A.planta]||'').toString(),'es');}));
+}
+
 window.addEventListener('DOMContentLoaded',async()=>{
   const ov=document.getElementById('loadingOverlay');
   try{
-    const [flotaRes]=await Promise.all([fetch(csvUrl(SHEET_NAME)),loadInputs(),loadOddo()]);
+    const [flotaRes]=await Promise.all([fetch(csvUrl(SHEET_NAME)),loadInputs(),loadOddo(),loadAdblu()]);
     if(!flotaRes.ok)throw new Error('HTTP '+flotaRes.status+' — verifica que el Sheet sea público y la hoja se llame "Flota".');
     const rows=parseCSV(await flotaRes.text());
     if(!rows.length)throw new Error('Sin datos en hoja "Flota".');
@@ -827,8 +873,11 @@ function drawAlertas(rows){
   chips.push(
     {n:sinAyer, lbl:'sin movimiento ayer', col:'#C0392B', fn:"openSinMovAyerModal()"},
     {n:climaNo,  lbl:'clima por reparar',   col:'#D97706', fn:"openClimaModal('no')"},
-    {n:cor,      lbl:'en corralón',         col:'#C0392B', fn:"openKpiModal('corralon')"},
   );
+  if(ADBLU_LOADED){
+    const pend=ADBLU_ROWS.filter(u=>!adbluDone(u[ADBLU_COLS.estatus])).length;
+    chips.push({n:pend, lbl:'cancelaciones AdBlue pendientes', col:'#2563EB', fn:"openAdbluModal()"});
+  }
   document.getElementById('alertRow').innerHTML=chips.map(c=>
     `<div class="alert-chip" onclick="${c.fn}"><span class="ac-dot" style="background:${c.col}"></span><span class="ac-num" style="color:${c.col}">${c.n}</span><span>${c.lbl}</span><span class="ac-arrow">›</span></div>`
   ).join('');
@@ -1086,7 +1135,8 @@ const COL_ANIO  ={key:'anio',label:'Año',getRaw:u=>u[C.anio],render:u=>`<td cla
 const COL_JEFE  ={key:'jefe',label:'Jefe',getRaw:u=>u[C.jefe],render:u=>`<td>${(u[C.jefe]||'').trim()||'–'}</td>`};
 const COL_EST   ={key:'estatus',label:'Estatus',getRaw:u=>u[C.estatus],render:u=>{const cfg=getStatusCfg(u[C.estatus]);return `<td><span class="estatus-pill" style="background:rgba(${hexToRgb(cfg.col)},.12);color:${cfg.col}">${u[C.estatus]||'–'}</span></td>`;}};
 const DL_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
-const COL_DL    ={key:'_dl',label:'Info',sortable:false,align:'c',render:u=>{const id=(u[C.id]||'').toString().trim();return `<td style="text-align:center"><button class="row-dl" title="Descargar toda la información de esta unidad" onclick="exportUnitFull('${id.replace(/'/g,"\\'")}')">${DL_SVG}</button></td>`;}};
+function getRowId(u){return (u[C.id]||u['IDS']||u['ID']||u['id']||'').toString().trim();}
+const COL_DL    ={key:'_dl',label:'Info',sortable:false,align:'c',render:u=>{const id=getRowId(u);return `<td style="text-align:center"><button class="row-dl" title="Descargar toda la información de esta unidad" onclick="exportUnitFull('${id.replace(/'/g,"\\'")}')">${DL_SVG}</button></td>`;}};
 
 function openModalGeneric(title,sub,units,cols,exportTitle,defaultSort){
   document.getElementById('modalTitle').textContent=title;
