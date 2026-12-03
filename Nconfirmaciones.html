@@ -68,6 +68,8 @@
   .kpi .v{font-size:23px;font-weight:750;letter-spacing:-.02em;line-height:1.1}
   .kpi .l{font-size:11.5px;color:var(--text-2);margin-top:4px;font-weight:600}
   .kpi .s{font-size:11px;color:var(--text-3);margin-top:2px}
+  .kdelta{font-size:11.5px;font-weight:800;margin-top:7px;padding-top:6px;border-top:1px dashed var(--border);font-variant-numeric:tabular-nums}
+  .kdelta .kvs{color:var(--text-3);font-weight:600}
   .kpi.accent-good .v{color:var(--good)} .kpi.accent-crit .v{color:var(--critical)} .kpi.accent-blue .v{color:var(--accent-text)}
   .kpi.accent-blue{border-color:color-mix(in srgb,var(--lime) 40%,var(--border))}
 
@@ -346,6 +348,21 @@ function pass(r,ignore){
   if(ignore!=='gerente'&&F.gerente>=0&&coordGer[r[1]]!==F.gerente)return false;
   return true;
 }
+// Mismos filtros pero ignorando la semana (para comparar semana vs semana anterior)
+function passNoWeek(r){
+  if(F.sh!=='all'&&r[3]!==F.sh)return false;
+  if(F.planta>=0&&r[0]!==F.planta)return false;
+  if(F.coord>=0&&r[1]!==F.coord)return false;
+  if(F.jefe>=0&&coordJefe[r[1]]!==F.jefe)return false;
+  if(F.gerente>=0&&coordGer[r[1]]!==F.gerente)return false;
+  return true;
+}
+function computeStats(rws){
+  const conf=rws.filter(r=>r[4]!==2);
+  const total=rws.length,nConf=conf.length,nSin=total-nConf;
+  const beforeN=conf.filter(r=>r[5]>=0).length, lateN=conf.filter(r=>r[5]<0).length;
+  return {total,nConf,nSin,rate:pct(nConf,total),pOk:pct(beforeN,nConf),med:median(conf.map(r=>r[5])),pLate:pct(lateN,nConf),lateN,beforeN};
+}
 
 function render(){
   const sub=rows.filter(r=>pass(r));
@@ -354,17 +371,26 @@ function render(){
   const total=sub.length,nConf=conf.length,nSin=total-nConf;
   const late=conf.filter(r=>r[5]<0).length, med=median(ants);
   const before=conf.filter(r=>r[5]>=0).length;
+  // comparación semana vs semana anterior
+  let prev=null, prevWeek=null;
+  if(F.sem!=='all'){ const pw=String(Number(F.sem)-1);
+    if(sems.includes(pw)){ prevWeek=pw; prev=computeStats(rows.filter(r=>passNoWeek(r)&&r[2]===pw)); } }
+  function dl(cv,pv,unit,hb){ if(prev===null||cv===null||pv===null||pv===undefined)return '';
+    const d=cv-pv, good=hb?d>=0:d<=0, ar=d>0?'▲':d<0?'▼':'■';
+    const col=Math.abs(d)<1e-9?'var(--text-3)':good?'var(--good)':'var(--critical)';
+    const dec=unit==='pts'?1:0, u=unit==='pts'?' pts':unit;
+    return `<div class="kdelta" style="color:${col}">${ar} ${d>0?'+':''}${fmt(d,dec)}${u} <span class="kvs">vs Sem ${prevWeek}</span></div>`; }
   const kpis=[
-    {v:fmt(total),l:'Servicios',s:'en la selección',key:'total'},
-    {v:fmt(nConf),l:'Confirmados',s:fmt(pct(nConf,total),1)+'% del total',cls:'accent-good',key:'conf'},
-    {v:fmt(nSin),l:'Sin confirmar',s:fmt(pct(nSin,total),1)+'% del total',cls:'accent-crit',key:'sin'},
-    {v:fmt(pct(nConf,total),1)+'%',l:'% Confirmación',s:'confirmados / total'},
-    {v:fmt(pct(before,nConf),1)+'%',l:'% A tiempo',s:'antes del inicio · métrica de calificación',cls:'accent-blue',key:'atiempo'},
-    {v:med===null?'—':fmt(med,0)+"'",l:'Mediana anticipación',s:'min antes del inicio'},
-    {v:fmt(pct(late,nConf),1)+'%',l:'Después del inicio',s:fmt(late)+' tardías',cls:'accent-crit',key:'late'},
+    {v:fmt(total),l:'Servicios',s:'en la selección',key:'total',d:dl(total,prev&&prev.total,'',true)},
+    {v:fmt(nConf),l:'Confirmados',s:fmt(pct(nConf,total),1)+'% del total',cls:'accent-good',key:'conf',d:dl(nConf,prev&&prev.nConf,'',true)},
+    {v:fmt(nSin),l:'Sin confirmar',s:fmt(pct(nSin,total),1)+'% del total',cls:'accent-crit',key:'sin',d:dl(nSin,prev&&prev.nSin,'',false)},
+    {v:fmt(pct(nConf,total),1)+'%',l:'% Confirmación',s:'confirmados / total',d:dl(pct(nConf,total),prev&&prev.rate,'pts',true)},
+    {v:fmt(pct(before,nConf),1)+'%',l:'% A tiempo',s:'antes del inicio · calificación',cls:'accent-blue',key:'atiempo',d:dl(pct(before,nConf),prev&&prev.pOk,'pts',true)},
+    {v:med===null?'—':fmt(med,0)+"'",l:'Mediana anticipación',s:'min antes del inicio',d:dl(med,prev&&prev.med,"'",true)},
+    {v:fmt(pct(late,nConf),1)+'%',l:'Después del inicio',s:fmt(late)+' tardías',cls:'accent-crit',key:'late',d:dl(pct(late,nConf),prev&&prev.pLate,'pts',false)},
   ];
   document.getElementById('kpis').innerHTML=kpis.map(k=>
-    `<div class="kpi ${k.cls||''} ${k.key?'clickable':''}" ${k.key?`data-kpi="${k.key}"`:''}><div class="v">${k.v}</div><div class="l">${k.l}</div><div class="s">${k.s}</div></div>`).join('');
+    `<div class="kpi ${k.cls||''} ${k.key?'clickable':''}" ${k.key?`data-kpi="${k.key}"`:''}><div class="v">${k.v}</div><div class="l">${k.l}</div><div class="s">${k.s}</div>${k.d||''}</div>`).join('');
   document.querySelectorAll('.kpi.clickable').forEach(el=>el.onclick=()=>{
     const k=el.dataset.kpi, svc=subsetByKey(k).sort((a,b)=>(a[5]??1e9)-(b[5]??1e9));
     const T={total:'Todos los servicios',conf:'Servicios confirmados',sin:'Servicios sin confirmar',late:'Confirmados DESPUÉS del inicio',atiempo:'Confirmados a tiempo (antes del inicio)'};
