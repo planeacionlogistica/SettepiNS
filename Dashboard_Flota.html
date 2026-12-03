@@ -512,6 +512,7 @@ const SHEET_ID   = '1YZG92UT4EI8VbNoKy0Vm0mWrujTr-8mSccJHphswKeg';
 const SHEET_NAME = 'Flota';
 const ODDO_SHEET = 'Oddo';
 const ADBLU_SHEET = 'Cancelaciones Adblu';
+const GOB_SHEET = 'Gobernaciones';
 
 // URL del Web App de Apps Script (para editar Motivo / Fecha de ingreso).
 // OJO: si moviste de spreadsheet, este Web App debe re-publicarse apuntando a la hoja nueva.
@@ -823,10 +824,43 @@ function openAdbluModal(){
     arr=>arr.slice().sort((a,b)=>{const da=adbluDone(a[A.estatus])?1:0,db=adbluDone(b[A.estatus])?1:0;if(da!==db)return da-db;return (a[A.planta]||'').toString().localeCompare((b[A.planta]||'').toString(),'es');}));
 }
 
+/* ── Gobernaciones: cruza la flota con la "Fecha de ajuste velocidad" ── */
+let GOB_MAP={}, GOB_LOADED=false;
+async function loadGob(){
+  const candidates=[GOB_SHEET,'gobernaciones','Gobernacion','Gobernaciónes','Gobernaciones '];
+  let rows=null;
+  for(const sn of candidates){
+    try{
+      const res=await fetch(csvUrl(sn));if(!res.ok)continue;
+      const text=await res.text();if(text.trim().startsWith('<'))continue;
+      const parsed=parseCSV(text);if(parsed&&parsed.length){rows=parsed;break;}
+    }catch(e){}
+  }
+  if(!rows){console.warn('Hoja "Gobernaciones" no disponible.');return;}
+  const hdrs=Object.keys(rows[0]);
+  const pick=(...cands)=>{for(const c of cands){const nc=low(c);const h=hdrs.find(x=>low(x)===nc);if(h)return h;}for(const c of cands){const nc=low(c);const h=hdrs.find(x=>low(x).includes(nc));if(h)return h;}return '';};
+  const idCol=pick('Vehicle ID','VehicleID','IDS','ID','ID Vehicle','economico','unidad');
+  const fecCol=pick('Fecha de ajuste velocidad','Fecha de ajuste de velocidad','Fecha ajuste velocidad','Fecha de ajuste','Fecha ajuste','ajuste de velocidad','ajuste velocidad');
+  if(!idCol||!fecCol){console.warn('Gobernaciones: columnas no detectadas',{idCol,fecCol});return;}
+  rows.forEach(r=>{const id=(r[idCol]||'').toString().trim();if(id)GOB_MAP[id]=(r[fecCol]||'').toString().trim();});
+  GOB_LOADED=true;
+  console.log('Gobernaciones cargado: '+Object.keys(GOB_MAP).length+' unidades');
+}
+function getGobFecha(id){const k=String(id||'').trim();return GOB_LOADED&&Object.prototype.hasOwnProperty.call(GOB_MAP,k)?(GOB_MAP[k]||''):'';}
+function openGobModal(){
+  if(!GOB_LOADED){alert('No se encontró la hoja "Gobernaciones" o sus columnas (Vehicle ID / Fecha de ajuste velocidad). Verifica el nombre de la pestaña y que el Sheet sea público.');return;}
+  const units=DATA.slice();
+  const conFecha=units.filter(u=>getGobFecha(u[C.id])!=='').length, sinFecha=units.length-conFecha;
+  const COL_GOBFEC={key:'gobfec',label:'Fecha ajuste velocidad',getRaw:u=>getGobFecha(u[C.id]),render:u=>{const f=getGobFecha(u[C.id]);return f?`<td class="mono" style="font-weight:600;color:#0E7490">${f}</td>`:`<td style="color:var(--muted-2)">Sin ajuste</td>`;}};
+  openModalGeneric('Gobernaciones · ajuste de velocidad',`${units.length} unidades · ${conFecha} con fecha · ${sinFecha} sin ajuste`,units,
+    [COL_ID,COL_CLI,COL_JEFE,COL_MM,COL_ANIO,COL_GOBFEC,COL_EST],'Gobernaciones',
+    arr=>arr.slice().sort((a,b)=>{const fa=getGobFecha(a[C.id])?1:0,fb=getGobFecha(b[C.id])?1:0;if(fa!==fb)return fa-fb;return (a[C.cliente]||'').toString().localeCompare((b[C.cliente]||'').toString(),'es');}));
+}
+
 window.addEventListener('DOMContentLoaded',async()=>{
   const ov=document.getElementById('loadingOverlay');
   try{
-    const [flotaRes]=await Promise.all([fetch(csvUrl(SHEET_NAME)),loadInputs(),loadOddo(),loadAdblu()]);
+    const [flotaRes]=await Promise.all([fetch(csvUrl(SHEET_NAME)),loadInputs(),loadOddo(),loadAdblu(),loadGob()]);
     if(!flotaRes.ok)throw new Error('HTTP '+flotaRes.status+' — verifica que el Sheet sea público y la hoja se llame "Flota".');
     const rows=parseCSV(await flotaRes.text());
     if(!rows.length)throw new Error('Sin datos en hoja "Flota".');
@@ -877,6 +911,10 @@ function drawAlertas(rows){
   if(ADBLU_LOADED){
     const pend=ADBLU_ROWS.filter(u=>!adbluDone(u[ADBLU_COLS.estatus])).length;
     chips.push({n:pend, lbl:'cancelaciones AdBlue pendientes', col:'#2563EB', fn:"openAdbluModal()"});
+  }
+  if(GOB_LOADED){
+    const sinAjuste=rows.filter(r=>getGobFecha(r[C.id])==='').length;
+    chips.push({n:sinAjuste, lbl:'gobernaciones sin ajuste', col:'#0E7490', fn:"openGobModal()"});
   }
   document.getElementById('alertRow').innerHTML=chips.map(c=>
     `<div class="alert-chip" onclick="${c.fn}"><span class="ac-dot" style="background:${c.col}"></span><span class="ac-num" style="color:${c.col}">${c.n}</span><span>${c.lbl}</span><span class="ac-arrow">›</span></div>`
