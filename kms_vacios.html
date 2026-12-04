@@ -173,9 +173,50 @@ h1, h2, h3, .num, .card h2, .ger-stat .num, .rango-card .num, .ideal-kpi .num,
 .side-select:focus { border-color:#a3e635; }
 .side-select option { background:#0f172a; color:#fff; }
 
+/* ========== UN CHIPS ========== */
+.un-chips { display:flex; flex-direction:column; gap:6px; }
+.un-chip {
+  display:flex; align-items:center; gap:8px;
+  padding:7px 10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  border-radius:8px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0.3px;
+  color:#94a3b8;
+  cursor:pointer;
+  transition:all 0.15s;
+  user-select:none;
+}
+.un-chip:hover { border-color:#64748b; color:#cbd5e1; }
+.un-chip.active {
+  background:rgba(163,230,53,0.08);
+  border-color:rgba(163,230,53,0.5);
+  color:#e2e8f0;
+}
+.un-chip.active .un-chip-dot {
+  background:var(--un-color, #86efac);
+  box-shadow:0 0 6px var(--un-color, #86efac);
+}
+.un-chip-dot {
+  width:8px; height:8px; border-radius:50%;
+  background:#475569;
+  flex-shrink:0;
+  transition:all 0.15s;
+}
+.un-chip-check {
+  margin-left:auto;
+  opacity:0;
+  color:#a3e635;
+  font-weight:900;
+  transition:opacity 0.15s;
+}
+.un-chip.active .un-chip-check { opacity:1; }
+
 /* ========== STATUS ========== */
 .side-status {
-  margin:0 12px 12px;
+  margin:0 12px 8px;
   padding:10px 14px;
   background:rgba(30,41,59,0.6);
   border:1px solid rgba(148,163,184,0.15);
@@ -185,6 +226,25 @@ h1, h2, h3, .num, .card h2, .ger-stat .num, .rango-card .num, .ideal-kpi .num,
   color:#cbd5e1;
   font-weight:600;
 }
+.side-reload-btn {
+  margin:0 12px 12px;
+  padding:7px 12px;
+  background:rgba(163,230,53,0.08);
+  border:1px solid rgba(163,230,53,0.3);
+  border-radius:8px;
+  color:#a3e635;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0.3px;
+  cursor:pointer;
+  width:calc(100% - 24px);
+  transition: all 0.15s;
+}
+.side-reload-btn:hover {
+  background:rgba(163,230,53,0.18);
+  border-color:rgba(163,230,53,0.5);
+}
+.side-reload-btn:active { transform: translateY(1px); }
 .side-status-dot {
   width:8px; height:8px; border-radius:50%;
   background:#f59e0b;
@@ -219,15 +279,14 @@ h1, h2, h3, .num, .card h2, .ger-stat .num, .rango-card .num, .ideal-kpi .num,
 /* ========== LOADER CENTRADO (overlay con card KM VACÍO) ========== */
 .loader-overlay {
   position:fixed; inset:0; z-index:99999;
-  background:radial-gradient(ellipse at center, rgba(15,23,42,0.92) 0%, rgba(2,6,23,0.96) 100%);
-  backdrop-filter:blur(6px);
+  background:radial-gradient(ellipse at center, rgba(15,23,42,0.85) 0%, rgba(2,6,23,0.94) 100%);
+  backdrop-filter:blur(4px);
   display:flex; align-items:center; justify-content:center;
-  animation:loaderFadeIn 0.25s ease-out;
-  padding:20px;
+  animation:loaderFadeIn 0.2s ease-out;
 }
 .loader-overlay.hidden { display:none; }
 .loader-overlay.fade-out {
-  animation:loaderFadeOut 0.4s ease-out forwards;
+  animation:loaderFadeOut 0.3s ease-out forwards;
 }
 @keyframes loaderFadeIn {
   from { opacity:0; }
@@ -238,120 +297,62 @@ h1, h2, h3, .num, .card h2, .ger-stat .num, .rango-card .num, .ideal-kpi .num,
   to   { opacity:0; visibility:hidden; }
 }
 
-/* Card central con glassmorphism sutil */
-.loader-card {
-  display:flex; flex-direction:column; align-items:center;
-  gap:24px;
-  padding:48px 60px;
-  background:rgba(30,41,59,0.5);
-  border:1px solid rgba(163,230,53,0.18);
-  border-radius:20px;
-  box-shadow:
-    0 20px 60px rgba(0,0,0,0.4),
-    0 0 80px rgba(163,230,53,0.08),
-    inset 0 1px 0 rgba(255,255,255,0.05);
-  min-width:360px;
-  max-width:420px;
-  text-align:center;
-  animation:loaderCardIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+/* Pequeño contenedor: spinner circular + un texto discreto debajo */
+.loader-mini {
+  display:flex; flex-direction:column; align-items:center; gap:14px;
+  animation:loaderCardIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes loaderCardIn {
-  from { opacity:0; transform:translateY(14px) scale(0.97); }
-  to   { opacity:1; transform:translateY(0) scale(1); }
+  from { opacity:0; transform:scale(0.92); }
+  to   { opacity:1; transform:scale(1); }
 }
 
-/* Brand */
-.loader-brand {
-  display:flex; flex-direction:column; align-items:center; gap:6px;
-}
-.loader-brand-title {
-  font-size:36px;
-  font-weight:900;
-  color:#a3e635;
-  letter-spacing:4px;
-  line-height:1;
-  text-shadow:
-    0 0 24px rgba(163,230,53,0.4),
-    0 0 48px rgba(163,230,53,0.2);
-  font-family:'Inter', sans-serif;
-  animation:loaderGlow 2.5s ease-in-out infinite;
-}
-@keyframes loaderGlow {
-  0%, 100% { text-shadow:0 0 24px rgba(163,230,53,0.4), 0 0 48px rgba(163,230,53,0.2); }
-  50%      { text-shadow:0 0 32px rgba(163,230,53,0.6), 0 0 64px rgba(163,230,53,0.35); }
-}
-.loader-brand-sub {
-  font-size:9.5px;
-  font-weight:700;
-  color:#64748b;
-  letter-spacing:3.5px;
-  text-transform:uppercase;
-  font-family:'Inter', sans-serif;
-}
-
-/* Barra de progreso indefinida minimalista */
-.loader-progress {
-  width:100%;
-  height:3px;
-  background:rgba(163,230,53,0.08);
-  border-radius:2px;
-  overflow:hidden;
+/* SPINNER CIRCULAR */
+.loader-spinner {
+  width:52px; height:52px;
+  border-radius:50%;
+  border:3px solid rgba(163,230,53,0.15);
+  border-top-color:#a3e635;
+  border-right-color:#a3e635;
+  animation:loaderSpin 0.9s linear infinite;
+  box-shadow:0 0 20px rgba(163,230,53,0.25);
   position:relative;
 }
-.loader-progress-bar {
-  position:absolute; top:0; left:0; bottom:0;
-  width:40%;
-  background:linear-gradient(90deg, transparent 0%, #a3e635 50%, transparent 100%);
-  border-radius:2px;
-  box-shadow:0 0 12px rgba(163,230,53,0.5);
-  animation:loaderBar 1.4s ease-in-out infinite;
+.loader-spinner::after {
+  content:'';
+  position:absolute; inset:7px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(163,230,53,0.15) 0%, transparent 70%);
 }
-@keyframes loaderBar {
-  0%   { left:-40%; }
-  100% { left:100%; }
+@keyframes loaderSpin {
+  to { transform:rotate(360deg); }
 }
 
-/* Textos */
+/* Texto compacto debajo del spinner */
 .loader-text {
   color:#fff;
-  font-size:13px;
-  font-weight:800;
-  letter-spacing:1.2px;
-  text-transform:uppercase;
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:0.5px;
   font-family:'Inter', sans-serif;
-  margin-top:-4px;
+  text-align:center;
+  max-width:260px;
+  line-height:1.3;
+  opacity:0.9;
 }
 .loader-sub {
-  color:#94a3b8;
-  font-size:11px;
+  color:#64748b;
+  font-size:10px;
   font-weight:500;
   letter-spacing:0.3px;
   font-family:'Inter', sans-serif;
-  margin-top:-18px;
-  line-height:1.4;
-}
-
-/* Tres puntos pulsantes decorativos (ritmo) */
-.loader-dots {
-  display:flex; gap:6px; align-items:center;
-  margin-top:-4px;
-}
-.loader-dots span {
-  width:6px; height:6px; border-radius:50%;
-  background:#a3e635;
-  opacity:0.3;
-  animation:loaderDot 1.4s ease-in-out infinite;
-}
-.loader-dots span:nth-child(1) { animation-delay:0s; }
-.loader-dots span:nth-child(2) { animation-delay:0.2s; }
-.loader-dots span:nth-child(3) { animation-delay:0.4s; }
-@keyframes loaderDot {
-  0%, 60%, 100% { opacity:0.3; transform:scale(1); }
-  30%           { opacity:1;   transform:scale(1.3); box-shadow:0 0 8px rgba(163,230,53,0.6); }
+  text-align:center;
+  max-width:260px;
+  margin-top:-10px;
 }
 
 @media (max-width: 500px) {
-  .loader-card { min-width:auto; padding:36px 32px; width:100%; }
+  .loader-mini { gap:12px; }
   .loader-brand-title { font-size:28px; letter-spacing:3px; }
 }
 
@@ -1712,6 +1713,27 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
   display:flex; gap:10px; flex-wrap:wrap;
 }
 .alt-info-detalles b { color:#0f172a; font-weight:600; }
+.alt-warn-cerca {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: inline-flex; align-items: center; gap: 3px;
+}
+.alt-info-cerca {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  display: inline-flex; align-items: center; gap: 3px;
+}
 .alt-info-ruta {
   font-size:11px; color:#475569;
   margin-top:2px;
@@ -2333,6 +2355,85 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
   font-weight:800;
 }
 
+/* Rotación N grande (5-6 operadores) */
+.swap-item.swap-is-rotn {
+  background: linear-gradient(to right, #eef2ff 0%, #fff 60%);
+  border-left-width: 5px !important;
+  border-left-color: #6366f1 !important;
+}
+.swap-badge.rotn {
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: #fff !important;
+  font-weight: 700;
+}
+.rot-n-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.rot-n-op {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #e0e7ff;
+  border-radius: 8px;
+  background: #fff;
+  position: relative;
+}
+.rot-n-pos {
+  flex: 0 0 26px;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+}
+.rot-n-info { flex: 1; min-width: 0; }
+.rot-n-nombre {
+  font-weight: 700;
+  font-size: 13px;
+  color: #0f172a;
+  margin-bottom: 3px;
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+}
+.rot-n-detalle {
+  font-size: 10.5px;
+  color: #64748b;
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 2px;
+}
+.rot-n-detalle b { color: #0f172a; font-weight: 600; }
+.rot-n-ruta {
+  font-size: 11px;
+  color: #475569;
+  margin-bottom: 3px;
+}
+.rot-n-ruta .strike { text-decoration: line-through; color: #94a3b8; }
+.rot-n-ruta .arrow { color: #6366f1; font-weight: 800; margin: 0 4px; }
+.rot-n-ruta b { color: #0f172a; }
+.rot-n-km {
+  font-size: 11.5px;
+  color: #334155;
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+}
+.rot-n-diff {
+  font-weight: 700;
+  font-size: 10.5px;
+  margin-left: 4px;
+}
+.rot-n-rescue {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
 /* Borde izquierdo de las tarjetas según categoría */
 .swap-item.swap-cat-excelente { border-left:4px solid #7c3aed; }
 .swap-item.swap-cat-excelente_medio { border-left:4px solid #f59e0b; }
@@ -2873,41 +2974,85 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
   border:1px solid #e2e8f0;
 }
 
-/* KPIs del tab Cuadrantes: Total / Activos / Inactivos / Sin dato */
+/* KPIs del tab Cuadrantes: Total / 🟢 Verdes / 🟡 Amarillos / 🔴 Rojos — todos clickeables */
 .cuad-kpis {
   display:grid; grid-template-columns:repeat(4, 1fr);
   gap:10px; margin-bottom:14px;
 }
 .cuad-kpi {
-  background:#fff; padding:12px 16px; border-radius:12px;
+  background:#fff; padding:11px 15px; border-radius:11px;
   box-shadow:0 1px 3px rgba(15,23,42,0.06);
   border-left:4px solid #0f172a;
   cursor:pointer;
   transition:all 0.15s;
   position:relative;
+  display:flex; flex-direction:column;
+  user-select:none;
 }
 .cuad-kpi:hover {
   transform:translateY(-1px);
-  box-shadow:0 4px 12px rgba(15,23,42,0.09);
+  box-shadow:0 4px 12px rgba(15,23,42,0.1);
 }
 .cuad-kpi.active {
-  box-shadow:0 0 0 2px #0f172a, 0 4px 12px rgba(15,23,42,0.15);
+  box-shadow:0 0 0 2px currentColor, 0 4px 14px rgba(15,23,42,0.18);
+  transform:translateY(-1px);
+}
+.cuad-kpi-head {
+  display:flex; align-items:center; gap:5px;
+  margin-bottom:5px;
+}
+.cuad-kpi-icon { font-size:13px; line-height:1; }
+.cuad-kpi .lbl {
+  font-size:9.5px; color:#64748b;
+  text-transform:uppercase; letter-spacing:0.6px;
+  font-weight:800;
 }
 .cuad-kpi .num {
-  font-size:28px; font-weight:800;
+  font-size:26px; font-weight:900;
   line-height:1; letter-spacing:-0.8px;
   color:#0f172a;
 }
-.cuad-kpi .lbl {
-  font-size:10px; color:#94a3b8;
-  text-transform:uppercase; letter-spacing:0.7px;
-  font-weight:700; margin-top:4px;
-}
 .cuad-kpi .sub {
   font-size:10px; color:#64748b;
-  margin-top:3px; font-weight:500;
+  margin-top:4px; font-weight:500;
+  letter-spacing:-0.1px;
 }
-.cuad-kpi.total   { border-left-color:#0f172a; }
+
+/* Variantes de color */
+.cuad-kpi.total {
+  border-left-color:#0f172a;
+  color:#0f172a;
+}
+.cuad-kpi.total .num { color:#0f172a; }
+
+.cuad-kpi.verdes {
+  border-left-color:#16a34a;
+  background:linear-gradient(135deg, #f0fdf4 0%, #ffffff 60%);
+  color:#16a34a;
+}
+.cuad-kpi.verdes .num  { color:#166534; }
+.cuad-kpi.verdes .lbl  { color:#166534; }
+.cuad-kpi.verdes.active { box-shadow:0 0 0 2px #16a34a, 0 4px 14px rgba(22,163,74,0.25); }
+
+.cuad-kpi.amarillos {
+  border-left-color:#f59e0b;
+  background:linear-gradient(135deg, #fefce8 0%, #ffffff 60%);
+  color:#f59e0b;
+}
+.cuad-kpi.amarillos .num  { color:#854d0e; }
+.cuad-kpi.amarillos .lbl  { color:#854d0e; }
+.cuad-kpi.amarillos.active { box-shadow:0 0 0 2px #f59e0b, 0 4px 14px rgba(245,158,11,0.28); }
+
+.cuad-kpi.rojos {
+  border-left-color:#dc2626;
+  background:linear-gradient(135deg, #fef2f2 0%, #ffffff 60%);
+  color:#dc2626;
+}
+.cuad-kpi.rojos .num  { color:#991b1b; }
+.cuad-kpi.rojos .lbl  { color:#991b1b; }
+.cuad-kpi.rojos.active { box-shadow:0 0 0 2px #dc2626, 0 4px 14px rgba(220,38,38,0.28); }
+
+/* Compatibilidad con clases antiguas (si quedan) */
 .cuad-kpi.activos { border-left-color:#16a34a; background:#f0fdf4; }
 .cuad-kpi.activos .num { color:#166534; }
 .cuad-kpi.inactivos { border-left-color:#dc2626; background:#fef2f2; }
@@ -2957,6 +3102,101 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
   box-shadow:0 4px 20px rgba(15,23,42,0.15);
   border:1px solid rgba(15,23,42,0.08);
 }
+/* Sección "Viajes facturación" dentro de popups de casitas */
+.fact-pop-wrap {
+  background:#faf5ff;
+  border:1px solid #e9d5ff;
+  border-radius:8px;
+  padding:7px 9px;
+  margin-top:6px;
+}
+.fact-pop-header {
+  display:flex; align-items:center; gap:6px;
+  margin-bottom:6px;
+  padding-bottom:5px;
+  border-bottom:1px solid #e9d5ff;
+}
+.fact-pop-icon { font-size:13px; }
+.fact-pop-title {
+  flex:1;
+  font-size:10.5px; font-weight:800;
+  color:#581c87;
+  letter-spacing:0.5px;
+  text-transform:uppercase;
+}
+.fact-pop-badge {
+  background:#7c3aed; color:#fff;
+  padding:1px 6px; border-radius:8px;
+  font-size:9px; font-weight:800;
+  letter-spacing:0.3px;
+  white-space:nowrap;
+}
+.fact-pop-days {
+  max-height:220px; overflow-y:auto;
+  padding-right:2px;
+  display:flex; flex-direction:column; gap:5px;
+}
+.fact-pop-days::-webkit-scrollbar { width:5px; }
+.fact-pop-days::-webkit-scrollbar-thumb { background:#c4b5fd; border-radius:3px; }
+.fact-pop-day {
+  background:#fff;
+  border:1px solid #e9d5ff;
+  border-radius:6px;
+  padding:5px 7px;
+}
+.fact-pop-day-head {
+  display:flex; justify-content:space-between; align-items:baseline;
+  margin-bottom:3px;
+  padding-bottom:3px;
+  border-bottom:1px dashed #f3e8ff;
+}
+.fact-pop-day-title {
+  font-size:10.5px; font-weight:800; color:#581c87;
+  letter-spacing:-0.1px;
+}
+.fact-pop-day-count {
+  font-size:9px; font-weight:700; color:#7c3aed;
+  background:#f3e8ff;
+  padding:1px 5px; border-radius:7px;
+}
+.fact-pop-trip {
+  display:grid;
+  grid-template-columns:48px 1fr;
+  gap:6px; align-items:center;
+  padding:3px 0;
+  border-bottom:1px dotted #f3e8ff;
+  font-size:10px;
+}
+.fact-pop-trip:last-child { border-bottom:none; }
+.fact-pop-trip-hora {
+  font-family:'JetBrains Mono', Monaco, monospace;
+  font-weight:700; color:#0f172a;
+  font-size:10px;
+  line-height:1.15;
+}
+.fact-pop-trip-hora small {
+  color:#94a3b8; font-weight:500; font-size:9px;
+}
+.fact-pop-trip-info { min-width:0; }
+.fact-pop-trip-ruta {
+  font-weight:700; color:#0f172a;
+  font-size:10.5px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  line-height:1.2;
+}
+.fact-pop-trip-sub {
+  color:#64748b; font-size:9.5px;
+  margin-top:1px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.fact-pop-trip-unit {
+  background:#fef3c7; color:#78350f;
+  padding:0 4px; border-radius:3px;
+  font-weight:700;
+  font-family:'JetBrains Mono', Monaco, monospace;
+  font-size:9px;
+}
+
 .leaflet-popup-content {
   font-family:'Inter',sans-serif;
   font-size:12px;
@@ -3114,26 +3354,65 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
   padding:24px; text-align:center; color:#9ca3af;
   font-size:13px; font-style:italic;
 }
+/* Cards de cuadrante en panel lateral (COMPACTAS) */
 .cuad-card {
-  border:1px solid #e5e7eb; border-left:4px solid #94a3b8;
-  border-radius:6px; padding:10px 12px; margin-bottom:8px;
-  cursor:pointer; transition:all 0.15s;
-  font-size:12px;
+  border:1px solid #e5e7eb; border-left:3px solid #94a3b8;
+  border-radius:7px; padding:6px 10px; margin-bottom:5px;
+  cursor:pointer; transition:all 0.12s;
+  font-size:11px;
+  background:#fff;
 }
-.cuad-card:hover { background:#f9fafb; transform:translateX(2px); }
+.cuad-card:hover { background:#f8fafc; transform:translateX(2px); box-shadow:0 2px 6px rgba(15,23,42,0.06); }
 .cuad-card.active { background:#eff6ff; border-color:#2563eb; box-shadow:0 0 0 1px #2563eb; }
 .cuad-card.balance-pos { border-left-color:#2563eb; }
 .cuad-card.balance-neg { border-left-color:#dc2626; }
 .cuad-card.balance-eq  { border-left-color:#16a34a; }
-.cuad-name { font-weight:700; color:#1f2937; }
-.cuad-stats {
+
+.cuad-card-top {
   display:flex; justify-content:space-between; align-items:center;
-  margin-top:5px; font-size:11px; color:#6b7280;
+  gap:6px;
 }
-.cuad-stats b { color:#1f2937; }
+.cuad-name {
+  font-weight:700; color:#0f172a;
+  font-size:11.5px;
+  letter-spacing:-0.1px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.cuad-card-row {
+  display:flex; align-items:center; gap:4px;
+  margin-top:3px;
+  font-size:10px; color:#64748b;
+  flex-wrap:wrap;
+}
+.cuad-mini-stat b { color:#0f172a; font-weight:700; }
+.cuad-mini-sep { color:#cbd5e1; margin:0 1px; }
+.cuad-mini-chips {
+  display:inline-flex; gap:3px; margin-left:auto;
+}
+.cuad-mini-chip {
+  display:inline-flex; align-items:center; gap:2px;
+  padding:1px 5px;
+  border-radius:4px;
+  font-size:9.5px; font-weight:800;
+  font-variant-numeric:tabular-nums;
+  line-height:1.35;
+  cursor:pointer;
+  transition:all 0.12s;
+}
+.cuad-mini-chip:hover { transform:translateY(-1px); filter:brightness(1.08); }
+.cuad-mini-chip.active {
+  box-shadow:0 0 0 2px currentColor;
+  transform:translateY(-1px);
+}
+.cuad-mini-chip.chip-verde    { background:#f0fdf4; color:#166534; border:1px solid #bbf7d0; }
+.cuad-mini-chip.chip-amarillo { background:#fefce8; color:#854d0e; border:1px solid #fde68a; }
+.cuad-mini-chip.chip-rojo     { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+
 .cuad-balance {
-  display:inline-block; padding:2px 8px; border-radius:4px;
-  font-size:10px; font-weight:700;
+  display:inline-block; padding:1px 6px; border-radius:4px;
+  font-size:9.5px; font-weight:800;
+  letter-spacing:0.2px;
+  white-space:nowrap;
 }
 .balance-pos .cuad-balance { background:#dbeafe; color:#1e40af; }
 .balance-neg .cuad-balance { background:#fee2e2; color:#991b1b; }
@@ -3318,6 +3597,81 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
   display:grid; grid-template-columns:repeat(3,1fr);
   gap:10px; margin-bottom:0;
 }
+
+/* TOP PLANTAS CRÍTICAS */
+.top-plantas-wrap {
+  display:grid; grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+.top-plantas-col {
+  background:#fff;
+  border-radius:10px;
+  box-shadow:0 1px 3px rgba(15,23,42,0.06);
+  overflow:hidden;
+}
+.top-plantas-head {
+  padding:9px 14px;
+  font-size:12px; font-weight:700;
+  color:#0f172a;
+  display:flex; align-items:center; gap:8px;
+  border-bottom:1px solid #e2e8f0;
+  background:#fafafa;
+}
+.top-plantas-head-rojo { border-left:4px solid #dc2626; }
+.top-plantas-head-naranja { border-left:4px solid #ea580c; }
+.top-plantas-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.top-plantas-total {
+  margin-left:auto; font-size:11px; color:#64748b;
+  background:#f1f5f9; padding:2px 8px; border-radius:999px; font-weight:700;
+}
+.top-plantas-list { padding:6px 0; max-height:260px; overflow-y:auto; }
+.top-planta-row {
+  display:flex; align-items:center; gap:10px;
+  padding:7px 14px;
+  font-size:12px;
+  border-bottom:1px solid #f1f5f9;
+  transition:background 0.12s;
+  cursor:pointer;
+}
+.top-planta-row:hover { background:#f8fafc; }
+.top-planta-row:last-child { border-bottom:none; }
+.top-planta-rank {
+  flex:0 0 22px; text-align:center;
+  font-weight:800; font-size:11px; color:#94a3b8;
+  font-family:'JetBrains Mono', monospace;
+}
+.top-planta-rank.top1 { color:#f59e0b; }
+.top-planta-rank.top2 { color:#64748b; }
+.top-planta-rank.top3 { color:#a16207; }
+.top-planta-nombre {
+  flex:1; min-width:0;
+  font-weight:600; color:#0f172a;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.top-planta-ops {
+  flex:0 0 auto;
+  font-weight:800; font-size:13px;
+  font-family:'JetBrains Mono', monospace;
+  padding:2px 10px; border-radius:8px;
+  color:#fff;
+}
+.top-planta-ops-rojo { background:#dc2626; }
+.top-planta-ops-naranja { background:#ea580c; }
+.top-planta-pct {
+  flex:0 0 42px; text-align:right;
+  font-size:10.5px; color:#64748b;
+  font-weight:600;
+}
+.top-planta-empty {
+  padding:18px 14px;
+  text-align:center;
+  font-size:11.5px;
+  color:#64748b;
+  font-style:italic;
+}
+@media (max-width: 700px) {
+  .top-plantas-wrap { grid-template-columns: 1fr; }
+}
 .ger-card {
   background:#fff; padding:10px 13px; border-radius:10px;
   box-shadow:0 1px 3px rgba(15,23,42,0.06);
@@ -3433,6 +3787,14 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
     </button>
   </nav>
 
+  <div class="side-section" id="unSelectorWrap">
+    <div class="side-section-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+      UNIDAD DE NEGOCIO
+    </div>
+    <div class="un-chips" id="unChips"></div>
+  </div>
+
   <div class="side-section" id="semanaFilterWrap" style="display:none">
     <div class="side-section-label">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -3445,6 +3807,9 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
     <span class="side-status-dot"></span>
     <span class="side-status-text">Conectando...</span>
   </div>
+  <button class="side-reload-btn" onclick="limpiarCacheGViz(); cargarDesdeGoogleSheet({forceRefresh:true});" title="Limpia el cache local y vuelve a descargar todo desde Google Sheets">
+    ↻ Forzar recarga
+  </button>
 
   <!-- Motor de rutas eliminado del sidebar (se mantienen inputs ocultos para no romper el código) -->
   <span id="orsBadge" style="display:none">OSRM</span>
@@ -3456,19 +3821,10 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
 
 <!-- Loader centrado con logo KM VACÍO (visible al cargar datos) -->
 <div class="loader-overlay" id="loaderOverlay">
-  <div class="loader-card">
-    <div class="loader-brand">
-      <div class="loader-brand-title">KM VACÍO</div>
-      <div class="loader-brand-sub">TRAXIÓN · FLOTA BAU</div>
-    </div>
-    <div class="loader-progress">
-      <div class="loader-progress-bar"></div>
-    </div>
-    <div class="loader-text" id="loaderText">Cargando datos</div>
-    <div class="loader-sub" id="loaderSub">Descargando información desde Google Sheets</div>
-    <div class="loader-dots">
-      <span></span><span></span><span></span>
-    </div>
+  <div class="loader-mini">
+    <div class="loader-spinner"></div>
+    <div class="loader-text" id="loaderText">Cargando…</div>
+    <div class="loader-sub" id="loaderSub">Descargando información</div>
   </div>
 </div>
 
@@ -3485,11 +3841,11 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
       <div class="card kpi-mayor"><h2 id="mayorKM">0</h2><p>Mayor KM</p><small class="kpi-sub" id="mayorKMSub"></small></div>
     </div>
 
-    <!-- BLOQUE 1 · KPI SETTEPI GARCIA (global, todos los operadores) -->
+    <!-- BLOQUE 1 · KPI (título dinámico según UN activas) -->
     <div class="kpi-block">
       <div class="kpi-block-title">
         <span class="kpi-block-dot"></span>
-        KPI SETTEPI GARCIA
+        <span id="kpiBlockTituloUN">KPI SETTEPI GARCÍA</span>
         <span class="kpi-block-sub">Datos consolidados · Toda la operación</span>
       </div>
       <div class="rangos" id="rangosCards"></div>
@@ -3503,6 +3859,33 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
         <span class="kpi-block-sub">Distribución por gerente · Rangos individuales</span>
       </div>
       <div class="gerencias-comp" id="comparativaGerencias"></div>
+    </div>
+
+    <!-- BLOQUE 3 · TOP PLANTAS CRÍTICAS -->
+    <div class="kpi-block">
+      <div class="kpi-block-title">
+        <span class="kpi-block-dot" style="background:#f59e0b"></span>
+        TOP PLANTAS CRÍTICAS
+        <span class="kpi-block-sub">Plantas con más operadores en zona alta de km vacío</span>
+      </div>
+      <div class="top-plantas-wrap" id="topPlantasWrap">
+        <div class="top-plantas-col">
+          <div class="top-plantas-head top-plantas-head-rojo">
+            <span class="top-plantas-dot" style="background:#dc2626"></span>
+            Operadores &gt; 15 km vacío
+            <span class="top-plantas-total" id="topPlantasTotal15">—</span>
+          </div>
+          <div class="top-plantas-list" id="topPlantas15"></div>
+        </div>
+        <div class="top-plantas-col">
+          <div class="top-plantas-head top-plantas-head-naranja">
+            <span class="top-plantas-dot" style="background:#ea580c"></span>
+            Operadores 10 – 15 km vacío
+            <span class="top-plantas-total" id="topPlantasTotal10">—</span>
+          </div>
+          <div class="top-plantas-list" id="topPlantas10"></div>
+        </div>
+      </div>
     </div>
 
     <div class="filters">
@@ -3969,8 +4352,8 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
         <p><b>Planta:</b> <span id="smA_planta">—</span></p>
         <p><b>Ruta actual:</b> <span id="smA_rutaAct">—</span></p>
         <p><b>Ruta propuesta:</b> <span id="smA_rutaNew" style="color:#16a34a; font-weight:600">—</span></p>
-        <p><b>KM actual:</b> <span id="smA_kmAct">—</span></p>
-        <p><b>KM propuesto:</b> <span id="smA_kmNew" style="font-weight:700">—</span></p>
+        <p><b>KM actual:</b> <span id="smA_kmAct">—</span> <small id="smA_kmActReal" style="color:#64748b"></small></p>
+        <p><b>KM propuesto:</b> <span id="smA_kmNew" style="font-weight:700">—</span> <small id="smA_kmNewReal" style="color:#64748b"></small></p>
       </div>
       <div class="detail" style="border-top:4px solid #3b82f6">
         <h3 style="color:#2563eb">Operador B</h3>
@@ -3979,14 +4362,49 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
         <p><b>Planta:</b> <span id="smB_planta">—</span></p>
         <p><b>Ruta actual:</b> <span id="smB_rutaAct">—</span></p>
         <p><b>Ruta propuesta:</b> <span id="smB_rutaNew" style="color:#16a34a; font-weight:600">—</span></p>
-        <p><b>KM actual:</b> <span id="smB_kmAct">—</span></p>
-        <p><b>KM propuesto:</b> <span id="smB_kmNew" style="font-weight:700">—</span></p>
+        <p><b>KM actual:</b> <span id="smB_kmAct">—</span> <small id="smB_kmActReal" style="color:#64748b"></small></p>
+        <p><b>KM propuesto:</b> <span id="smB_kmNew" style="font-weight:700">—</span> <small id="smB_kmNewReal" style="color:#64748b"></small></p>
+      </div>
+      <div class="detail" id="smC_box" style="border-top:4px solid #16a34a; display:none;">
+        <h3 style="color:#16a34a">Operador C</h3>
+        <p><b>Nombre:</b> <span id="smC_nombre">—</span></p>
+        <p><b>Nómina:</b> <span id="smC_id">—</span></p>
+        <p><b>Planta:</b> <span id="smC_planta">—</span></p>
+        <p><b>Ruta actual:</b> <span id="smC_rutaAct">—</span></p>
+        <p><b>Ruta propuesta:</b> <span id="smC_rutaNew" style="color:#16a34a; font-weight:600">—</span></p>
+        <p><b>KM actual:</b> <span id="smC_kmAct">—</span> <small id="smC_kmActReal" style="color:#64748b"></small></p>
+        <p><b>KM propuesto:</b> <span id="smC_kmNew" style="font-weight:700">—</span> <small id="smC_kmNewReal" style="color:#64748b"></small></p>
+      </div>
+      <div class="detail" id="smD_box" style="border-top:4px solid #c2410c; display:none;">
+        <h3 style="color:#c2410c">Operador D</h3>
+        <p><b>Nombre:</b> <span id="smD_nombre">—</span></p>
+        <p><b>Nómina:</b> <span id="smD_id">—</span></p>
+        <p><b>Planta:</b> <span id="smD_planta">—</span></p>
+        <p><b>Ruta actual:</b> <span id="smD_rutaAct">—</span></p>
+        <p><b>Ruta propuesta:</b> <span id="smD_rutaNew" style="color:#16a34a; font-weight:600">—</span></p>
+        <p><b>KM actual:</b> <span id="smD_kmAct">—</span> <small id="smD_kmActReal" style="color:#64748b"></small></p>
+        <p><b>KM propuesto:</b> <span id="smD_kmNew" style="font-weight:700">—</span> <small id="smD_kmNewReal" style="color:#64748b"></small></p>
       </div>
       <div class="detail" style="border-top:4px solid #16a34a; background:#f0fdf4">
         <h3 style="color:#16a34a">Resultado del cambio</h3>
         <p><b>Ahorro total:</b> <span id="sm_ahorro" style="color:#16a34a; font-weight:700">—</span></p>
         <p><b>Pico antes:</b> <span id="sm_picoAntes">—</span></p>
         <p><b>Pico después:</b> <span id="sm_picoDespues" style="color:#16a34a; font-weight:600">—</span></p>
+        <p><b>Dist. entre domicilios:</b> <span id="sm_distCasas">—</span></p>
+        <div id="sm_warnCasas" style="display:none; margin-top:8px; padding:8px 10px; background:#fef3c7; border:1px solid #f59e0b; border-radius:8px; color:#92400e; font-size:12px; font-weight:600;">
+          ⚠ Los operadores viven prácticamente en el mismo lugar. El "ahorro" mostrado es ruido de GPS — en realidad no hay beneficio al intercambiarlos.
+        </div>
+        <div id="sm_realBox" style="margin-top:10px; padding:10px 12px; background:#eff6ff; border:1px solid #93c5fd; border-radius:8px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <div style="font-size:12px; font-weight:700; color:#1e3a8a;">📏 KM reales por calles</div>
+            <div style="display:flex; gap:4px;">
+              <button id="btnConfigApiKey" onclick="configurarApiKey()" title="Configurar Google Maps API Key" style="padding:4px 8px; font-size:11px; border:1px solid #cbd5e1; background:#fff; color:#475569; border-radius:6px; cursor:pointer;">⚙</button>
+              <button id="btnVerificarReal" onclick="verificarSwapConOSRM()" style="padding:4px 10px; font-size:11px; font-weight:700; border:1px solid #2563eb; background:#2563eb; color:#fff; border-radius:6px; cursor:pointer;">Verificar</button>
+            </div>
+          </div>
+          <div id="sm_realResultado" style="margin-top:6px; font-size:12px; color:#1e3a8a; min-height:18px;"></div>
+          <div id="sm_realWarn" style="display:none; margin-top:6px; padding:6px 8px; background:#fee2e2; border:1px solid #ef4444; border-radius:6px; color:#991b1b; font-size:11.5px; font-weight:600;"></div>
+        </div>
       </div>
     </div>
 
@@ -4049,10 +4467,36 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
 // =========================================================
 // Usa una etiqueta <script> con Google GViz — funciona desde file:// sin CORS
 const GOOGLE_SHEET_ID = '1hu1PV9ZSI0AjOYHdazrVU0V7fyznfqhCL-bO32Uiax8';
-const GOOGLE_SHEET_NAME = 'bau';  // Nombre de la hoja/pestaña dentro del Sheet
-const GOOGLE_SHEET_NAME_FACT = 'facturacion';  // Hoja con viajes reales
-const GOOGLE_SHEET_NAME_RUTAS = 'Rutas';  // Hoja con mapeo Planta+Ruta → Zona (y 1° parada)
-const GOOGLE_SHEET_NAME_OPS   = 'Plantilla';  // Hoja con plantilla de operadores (Worker Id, Driver Name, Lat, Long)
+
+// === Multi-unidad de negocio ===
+// Cada UN tiene su propio juego de pestañas en el mismo Sheet.
+const UN_CONFIG = {
+  Garcia:    { bau: 'Bau Garcia',    fact: 'Facturacion Garcia',    plantilla: 'Plantilla Garcia',    color: '#86efac', label: 'SETTEPI GARCÍA' },
+  Monterrey: { bau: 'Bau Monterrey', fact: 'Facturacion Monterrey', plantilla: 'Plantilla Monterrey', color: '#93c5fd', label: 'SETTEPI MONTERREY' },
+  Lipu:      { bau: 'Bau Lipu',      fact: 'Facturacion Lipu',      plantilla: 'Plantilla Lipu',      color: '#fdba74', label: 'LIPU MONTERREY' }
+};
+const UN_LISTA = ['Garcia', 'Monterrey', 'Lipu'];
+let UN_ACTIVAS = new Set(['Garcia']);
+try {
+  const saved = localStorage.getItem('un_activas_v2');
+  if (saved) {
+    const arr = JSON.parse(saved).filter(u => UN_CONFIG[u]);
+    if (arr.length) UN_ACTIVAS = new Set(arr);
+  }
+} catch (e) {}
+function guardarUnActivas() {
+  try { localStorage.setItem('un_activas_v2', JSON.stringify([...UN_ACTIVAS])); } catch (e) {}
+}
+function sheetDeUn(un, tipo) {
+  return UN_CONFIG[un]?.[tipo];
+}
+
+// Compat: constantes legacy — se actualizan dinámicamente según la primera UN activa
+let GOOGLE_SHEET_NAME      = UN_CONFIG.Garcia.bau;
+let GOOGLE_SHEET_NAME_FACT = UN_CONFIG.Garcia.fact;
+let GOOGLE_SHEET_NAME_OPS  = UN_CONFIG.Garcia.plantilla;
+const GOOGLE_SHEET_NAME_RUTAS = 'Rutas';
+const GOOGLE_SHEET_NAME_INPUTS = 'Inputs';           // NUEVA: asignaciones (planta, coord, jefe, gerente)
 // Mapa global: "PLANTA|RUTA" → "Zona"
 let zonaPorRuta = new Map();
 // Operadores extra desde la hoja "Plantilla" (plantilla completa de la flota)
@@ -4071,73 +4515,37 @@ const COL = {
   driverRosterId: 5, unidad: 21
 };
 
-// Asignaciones oficiales (actualizadas noviembre 2026): CLIENTE → JEFE, GERENTE
-const JEFES_POR_PLANTA = {
-  'ACU-ACUMENT':'MIGUEL GRANADOS','ALC-ALCALI':'MIGUEL GRANADOS','AMD-AMD':'JOEL MENA',
-  'BRU-BRUNNEN':'MIGUEL GRANADOS','BWY-BRAZEWAY':'RAUL MARTINEZ','CON-CONMET':'JULIO GANDARA',
-  'DND-DONALDSON':'RAUL MARTINEZ','EMC-EMPAQUES CARVAJAL':'JULIO LOPEZ',
-  'EYA-ENERYA':'JOEL MENA','FMI-FANTASIAS MIGUEL':'JOEL MENA','GAL-GRUPO ALEN':'JULIO LOPEZ',
-  'GIN-GINO':'MIGUEL GRANADOS','GON-GONHER':'JOEL MENA','GRA-ARTIGRAF':'JOEL MENA',
-  'HAR-HARIMASA':'MIGUEL GRANADOS','JOH-JOHN DEERE':'JULIO LOPEZ',
-  'LBL-LUBRAL':'JOEL MENA','MOL-MOLISABA':'MIGUEL GRANADOS','MRM-MRM MTY':'MIGUEL GRANADOS',
-  'NAV-NAVISTAR':'RAUL MARTINEZ','NEM-NEMAK':'ABRAHAM COBOS','NOV-NOVEM':'JOEL MENA',
-  'REG-MARATHON':'JOEL MENA','REG-REGAL MARATHON':'JOEL MENA','REH-REHAU':'MIGUEL GRANADOS',
-  'RYC-RYDER CIENEGA':'JULIO GANDARA','RYD-RYDER GARCIA':'MIGUEL GRANADOS',
-  'SID-GRUPO SID GARCIA':'JOEL MENA','STD-SANTANDER MTY':'JOEL MENA',
-  'TSO-TIENDAS SORIANA':'JULIO LOPEZ','VIT-VITRO':'MIGUEL GRANADOS',
-  'VTE-VERTEX MTY':'JOEL MENA','YAN-YANFENG':'JULIO GANDARA','YKE-YANFENG - KEIPER':'JULIO GANDARA',
-  'SIT MANUFACTURING':'JULIO GANDARA','BAT-BRITISH AMERICAN TOBACCO MEXICO':'ABRAHAM COBOS',
-  'BAT-BRITISH AMERICAN TOBACCO':'ABRAHAM COBOS'
+// Asignaciones dinámicas — se pueblan desde la hoja "Inputs" al cargar.
+// La hoja Inputs tiene columnas: planta | COORDINADOR | JEFE | GERENTE | Unidad
+// Normalizamos todas las llaves con .toUpperCase().trim() para evitar problemas de casing.
+let JEFES_POR_PLANTA = {};
+let GERENTES_POR_JEFE = {};
+let COORDINADOR_PLANTA = {};
+let INPUTS_CARGADOS = false;
+
+function normalizarPlanta(txt) {
+  return String(txt || '').trim().toUpperCase();
+}
+
+const jefeDe = p => JEFES_POR_PLANTA[normalizarPlanta(p)] || 'SIN ASIGNAR';
+const gerenteDe = j => {
+  const key = normalizarPlanta(j);
+  if (!key || key === 'SIN ASIGNAR') return 'SIN ASIGNAR';
+  return GERENTES_POR_JEFE[key] || 'SIN ASIGNAR';
 };
 
-const GERENTES_POR_JEFE = {
-  'MIGUEL GRANADOS':'MIGUEL GRANADOS',
-  'JULIO LOPEZ':'MIGUEL GRANADOS',
-  'JOEL MENA':'ERIC SANDOVAL',
-  'ABRAHAM COBOS':'ERIC SANDOVAL',
-  'RAUL MARTINEZ':'OMAR GONZALEZ',
-  'JULIO GANDARA':'OMAR GONZALEZ'
-};
-
-// Coordinador por planta (cuando NO hay subdivisión en la ruta)
-const COORDINADOR_PLANTA = {
-  'ACU-ACUMENT':'EDGAR DE LA CRUZ','ALC-ALCALI':'HERNAN RUBIO','AMD-AMD':'IRVING GONZALEZ',
-  'BRU-BRUNNEN':'EDGAR DE LA CRUZ','BWY-BRAZEWAY':'OSCAR LUCIO','DND-DONALDSON':'FERNANDO ESPINOZA',
-  'EMC-EMPAQUES CARVAJAL':'IXCATL OLAZARAN','EYA-ENERYA':'IRVING GONZALEZ',
-  'FMI-FANTASIAS MIGUEL':'GABRIEL MORALES','GAL-GRUPO ALEN':'IXCATL OLAZARAN',
-  'GIN-GINO':'ANGEL ORTIZ','GON-GONHER':'IRVING GONZALEZ','GRA-ARTIGRAF':'IRVING GONZALEZ',
-  'HAR-HARIMASA':'MANUEL AVALOS','LBL-LUBRAL':'IRVING GONZALEZ','MOL-MOLISABA':'EDGAR DE LA CRUZ',
-  'MRM-MRM MTY':'EDGAR DE LA CRUZ','NOV-NOVEM':'GABRIEL MORALES','REG-MARATHON':'GABRIEL MORALES',
-  'REG-REGAL MARATHON':'GABRIEL MORALES','REH-REHAU':'HERNAN RUBIO','RYC-RYDER CIENEGA':'ANDRES CARREON',
-  'RYD-RYDER GARCIA':'MANUEL AVALOS','SID-GRUPO SID GARCIA':'IRVING GONZALEZ',
-  'STD-SANTANDER MTY':'IRVING GONZALEZ','TSO-TIENDAS SORIANA':'ANGEL ORTIZ',
-  'VTE-VERTEX MTY':'IRVING GONZALEZ','YAN-YANFENG':'ANDRES CARREON','YKE-YANFENG - KEIPER':'ANDRES CARREON',
-  'SIT MANUFACTURING':'OMAR HERNANDEZ',
-  'BAT-BRITISH AMERICAN TOBACCO MEXICO':'DIEGO SANCHEZ',
-  'BAT-BRITISH AMERICAN TOBACCO':'DIEGO SANCHEZ'
-};
-// Coordinador por planta + subdivisión (F1, F2, F3, F4, N1-N4, J1, J2, V1, V2)
-const COORDINADOR_SUBDIV = {
-  'CON-CONMET|F1':'EFREN PEREZ CRUZ','CON-CONMET|F2':'ROBERTO MTZ',
-  'CON-CONMET|F3':'FRIDA MUÑIZ','CON-CONMET|F4':'FRIDA MUÑIZ',
-  'JOH-JOHN DEERE|J1':'ANGEL ORTIZ','JOH-JOHN DEERE|J2':'ANGEL ORTIZ',
-  'NAV-NAVISTAR|N1':'IVAN IBARRA','NAV-NAVISTAR|N2':'ANGEL JIMENEZ',
-  'NAV-NAVISTAR|N3':'NICOLAS ROCHA','NAV-NAVISTAR|N4':'ISAEL RODRIGUEZ',
-  'NEM-NEMAK|F1':'NICOLAS CORONADO','NEM-NEMAK|F2':'DIEGO SANCHEZ','NEM-NEMAK|F3':'CELESTE LOPEZ',
-  'VIT-VITRO|V1':'MANUEL AVALOS','VIT-VITRO|V2':'EDGAR DE LA CRUZ'
-};
-
-const jefeDe = p => JEFES_POR_PLANTA[p] || 'SIN ASIGNAR';
-const gerenteDe = j => GERENTES_POR_JEFE[j] || 'SIN ASIGNAR';
-
-// Detecta el coordinador según planta + prefijo de la ruta
+// Coordinador por planta (puede depender también de prefijo de ruta si hay subdivisión en Inputs)
 function coordinadorDe(planta, ruta) {
-  const m = String(ruta || '').match(/^([A-Z]\d+)/);  // F1, F2, N1, N2, J1, V1, etc.
-  if (m) {
-    const key = `${planta}|${m[1]}`;
-    if (COORDINADOR_SUBDIV[key]) return COORDINADOR_SUBDIV[key];
+  const p = normalizarPlanta(planta);
+  // Si en Inputs vienen filas con subdivisión como "CON-CONMET F3", intentamos match "planta ruta_prefix"
+  if (ruta) {
+    const m = String(ruta).match(/^([A-Z]\d+)/);
+    if (m) {
+      const subKey = `${p}|${m[1]}`;
+      if (COORDINADOR_PLANTA[subKey]) return COORDINADOR_PLANTA[subKey];
+    }
   }
-  return COORDINADOR_PLANTA[planta] || 'SIN ASIGNAR';
+  return COORDINADOR_PLANTA[p] || 'SIN ASIGNAR';
 }
 
 // =========================================================
@@ -4278,6 +4686,14 @@ function iconCasitaSmall(color, size = 18) {
   });
 }
 
+// Banderita pequeña para inicio de ruta en el mapa de km vacío
+function iconBanderaSmall(color, size = 16) {
+  return L.divIcon({
+    html: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,0.45))"><path fill="${color}" stroke="#fff" stroke-width="1.5" d="M5 22 V3 H17 L13 8 L17 13 H5"/></svg>`,
+    iconSize: [size, size], iconAnchor: [4, size - 2], className: 'map-icon-wrap'
+  });
+}
+
 // =========================================================
 // PARSER PRINCIPAL
 // =========================================================
@@ -4377,6 +4793,7 @@ function procesarFilasTourInterno(filas, header) {
   const cUnit = idx['Tour Unit ID'];
   const cTaskType = idx['Task Type'];
   const cServiceId = idx['Service ID'];
+  const cUN = idx['__UN'];  // columna extra agregada al combinar múltiples UNs
 
   if ([cSegDay, cStLat, cStLng, cEndLat, cEndLng, cArrTime, cDist, cRoute, cClient, cDrvName, cDrvId, cTaskType].some(v => v === undefined)) {
     throw new Error('El archivo no tiene todas las columnas requeridas. Verifica que sea el Tour Details completo (con "Service Name").');
@@ -4442,8 +4859,10 @@ function procesarFilasTourInterno(filas, header) {
 
     if (!sm.has(key)) {
       const jefe = jefeDe(planta);
+      const un = cUN !== undefined ? String(c[cUN] || '').trim() : 'Garcia';
       sm.set(key, {
         id, nombre, ruta, planta, jefe, gerente: gerenteDe(jefe), coordinador: coordinadorDe(planta, ruta), zona: zonaPorRuta.get(`${planta}|${ruta}`) || 'SIN ZONA',
+        un,
         unidad: String(c[cUnit] || '').trim(),
         kmVacio: km, horario,
         homeLat, homeLng, startLat, startLng,
@@ -4462,7 +4881,7 @@ function procesarFilasTourInterno(filas, header) {
     sm.forEach(s => {
       if (!s.ruta || rutasUnicasMap.has(s.ruta)) return;
       rutasUnicasMap.set(s.ruta, {
-        ruta: s.ruta, planta: s.planta, jefe: s.jefe, gerente: s.gerente,
+        ruta: s.ruta, planta: s.planta, jefe: s.jefe, gerente: s.gerente, un: s.un,
         lat: s.startLat, lng: s.startLng, inicio: s.horario,
         zona: zonaPorRuta.get(`${s.planta}|${s.ruta}`) || 'SIN ZONA'
       });
@@ -4511,6 +4930,7 @@ function procesarFilasTourInterno(filas, header) {
   llenarFiltros();
   renderKPIs();
   renderComparativaGerencias();
+  renderTopPlantas();
   calcularDistribucion();
   renderTabla();
   calcularSwaps();
@@ -4628,6 +5048,7 @@ function procesarCSV(text) {
   llenarFiltros();
   renderKPIs();
   renderComparativaGerencias();
+  renderTopPlantas();
   calcularDistribucion();
   renderTabla();
   calcularSwaps();
@@ -4660,8 +5081,18 @@ function renderComparativaGerencias() {
     else                                       porGer[g].r4++;
   });
 
-  const orden = ['ERIC SANDOVAL', 'OMAR GONZALEZ', 'MIGUEL GRANADOS'];
-  const cls = { 'ERIC SANDOVAL': 'eric', 'OMAR GONZALEZ': 'omar', 'MIGUEL GRANADOS': 'miguel' };
+  // Dinámico: ordenar por nº de operadores descendente (gerentes con más gente arriba)
+  const orden = Object.keys(porGer).sort((a, b) => porGer[b].ops - porGer[a].ops);
+  // Mapeo de clases CSS por nombre (los conocidos mantienen su color)
+  const clsFijos = { 'ERIC SANDOVAL': 'eric', 'OMAR GONZALEZ': 'omar', 'MIGUEL GRANADOS': 'miguel' };
+  const cls = {};
+  const paleta = ['eric', 'omar', 'miguel', 'eric', 'omar', 'miguel'];
+  orden.forEach((g, i) => { cls[g] = clsFijos[g] || paleta[i % paleta.length]; });
+
+  if (!orden.length) {
+    cont.innerHTML = '<div style="padding:16px;color:#64748b;font-size:12px">Sin gerentes asignados en Inputs para las UN activas.</div>';
+    return;
+  }
 
   cont.innerHTML = orden.map(g => {
     const d = porGer[g] || { ops:0, sumaKm:0, r1:0, r2:0, r3:0, r4:0 };
@@ -4694,6 +5125,141 @@ function renderComparativaGerencias() {
     `;
   }).join('');
 }
+
+// =========================================================
+// TOP PLANTAS CRÍTICAS
+// Dos columnas: operadores >15 km (rojo) y 10-15 km (naranja), ordenadas
+// de mayor a menor cantidad de operadores en esa zona.
+// =========================================================
+function renderTopPlantas() {
+  const el15 = document.getElementById('topPlantas15');
+  const el10 = document.getElementById('topPlantas10');
+  const tot15El = document.getElementById('topPlantasTotal15');
+  const tot10El = document.getElementById('topPlantasTotal10');
+  if (!el15 || !el10) return;
+
+  if (!operadores.length) {
+    el15.innerHTML = '<div class="top-planta-empty">Carga datos para ver el ranking</div>';
+    el10.innerHTML = '<div class="top-planta-empty">Carga datos para ver el ranking</div>';
+    if (tot15El) tot15El.textContent = '—';
+    if (tot10El) tot10El.textContent = '—';
+    return;
+  }
+
+  // Agrupar por planta
+  const porPlanta = {};
+  operadores.forEach(o => {
+    const p = o.planta || 'SIN PLANTA';
+    if (!porPlanta[p]) porPlanta[p] = { total: 0, mayor15: 0, entre10y15: 0 };
+    porPlanta[p].total++;
+    if (o.kmVacio > 15) porPlanta[p].mayor15++;
+    else if (o.kmVacio > 10) porPlanta[p].entre10y15++;
+  });
+
+  const plantas = Object.entries(porPlanta).map(([nombre, d]) => ({ nombre, ...d }));
+
+  // Top >15
+  const top15 = plantas.filter(p => p.mayor15 > 0)
+                       .sort((a, b) => b.mayor15 - a.mayor15 || b.total - a.total);
+  // Top 10-15
+  const top10 = plantas.filter(p => p.entre10y15 > 0)
+                       .sort((a, b) => b.entre10y15 - a.entre10y15 || b.total - a.total);
+
+  const total15 = top15.reduce((s, p) => s + p.mayor15, 0);
+  const total10 = top10.reduce((s, p) => s + p.entre10y15, 0);
+  if (tot15El) tot15El.textContent = `${total15} operadores`;
+  if (tot10El) tot10El.textContent = `${total10} operadores`;
+
+  const rankCls = (i) => i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+
+  const render15 = top15.length === 0
+    ? '<div class="top-planta-empty">🎉 Ninguna planta tiene operadores &gt;15 km</div>'
+    : top15.slice(0, 15).map((p, i) => {
+        const pct = ((p.mayor15 / p.total) * 100).toFixed(0);
+        return `
+          <div class="top-planta-row" data-planta="${p.nombre.replace(/"/g, '&quot;')}" onclick="filtrarPorPlantaKm('${p.nombre.replace(/'/g, "\\'")}', '15')">
+            <div class="top-planta-rank ${rankCls(i)}">#${i + 1}</div>
+            <div class="top-planta-nombre" title="${p.nombre.replace(/"/g, '&quot;')} · Total: ${p.total} ops">${p.nombre}</div>
+            <div class="top-planta-pct">${pct}%</div>
+            <div class="top-planta-ops top-planta-ops-rojo">${p.mayor15}</div>
+          </div>
+        `;
+      }).join('');
+
+  const render10 = top10.length === 0
+    ? '<div class="top-planta-empty">✓ Ninguna planta tiene operadores en zona 10-15 km</div>'
+    : top10.slice(0, 15).map((p, i) => {
+        const pct = ((p.entre10y15 / p.total) * 100).toFixed(0);
+        return `
+          <div class="top-planta-row" data-planta="${p.nombre.replace(/"/g, '&quot;')}" onclick="filtrarPorPlantaKm('${p.nombre.replace(/'/g, "\\'")}', '10')">
+            <div class="top-planta-rank ${rankCls(i)}">#${i + 1}</div>
+            <div class="top-planta-nombre" title="${p.nombre.replace(/"/g, '&quot;')} · Total: ${p.total} ops">${p.nombre}</div>
+            <div class="top-planta-pct">${pct}%</div>
+            <div class="top-planta-ops top-planta-ops-naranja">${p.entre10y15}</div>
+          </div>
+        `;
+      }).join('');
+
+  el15.innerHTML = render15;
+  el10.innerHTML = render10;
+}
+
+// Al clickear una planta del top, filtra la tabla por esa planta
+// y por el rango de km correspondiente
+function filtrarPorPlantaKm(nombrePlanta, rango) {
+  try {
+    console.log('filtrarPorPlantaKm →', nombrePlanta, '/', rango);
+
+    // Limpiar OTROS filtros para que solo veas los operadores de esa planta + rango
+    if (typeof filtroGerentes !== 'undefined' && filtroGerentes.clear) filtroGerentes.clear();
+    if (typeof filtroJefes !== 'undefined' && filtroJefes.clear)    filtroJefes.clear();
+    if (typeof filtroRutas !== 'undefined' && filtroRutas.clear)    filtroRutas.clear();
+    if (typeof filtroZonas !== 'undefined' && filtroZonas.clear)    filtroZonas.clear();
+    if (typeof operadoresSeleccionados !== 'undefined' && operadoresSeleccionados.clear) operadoresSeleccionados.clear();
+
+    // Limpiar los inputs de texto que pudieran interferir
+    ['filterNomina','filterOperador','filterGerente','filterJefe','filterPlanta','filterRuta','filterZona'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+
+    // Filtro de planta (set correcto: filtroPlantas)
+    if (typeof filtroPlantas !== 'undefined' && filtroPlantas instanceof Set) {
+      filtroPlantas.clear();
+      filtroPlantas.add(nombrePlanta);
+      if (typeof actualizarBadgeFiltro === 'function') actualizarBadgeFiltro('filterPlanta', filtroPlantas);
+    }
+    // Refrescar badges de los OTROS filtros (ahora vacíos)
+    if (typeof actualizarBadgeFiltro === 'function') {
+      ['filterNomina','filterOperador','filterGerente','filterJefe','filterRuta','filterZona'].forEach(id => {
+        const setMap = { filterGerente: filtroGerentes, filterJefe: filtroJefes, filterRuta: filtroRutas, filterZona: filtroZonas };
+        if (setMap[id]) actualizarBadgeFiltro(id, setMap[id]);
+      });
+    }
+
+    // Filtro de rango de km (chips superiores): '15' → zona 'bad' (>15), '10' → zona 'warn' (10-15)
+    if (typeof rangosActivos !== 'undefined' && rangosActivos instanceof Set) {
+      rangosActivos.clear();
+      if (rango === '15') rangosActivos.add('bad');
+      else if (rango === '10') rangosActivos.add('warn');
+      if (typeof sincronizarLeyendaKm === 'function') sincronizarLeyendaKm();
+    }
+
+    // Re-renderizar tabla, KPIs y mapa
+    if (typeof renderTabla === 'function') renderTabla();
+    if (typeof renderKPIs === 'function') renderKPIs();
+    if (typeof actualizarMapaKm === 'function') actualizarMapaKm();
+
+    console.log('Filtro aplicado: planta =', [...(filtroPlantas || [])], '· rango =', [...(rangosActivos || [])]);
+
+    // Scroll suave hasta el listado (que es lo que ves justo después del click)
+    setTimeout(() => {
+      const tabla = document.querySelector('.table-container');
+      if (tabla) tabla.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 150);
+  } catch (e) { console.warn('filtrarPorPlantaKm:', e); }
+}
+window.filtrarPorPlantaKm = filtrarPorPlantaKm;
 
 // =========================================================
 // DISTRIBUCIÓN POR RANGOS
@@ -5000,6 +5566,328 @@ async function obtenerDistanciaOSRM(origen, destino) {
     return data.routes[0].distance / 1000;
   } catch { return null; }
 }
+
+// =========================================================
+// OSRM con cache permanente (localStorage, TTL 30 días)
+// Las distancias reales entre dos puntos geográficos no cambian con el tiempo,
+// así que podemos cachear MUY agresivamente.
+// =========================================================
+const OSRM_CACHE_TTL = 30 * 24 * 60 * 60 * 1000; // 30 días
+function _osrmCacheKey(lat1, lng1, lat2, lng2) {
+  // Redondeamos a 5 decimales (~1m de precisión) para que coordenadas casi
+  // idénticas reutilicen la misma entrada de cache.
+  const r = n => Number(n).toFixed(5);
+  return `__osrm_${r(lat1)},${r(lng1)}>${r(lat2)},${r(lng2)}`;
+}
+// distReal: declarada más abajo con soporte para Google Maps API + OSRM + Haversine fallback.
+
+// Verifica con OSRM el swap que está abierto en el modal y muestra los km reales.
+let _swapEnVerificacion = null;
+// =========================================================
+// GOOGLE MAPS DIRECTIONS API (opcional, usa API key del usuario)
+// Si el usuario pega una API key en localStorage, se usa Google Maps
+// para calcular distancias reales (idénticas a maps.google.com).
+// Si no, se cae a OSRM, y si OSRM falla, a Haversine × 1.4.
+// =========================================================
+let _googleMapsReady = false;
+let _googleMapsLoading = null;
+function obtenerApiKeyGoogleMaps() {
+  try { return localStorage.getItem('googleMapsApiKey') || null; }
+  catch (e) { return null; }
+}
+function guardarApiKeyGoogleMaps(key) {
+  try { localStorage.setItem('googleMapsApiKey', key.trim()); } catch (e) {}
+  _googleMapsReady = false;
+  _googleMapsLoading = null;
+}
+function borrarApiKeyGoogleMaps() {
+  try { localStorage.removeItem('googleMapsApiKey'); } catch (e) {}
+  _googleMapsReady = false;
+  _googleMapsLoading = null;
+}
+window.guardarApiKeyGoogleMaps = guardarApiKeyGoogleMaps;
+
+// Diálogo para configurar/ver la API key de Google Maps
+function configurarApiKey() {
+  const actual = obtenerApiKeyGoogleMaps() || '';
+  const nueva = prompt(
+    'API Key de Google Maps (opcional, para km 100% iguales a Google Maps):\n\n' +
+    '• Déjalo vacío para usar OSRM (gratis, pero puede fallar si hay firewall)\n' +
+    '• Para crear una key: https://console.cloud.google.com/google/maps-apis\n' +
+    '  → Habilita "Directions API" y "Maps JavaScript API" → Credenciales → Crear API key\n' +
+    '  → Google da $200 USD gratis al mes (suficiente para ~40k consultas)\n\n' +
+    'Tu key actual:',
+    actual
+  );
+  if (nueva === null) return; // canceló
+  if (nueva.trim() === '') {
+    borrarApiKeyGoogleMaps();
+    alert('✓ API Key borrada. Se usará OSRM.');
+  } else {
+    guardarApiKeyGoogleMaps(nueva);
+    alert('✓ API Key guardada. La próxima verificación usará Google Maps.');
+  }
+  // Limpiar cache de distancias para forzar recálculo con la nueva fuente
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('__osrm_')) keys.push(k);
+    }
+    keys.forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+}
+window.configurarApiKey = configurarApiKey;
+
+async function cargarGoogleMapsSDK() {
+  if (_googleMapsReady) return true;
+  if (_googleMapsLoading) return _googleMapsLoading;
+  const key = obtenerApiKeyGoogleMaps();
+  if (!key) return false;
+  _googleMapsLoading = new Promise((resolve) => {
+    window._gmapsLoadedCB = () => { _googleMapsReady = true; resolve(true); };
+    const script = document.createElement('script');
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&callback=_gmapsLoadedCB`;
+    script.onerror = () => { console.warn('No se pudo cargar Google Maps SDK'); resolve(false); };
+    document.head.appendChild(script);
+    setTimeout(() => { if (!_googleMapsReady) resolve(false); }, 15000);
+  });
+  return _googleMapsLoading;
+}
+
+async function distReal_GoogleMaps(lat1, lng1, lat2, lng2) {
+  if (!_googleMapsReady || !window.google?.maps?.DirectionsService) return null;
+  return new Promise((resolve) => {
+    const svc = new google.maps.DirectionsService();
+    svc.route({
+      origin: { lat: lat1, lng: lng1 },
+      destination: { lat: lat2, lng: lng2 },
+      travelMode: google.maps.TravelMode.DRIVING
+    }, (result, status) => {
+      if (status === 'OK' && result?.routes?.[0]?.legs?.[0]?.distance) {
+        resolve(result.routes[0].legs[0].distance.value / 1000);
+      } else {
+        resolve(null);
+      }
+    });
+  });
+}
+
+// distReal mejorado: prueba Google Maps → OSRM → Haversine×1.4
+// Sobrescribe la función distReal anterior (aquí tenemos la versión definitiva).
+window.distReal = async function(lat1, lng1, lat2, lng2) {
+  const key = _osrmCacheKey(lat1, lng1, lat2, lng2);
+  // 1) Cache
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.ts && (Date.now() - parsed.ts) < OSRM_CACHE_TTL && parsed.km != null) {
+        return { km: parsed.km, source: parsed.source || 'cache' };
+      }
+    }
+  } catch (e) {}
+
+  // 2) Google Maps (si hay API key)
+  if (obtenerApiKeyGoogleMaps()) {
+    const loaded = await cargarGoogleMapsSDK();
+    if (loaded) {
+      const kmGoogle = await distReal_GoogleMaps(lat1, lng1, lat2, lng2);
+      if (kmGoogle != null && Number.isFinite(kmGoogle)) {
+        try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), km: kmGoogle, source: 'google' })); } catch (e) {}
+        return { km: kmGoogle, source: 'google' };
+      }
+    }
+  }
+
+  // 3) OSRM
+  const kmOsrm = await obtenerDistanciaOSRM([lat1, lng1], [lat2, lng2]);
+  if (kmOsrm != null && Number.isFinite(kmOsrm)) {
+    try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), km: kmOsrm, source: 'osrm' })); } catch (e) {}
+    return { km: kmOsrm, source: 'osrm' };
+  }
+
+  // 4) Fallback: Haversine × 1.4
+  const haversineKm = distMetros(lat1, lng1, lat2, lng2) / 1000;
+  return { km: haversineKm * 1.4, source: 'haversine_x14' };
+};
+
+async function verificarSwapConOSRM() {
+  const btn = document.getElementById('btnVerificarReal');
+  const resEl = document.getElementById('sm_realResultado');
+  const warnEl = document.getElementById('sm_realWarn');
+  if (!btn || !resEl) {
+    console.warn('verificarSwapConOSRM: elementos del DOM no encontrados');
+    return;
+  }
+
+  // Validar que hay un swap activo
+  if (swapActivoIdx == null) {
+    resEl.innerHTML = '<span style="color:#dc2626">⚠ No hay cambio activo para verificar.</span>';
+    return;
+  }
+  const s = swapsVisibles[swapActivoIdx];
+  if (!s) {
+    resEl.innerHTML = '<span style="color:#dc2626">⚠ Cambio no encontrado.</span>';
+    return;
+  }
+  if (_swapEnVerificacion === s) {
+    console.log('Verificación ya en proceso, ignorando click duplicado');
+    return;
+  }
+
+  _swapEnVerificacion = s;
+  btn.disabled = true;
+  btn.textContent = 'Calculando…';
+  const fuenteLbl = obtenerApiKeyGoogleMaps() ? 'Google Maps' : 'OSRM';
+  resEl.innerHTML = `<span style="color:#64748b">⏳ Consultando ${fuenteLbl}…</span>`;
+  warnEl.style.display = 'none';
+
+  const ops = s.ops || [s.A, s.B, s.C, s.D].filter(Boolean);
+  const m = ops.length;
+  const kmReales = new Array(m);
+  const kmActualesReales = new Array(m);
+
+  try {
+    const promesas = [];
+    for (let k = 0; k < m; k++) {
+      const op = ops[k];
+      const sig = ops[(k + 1) % m];
+      promesas.push(
+        distReal(op.homeLat, op.homeLng, sig.startLat, sig.startLng)
+          .then(r => { kmReales[k] = r; })
+          .catch(e => { kmReales[k] = null; console.warn('distReal fail nuevo:', e); }),
+        distReal(op.homeLat, op.homeLng, op.startLat, op.startLng)
+          .then(r => { kmActualesReales[k] = r; })
+          .catch(e => { kmActualesReales[k] = null; console.warn('distReal fail actual:', e); })
+      );
+    }
+    await Promise.all(promesas);
+
+    // Validar que al menos una medición llegó
+    const todosFallaron = kmReales.every(r => !r) && kmActualesReales.every(r => !r);
+    if (todosFallaron) {
+      resEl.innerHTML = `
+        <span style="color:#dc2626; font-weight:700">✗ No se pudo calcular ninguna distancia real.</span><br>
+        <small style="color:#64748b">
+          Puede ser por falta de internet, firewall corporativo bloqueando OSRM, o servidor lento.
+          Intenta de nuevo o configura una API key de Google Maps (ver botón "Ajustes").
+        </small>
+      `;
+      _swapEnVerificacion = null;
+      btn.disabled = false;
+      btn.textContent = '↻ Reintentar';
+      return;
+    }
+
+    // Reemplazar fallos con Haversine × 1.4 de emergencia
+    for (let k = 0; k < m; k++) {
+      if (!kmReales[k]) {
+        const km = distMetros(ops[k].homeLat, ops[k].homeLng, ops[(k+1)%m].startLat, ops[(k+1)%m].startLng) / 1000;
+        kmReales[k] = { km: km * 1.4, source: 'haversine_x14' };
+      }
+      if (!kmActualesReales[k]) {
+        const km = distMetros(ops[k].homeLat, ops[k].homeLng, ops[k].startLat, ops[k].startLng) / 1000;
+        kmActualesReales[k] = { km: km * 1.4, source: 'haversine_x14' };
+      }
+    }
+
+    let sumAntesReal = 0, sumNuevosReal = 0;
+    const sources = new Set();
+    for (let k = 0; k < m; k++) {
+      sumAntesReal += kmActualesReales[k].km;
+      sumNuevosReal += kmReales[k].km;
+      sources.add(kmReales[k].source);
+      sources.add(kmActualesReales[k].source);
+    }
+    const ahorroReal = sumAntesReal - sumNuevosReal;
+
+    // Reemplazamos el valor principal (línea recta) por el valor REAL por calles.
+    // El estimado original queda como anotación tachada pequeña al lado, para referencia.
+    for (let k = 0; k < Math.min(m, 4); k++) {
+      const letra = ['A','B','C','D'][k];
+      const actMain = document.getElementById(`sm${letra}_kmAct`);
+      const newMain = document.getElementById(`sm${letra}_kmNew`);
+      const actExtra = document.getElementById(`sm${letra}_kmActReal`);
+      const newExtra = document.getElementById(`sm${letra}_kmNewReal`);
+
+      // KM actual: solo el real
+      if (actMain) {
+        const kmA = kmActualesReales[k].km;
+        actMain.innerHTML = `<span class="${colorKm(kmA)}">${kmA.toFixed(2)} km</span>`;
+      }
+      if (actExtra) actExtra.textContent = '';
+
+      // KM propuesto: solo el real + indicador ▲/▼ si subió o bajó
+      if (newMain) {
+        const kmN = kmReales[k].km;
+        const kmA = kmActualesReales[k].km;
+        const subio = kmN > kmA;
+        const colorFlecha = subio ? '#dc2626' : '#16a34a';
+        const flecha = subio ? '▲' : '▼';
+        newMain.innerHTML =
+          `<span class="${colorKm(kmN)}">${kmN.toFixed(2)} km</span> ` +
+          `<span style="color:${colorFlecha}; font-size:11px; font-weight:800">${flecha}</span>`;
+      }
+      if (newExtra) newExtra.innerHTML = '';
+    }
+
+    const colorAhorro = ahorroReal > 0 ? '#16a34a' : '#dc2626';
+    const iconAhorro = ahorroReal > 0 ? '✓' : '✗';
+    const fuente = sources.has('google') ? 'Google Maps'
+                 : sources.has('osrm') || sources.has('cache') ? 'OSRM'
+                 : 'Haversine × 1.4 (aprox)';
+    resEl.innerHTML = `
+      <div style="font-weight:700; color:${colorAhorro}; font-size:14px;">
+        ${iconAhorro} Ahorro REAL por calles: ${ahorroReal.toFixed(2)} km/día
+      </div>
+      <div style="font-size:11px; color:#334155; margin-top:3px;">
+        Total antes: <b>${sumAntesReal.toFixed(2)} km</b> → Total después: <b>${sumNuevosReal.toFixed(2)} km</b>
+        <br><small>Fuente: ${fuente}</small>
+      </div>
+    `;
+
+    // Actualizar también el "Ahorro total", "Pico antes/después" en el panel verde con los reales
+    const smAhorro = document.getElementById('sm_ahorro');
+    const smPicoAntes = document.getElementById('sm_picoAntes');
+    const smPicoDespues = document.getElementById('sm_picoDespues');
+    if (smAhorro) {
+      smAhorro.innerHTML = `<span style="color:${colorAhorro}">${ahorroReal.toFixed(2)} km/día</span>`;
+    }
+    if (smPicoAntes) {
+      const picoA = Math.max(...kmActualesReales.map(r => r.km));
+      smPicoAntes.innerHTML = `<span class="${colorKm(picoA)}">${picoA.toFixed(2)} km</span>`;
+    }
+    if (smPicoDespues) {
+      const picoD = Math.max(...kmReales.map(r => r.km));
+      smPicoDespues.innerHTML = `<span class="${colorKm(picoD)}">${picoD.toFixed(2)} km</span>`;
+    }
+
+    const difPct = Math.abs(ahorroReal - s.ahorro) / Math.max(0.1, Math.abs(s.ahorro));
+    if (ahorroReal <= 0) {
+      warnEl.style.display = 'block';
+      warnEl.innerHTML = `⚠ Por calles REALES este cambio <b>NO genera ahorro</b> (o incluso empeora). <b>NO ejecutar.</b>`;
+    } else if (difPct > 0.3 && s.ahorro > 0) {
+      warnEl.style.display = 'block';
+      warnEl.innerHTML = `⚠ El ahorro real difiere en más del 30% del estimado.`;
+    }
+    if (sources.has('haversine_x14')) {
+      warnEl.style.display = 'block';
+      warnEl.innerHTML = (warnEl.innerHTML || '') +
+        `<br><small>Ni Google Maps ni OSRM respondieron; se usó aproximación Haversine × 1.4.</small>`;
+    }
+
+    btn.disabled = false;
+    btn.textContent = '↻ Volver a verificar';
+  } catch (e) {
+    console.error('Error en verificarSwapConOSRM:', e);
+    resEl.innerHTML = `<span style="color:#dc2626">✗ Error: ${e.message || e}</span>`;
+    btn.disabled = false;
+    btn.textContent = '↻ Reintentar';
+  }
+  _swapEnVerificacion = null;
+}
+window.verificarSwapConOSRM = verificarSwapConOSRM;
 
 async function obtenerMatrizDistanciaOSRM(sources, destinations) {
   const total = sources.length + destinations.length;
@@ -5333,23 +6221,17 @@ function actualizarMapaKm() {
       opacity: 0.75
     }).bindPopup(popup).addTo(kmMapLayerGroup);
 
-    // Marcador domicilio (rojo pequeño)
-    L.circleMarker(home, {
-      radius: 4,
-      fillColor: '#dc2626',
-      color: '#fff',
-      weight: 1.2,
-      fillOpacity: 0.95
-    }).bindPopup(popup).addTo(kmMapLayerGroup);
+    // Marcador domicilio: casita pequeña color rojo
+    L.marker(home, { icon: iconCasitaSmall('#dc2626', 16) })
+      .bindPopup(popup)
+      .bindTooltip(`🏠 Domicilio · ${o.nombre}`, { direction: 'top', offset: [0, -8] })
+      .addTo(kmMapLayerGroup);
 
-    // Marcador inicio de ruta (azul pequeño)
-    L.circleMarker(start, {
-      radius: 4,
-      fillColor: '#2563eb',
-      color: '#fff',
-      weight: 1.2,
-      fillOpacity: 0.95
-    }).bindPopup(popup).addTo(kmMapLayerGroup);
+    // Marcador inicio de ruta: banderita pequeña color azul
+    L.marker(start, { icon: iconBanderaSmall('#2563eb', 14) })
+      .bindPopup(popup)
+      .bindTooltip(`🚩 Inicio · ${o.ruta}`, { direction: 'top', offset: [0, -8] })
+      .addTo(kmMapLayerGroup);
   });
 
   // Ajustar vista al conjunto
@@ -5378,296 +6260,485 @@ function llaveAgrupacion(op, modo) {
   return op.jefe;
 }
 
+// =========================================================
+// ALGORITMO HÚNGARO (Kuhn-Munkres) - O(n^3)
+// Resuelve el Linear Assignment Problem: dada una matriz NxN de costos,
+// encuentra la permutación π que minimiza sum(cost[i][π(i)]).
+// Retorna array `result[i] = j` (operador i asignado a ruta j).
+// =========================================================
+function hungarianAssignment(cost) {
+  const n = cost.length;
+  if (n === 0) return [];
+  if (n === 1) return [0];
+
+  const INF = Number.POSITIVE_INFINITY;
+  const u = new Array(n + 1).fill(0);
+  const v = new Array(n + 1).fill(0);
+  const p = new Array(n + 1).fill(0);
+  const way = new Array(n + 1).fill(0);
+
+  for (let i = 1; i <= n; i++) {
+    p[0] = i;
+    let j0 = 0;
+    const minv = new Array(n + 1).fill(INF);
+    const used = new Array(n + 1).fill(false);
+    do {
+      used[j0] = true;
+      const i0 = p[j0];
+      let delta = INF;
+      let j1 = -1;
+      for (let j = 1; j <= n; j++) {
+        if (!used[j]) {
+          const cur = cost[i0 - 1][j - 1] - u[i0] - v[j];
+          if (cur < minv[j]) {
+            minv[j] = cur;
+            way[j] = j0;
+          }
+          if (minv[j] < delta) {
+            delta = minv[j];
+            j1 = j;
+          }
+        }
+      }
+      if (j1 === -1) break; // no debería pasar si la matriz es finita
+      for (let j = 0; j <= n; j++) {
+        if (used[j]) {
+          u[p[j]] += delta;
+          v[j] -= delta;
+        } else {
+          minv[j] -= delta;
+        }
+      }
+      j0 = j1;
+    } while (p[j0] !== 0);
+    while (j0 !== 0) {
+      const j1 = way[j0];
+      p[j0] = p[j1];
+      j0 = j1;
+    }
+  }
+
+  const result = new Array(n).fill(-1);
+  for (let j = 1; j <= n; j++) {
+    if (p[j] > 0) result[p[j] - 1] = j - 1;
+  }
+  return result;
+}
+
+// Descompone una permutación en ciclos no triviales (ignora puntos fijos).
+// Retorna array de ciclos, cada ciclo = array de índices.
+function descomponerEnCiclos(assignment) {
+  const n = assignment.length;
+  const visited = new Array(n).fill(false);
+  const ciclos = [];
+
+  for (let i = 0; i < n; i++) {
+    if (visited[i]) continue;
+    if (assignment[i] === i) { visited[i] = true; continue; }
+    const ciclo = [];
+    let cur = i;
+    while (!visited[cur]) {
+      visited[cur] = true;
+      ciclo.push(cur);
+      cur = assignment[cur];
+    }
+    if (ciclo.length >= 2) ciclos.push(ciclo);
+  }
+  return ciclos;
+}
+
+// Si un ciclo es demasiado grande (>6 ops), lo partimos en sub-ciclos de 4
+// para que sea operativamente ejecutable. Perdemos algo de optimalidad pero
+// ganamos ejecutabilidad. Un ciclo (a1 a2 ... an) se parte en:
+//   (a1 a2 a3 a4), (a1 a5 a6 a7), ...
+// Nota: esta descomposición no es perfecta (a1 queda fijo en los sub-ciclos
+// después del primero), así que mejor usamos otra estrategia:
+//   (a1 a2 a3 a4) y (a4 a5 a6 a7) y (a7 a8 ... an)
+// Esto encadena los sub-ciclos compartiendo un operador bisagra.
+function partirCicloGrande(ciclo, maxTam = 6) {
+  if (ciclo.length <= maxTam) return [ciclo];
+  // Partir usando operadores bisagra
+  const sub = [];
+  let i = 0;
+  while (i < ciclo.length) {
+    const corte = Math.min(i + maxTam, ciclo.length);
+    sub.push(ciclo.slice(i, corte));
+    i = corte - 1; // el último del sub-ciclo actual es el primero del siguiente
+    if (i >= ciclo.length - 1) break;
+  }
+  // El último sub-ciclo debe cerrarse incluyendo el primer op del ciclo original
+  // para mantener la rotación consistente. Si queda muy chico, lo fusionamos.
+  if (sub.length > 1 && sub[sub.length - 1].length < 2) {
+    const ult = sub.pop();
+    sub[sub.length - 1] = sub[sub.length - 1].concat(ult);
+  }
+  return sub;
+}
+
 async function calcularSwaps() {
+  // =========================================================
+  // MOTOR v3: GREEDY POR FASES
+  //   FASE 1 — Pares 1 a 1 (prioridad máxima).
+  //   FASE 2 — Rotaciones de 3 solo con los sobrantes.
+  //   FASE 3 — Rotaciones de 4 solo con los que todavía sobran.
+  // En todas las fases aplican las mismas 3 reglas duras:
+  //   R1: nadie puede subir más de 0.5 km de su km vacío actual.
+  //   R2: nadie que venía ≤15 km puede terminar >15 km.
+  //   R3: si venía >15 km, solo puede seguir >15 si bajó ≥3 km (meta: dejarlo ≤10).
+  // Agrupación por: jefe | coordinador | gerencia | planta | todas.
+  // =========================================================
   let elegibles = operadores.filter(o => o.diasEntreSemana.size > 3);
   if (modoSwap === 'jefe') elegibles = elegibles.filter(o => o.jefe !== 'SIN ASIGNAR');
   if (modoSwap === 'gerencia') elegibles = elegibles.filter(o => o.gerente !== 'SIN ASIGNAR');
   if (modoSwap === 'coordinador') elegibles = elegibles.filter(o => o.coordinador !== 'SIN ASIGNAR');
-  // Modo "planta": solo operadores de las plantas seleccionadas
   if (modoSwap === 'planta') {
     if (!plantasSwapSeleccionadas.size) {
-      swapsRecomendados = [];
-      swapsUsanDistanciaReal = false;
+      swapsRecomendados = []; swapsUsanDistanciaReal = false; paresTodos = [];
       renderSwaps();
       return;
     }
     elegibles = elegibles.filter(o => plantasSwapSeleccionadas.has(o.planta));
   }
 
-  // TODOS los modos ahora son "relajados": aceptan cualquier ahorro >= 1 km, todos los rangos
-  // Pero mantienen la protección de no empeorar los indicadores >15 (y con condiciones el 10-15)
-  const modoRelajado = true;
-
+  // Agrupar: cada grupo se optimiza de forma independiente.
   const porGrupo = {};
   elegibles.forEach(o => {
     const k = llaveAgrupacion(o, modoSwap);
     (porGrupo[k] = porGrupo[k] || []).push(o);
   });
 
-  const candidatos = [];
-  Object.values(porGrupo).forEach(grupo => {
-    for (let i = 0; i < grupo.length; i++) {
-      for (let j = i + 1; j < grupo.length; j++) {
+  const NOISE_KM = 0.3;
+  const MIN_DIST_INICIO_METROS = 500;  // inicio nuevo debe estar ≥500m del actual
+
+  // Factor Haversine → distancia real por calles (~1.4× en zona urbana Monterrey).
+  // IMPORTANTE: op.kmVacio del Google Sheet YA ES km REAL (lo mide la empresa
+  // por el viaje real). Nuestro "nuevo km" lo calculamos con Haversine, así que
+  // antes de compararlo contra op.kmVacio DEBEMOS multiplicarlo por este factor
+  // para que estén en la misma unidad (km real).
+  // Entonces la convención en el algoritmo ES:
+  //   kmAntes[k]  = op.kmVacio del Sheet         (km REAL)
+  //   kmNuevos[k] = Haversine × FACTOR_REAL      (km REAL estimado)
+  const FACTOR_REAL = 1.4;
+
+  // Validador — todos los valores vienen en km REAL (misma unidad)
+  function cambioValido(antes, despues) {
+    // R1: no empeorar más de 0.5 km
+    if (despues > antes + 0.5) return false;
+    // R2: no empujar a >15 km real
+    if (antes <= 15 && despues > 15) return false;
+    // R3: si ya venía >15 km real, debe bajar ≥3 km
+    if (antes > 15 && despues > 15 && (antes - despues) < 3) return false;
+    return true;
+  }
+
+  // R4: para cada operador del ciclo, su inicio NUEVO debe estar al menos
+  // 500m del actual. Si prácticamente es el mismo punto físico (mismas
+  // banderas con coords ligeramente distintas por ruido GPS), descartar.
+  // ops y rutasDestino son arrays de operadores en orden del ciclo
+  // (op[k] toma la ruta — por ende el inicio — de rutasDestino[k]).
+  function iniciosRealmenteDistintos(ops, rutasDestino) {
+    for (let k = 0; k < ops.length; k++) {
+      const actual = ops[k];
+      const nueva = rutasDestino[k];
+      const d = distMetros(actual.startLat, actual.startLng,
+                           nueva.startLat, nueva.startLng);
+      if (d < MIN_DIST_INICIO_METROS) return false;
+    }
+    return true;
+  }
+
+  // R5: Nombre base de la ruta (quita sufijos tipo " - 1", " - 2", "_1",
+  // " A", " B", " 01", "/1", etc.). Si dos operadores van a intercambiar rutas
+  // cuyo nombre base es el mismo, es la MISMA ruta operativamente — solo cambia
+  // el número de turno/variante. No tiene sentido intercambiarlos.
+  function rutaBase(nombre) {
+    if (!nombre) return '';
+    let s = nombre.toUpperCase().trim();
+    // Quita sufijos numéricos repetidamente: " - 1", " - 2", "_1", "/1", etc.
+    for (let i = 0; i < 3; i++) {
+      s = s.replace(/[\s\-_\/]+\d+\s*$/, '');
+      s = s.replace(/[\s\-_\/]+[A-Z]\s*$/, '');
+    }
+    return s.trim();
+  }
+
+  // Devuelve true si NINGÚN operador del ciclo va a tomar una ruta de la
+  // misma familia que su ruta actual (es decir, son rutas realmente distintas).
+  function rutasRealmenteDistintas(ops, rutasDestino) {
+    for (let k = 0; k < ops.length; k++) {
+      const actual = ops[k].ruta || '';
+      const nueva = rutasDestino[k].ruta || '';
+      if (actual === nueva) return false;
+      if (rutaBase(actual) === rutaBase(nueva)) return false;
+    }
+    return true;
+  }
+
+  // Calcula categoría, rescate y resumen de un cambio.
+  // Todos los valores (kmAntes y kmNuevos) vienen en la MISMA unidad: km REAL.
+  function construirMetricas(kmAntes, kmNuevos) {
+    const altos15Antes = kmAntes.filter(x => x > 15).length;
+    const altos15Despues = kmNuevos.filter(x => x > 15).length;
+    const rescate = altos15Antes - altos15Despues;
+    const altos10Antes = kmAntes.filter(x => x > 10 && x <= 15).length;
+    const altos10Despues = kmNuevos.filter(x => x > 10 && x <= 15).length;
+    const bajos10Antes = kmAntes.filter(x => x <= 10).length;
+    const bajos10Despues = kmNuevos.filter(x => x <= 10).length;
+    const rescateMedio = Math.max(0, bajos10Despues - bajos10Antes);
+    const todosBajos = kmNuevos.every(x => x < 5);
+    let categoria = 'ahorro';
+    if (rescate >= 1 && todosBajos) categoria = 'excelente';
+    else if (rescate >= 1) categoria = 'rescate';
+    else if (rescateMedio >= 1 && todosBajos) categoria = 'excelente_medio';
+    else if (rescateMedio >= 1) categoria = 'rescate_medio';
+    else if (todosBajos) categoria = 'doble_bajo';
+    return { rescate, rescateMedio, categoria, dobleBajo: todosBajos,
+             picoAntes: Math.max(...kmAntes), picoDespues: Math.max(...kmNuevos) };
+  }
+
+  // Score para ordenar candidatos dentro de cada fase: rescate > rescateMedio > ahorro
+  function score(cand) {
+    return (cand.rescate * 1000) + ((cand.rescateMedio || 0) * 100) + cand.ahorro;
+  }
+
+  const swapsGenerados = [];
+  const paresGenerados = []; // para la vista Alternativas
+
+  for (const [key, grupoOrig] of Object.entries(porGrupo)) {
+    if (grupoOrig.length < 2) continue;
+
+    const grupo = grupoOrig.filter(o =>
+      Number.isFinite(o.homeLat) && Number.isFinite(o.homeLng) &&
+      Number.isFinite(o.startLat) && Number.isFinite(o.startLng)
+    );
+    const n = grupo.length;
+    if (n < 2) continue;
+    if (n > 600) continue;
+
+    // Matriz km[i][j] = km REAL estimado (Haversine × FACTOR_REAL) que
+    // recorrería op[i] si tomara la ruta de op[j]. Lo almacenamos ya en km
+    // REAL para que sea comparable directamente con op.kmVacio del Sheet.
+    const km = [];
+    for (let i = 0; i < n; i++) {
+      const row = new Array(n);
+      for (let j = 0; j < n; j++) {
+        const hav = distMetros(grupo[i].homeLat, grupo[i].homeLng,
+                               grupo[j].startLat, grupo[j].startLng) / 1000;
+        row[j] = hav * FACTOR_REAL;
+      }
+      km.push(row);
+    }
+
+    const usados = new Set();
+
+    // ================================================================
+    // FASE 1 — PARES 1 a 1 (prioridad máxima)
+    // ================================================================
+    const pares = [];
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
         const A = grupo[i], B = grupo[j];
-        if (A.ruta === B.ruta) continue;
+        const nuevoA = km[i][j];
+        const nuevoB = km[j][i];
+        if (!cambioValido(A.kmVacio, nuevoA)) continue;
+        if (!cambioValido(B.kmVacio, nuevoB)) continue;
 
-        // ENFOQUE EN RESCATES: al menos UN operador del par debe estar por encima
-        // de 10 km. Los swaps entre dos operadores que ya están bien (<=10 km)
-        // no aportan valor operativo relevante.
-        const alguienAlto = A.kmVacio > 15 || B.kmVacio > 15;
-        const alguienMedio = (A.kmVacio > 10 && A.kmVacio <= 15) || (B.kmVacio > 10 && B.kmVacio <= 15);
-        if (!alguienAlto && !alguienMedio) continue;
+        const ahorro = (A.kmVacio + B.kmVacio) - (nuevoA + nuevoB);
+        if (ahorro < 0.5) continue;
 
-        // FALSO POSITIVO: si los operadores viven a menos de 500m entre sí
-        // Y los inicios de las rutas también están a menos de 500m,
-        // intercambiar sus rutas no genera beneficio real. El CSV puede tener
-        // coordenadas ligeramente distintas (ruido de GPS) que engañan al algoritmo.
+        // R4: inicios de ruta deben ser puntos físicos distintos (>=500m).
+        // Si A va a tomar el inicio de B y ese inicio está en el mismo
+        // punto que el inicio actual de A, el "ahorro" es ruido de GPS.
+        if (!iniciosRealmenteDistintos([A, B], [B, A])) continue;
+
+        // R5: las rutas no pueden ser de la misma familia (F3-FELIX GALVAN A-1
+        // ↔ F3-FELIX GALVAN A-2 es la misma ruta, no tiene sentido).
+        if (!rutasRealmenteDistintas([A, B], [B, A])) continue;
+
+        // Anti-ruido GPS: domicilios casi en el mismo lugar
         const distCasas = distMetros(A.homeLat, A.homeLng, B.homeLat, B.homeLng);
-        const distInicios = distMetros(A.startLat, A.startLng, B.startLat, B.startLng);
-        if (distCasas < 500 && distInicios < 500) continue;
+        if (distCasas < 300) continue;
 
-        // También descartar si los INICIOS de ruta están MUY cerca (< 300m)
-        // porque los operadores caminan/manejan casi lo mismo sin importar cuál ruta hagan.
-        if (distInicios < 300) continue;
+        const kmAntes = [A.kmVacio, B.kmVacio];
+        const kmNuevos = [nuevoA, nuevoB];
+        const met = construirMetricas(kmAntes, kmNuevos);
 
-        const hA = distMetros(A.homeLat, A.homeLng, B.startLat, B.startLng) / 1000;
-        const hB = distMetros(B.homeLat, B.homeLng, A.startLat, A.startLng) / 1000;
-
-        const ahorroH = (A.kmVacio + B.kmVacio) - (hA + hB);
-        // En modo relajado (planta): cualquier ahorro >= 1 km
-        // En modo estricto: >= 2 km
-        if (ahorroH < (modoRelajado ? 1 : 2)) continue;
-
-        // Rescate de altos (>15) antes vs después (estimado con haversine)
-        const altosAntesH = (A.kmVacio > 15 ? 1 : 0) + (B.kmVacio > 15 ? 1 : 0);
-        const altosDespuesH = (hA > 15 ? 1 : 0) + (hB > 15 ? 1 : 0);
-        const rescateH = altosAntesH - altosDespuesH;
-
-        // Rescate de medios (10-15) antes vs después
-        const mediosAntesH = (A.kmVacio >= 10 && A.kmVacio <= 15 ? 1 : 0) + (B.kmVacio >= 10 && B.kmVacio <= 15 ? 1 : 0);
-        const mediosDespuesH = (hA >= 10 && hA <= 15 ? 1 : 0) + (hB >= 10 && hB <= 15 ? 1 : 0);
-        const rescateMedioH = mediosAntesH - mediosDespuesH;
-
-        // Descartar pares sin ningún tipo de rescate ni ahorro significativo
-        // (queremos maximizar el uso del cupo OSRM en los mejores candidatos)
-        // En modo relajado (planta): aceptar cualquier ahorro
-        if (!modoRelajado && rescateH <= 0 && rescateMedioH <= 0 && ahorroH < 5) continue;
-
-        // Doble mejora: ambos terminan <5 km
-        const dobleBajoH = hA < 5 && hB < 5;
-
-        candidatos.push({ A, B, havA: hA, havB: hB, ahorroH, rescateH, rescateMedioH, dobleBajoH });
+        pares.push({
+          A, B, nuevoA, nuevoB, havA: nuevoA, havB: nuevoB,
+          ahorro: parseFloat(ahorro.toFixed(2)),
+          kmAntes, kmNuevos, distCasas,
+          grupo: key, esRotacionN: true, tamanio: 2,
+          ...met,
+        });
       }
     }
-  });
+    pares.sort((a, b) => score(b) - score(a));
 
-  // Ordenar candidatos por prioridad para maximizar el cupo OSRM (TOPN):
-  // Modo relajado (planta): prioriza ahorro puro (todos los rangos son válidos)
-  // Modo estricto: rescates >15 → rescates 10-15 → doble bajo → ahorro
-  if (modoRelajado) {
-    candidatos.sort((a, b) => b.ahorroH - a.ahorroH);
-  } else {
-    candidatos.sort((a, b) => {
-      if (a.rescateH !== b.rescateH) return b.rescateH - a.rescateH;
-      if (a.rescateMedioH !== b.rescateMedioH) return b.rescateMedioH - a.rescateMedioH;
-      if (a.dobleBajoH !== b.dobleBajoH) return (b.dobleBajoH ? 1 : 0) - (a.dobleBajoH ? 1 : 0);
-      return b.ahorroH - a.ahorroH;
-    });
-  }
+    // Guardar TODOS los pares válidos para la vista Alternativas
+    pares.forEach(p => paresGenerados.push(p));
 
-  if (!candidatos.length) {
-    swapsRecomendados = [];
-    swapsUsanDistanciaReal = false;
-    if (swapActivoIdx !== null && typeof cerrarSwapMap === 'function') cerrarSwapMap();
-    renderSwaps();
-    return;
-  }
-
-  document.getElementById('swapSummary').innerHTML =
-    '<div class="swap-summary" style="background:#fef3c7; color:#92400e; border-color:#fde68a">⏳ Calculando distancias reales por calles (OSRM)...</div>';
-  document.getElementById('tablaSwaps').innerHTML =
-    '<div class="empty">⏳ Consultando la red vial, dame unos segundos...</div>';
-
-  const TOPN = 200;
-  const top = candidatos.slice(0, TOPN);
-
-  const homeMap = new Map();
-  const startMap = new Map();
-  top.forEach(p => {
-    if (!homeMap.has(p.A.id))  homeMap.set(p.A.id, { lat: p.A.homeLat, lng: p.A.homeLng });
-    if (!homeMap.has(p.B.id))  homeMap.set(p.B.id, { lat: p.B.homeLat, lng: p.B.homeLng });
-    if (!startMap.has(p.A.ruta)) startMap.set(p.A.ruta, { lat: p.A.startLat, lng: p.A.startLng });
-    if (!startMap.has(p.B.ruta)) startMap.set(p.B.ruta, { lat: p.B.startLat, lng: p.B.startLng });
-  });
-
-  const homeIds = [...homeMap.keys()];
-  const rutaIds = [...startMap.keys()];
-  const homes  = homeIds.map(id => homeMap.get(id));
-  const inicios = rutaIds.map(id => startMap.get(id));
-
-  let matriz = null;
-  if (homes.length + inicios.length <= 100) {
-    matriz = await obtenerMatrizDistanciaOSRM(homes, inicios);
-  }
-  swapsUsanDistanciaReal = matriz !== null;
-
-  const pares = [];
-  top.forEach(p => {
-    let nuevoA, nuevoB;
-    if (matriz) {
-      const iAh = homeIds.indexOf(p.A.id);
-      const iBh = homeIds.indexOf(p.B.id);
-      const iAr = rutaIds.indexOf(p.A.ruta);
-      const iBr = rutaIds.indexOf(p.B.ruta);
-      const dA = matriz[iAh] && matriz[iAh][iBr];
-      const dB = matriz[iBh] && matriz[iBh][iAr];
-      if (dA == null || dB == null) { nuevoA = p.havA; nuevoB = p.havB; }
-      else { nuevoA = dA / 1000; nuevoB = dB / 1000; }
-    } else {
-      nuevoA = p.havA; nuevoB = p.havB;
+    // Greedy: cada operador se usa máximo una vez
+    for (const p of pares) {
+      if (usados.has(p.A.id) || usados.has(p.B.id)) continue;
+      usados.add(p.A.id); usados.add(p.B.id);
+      swapsGenerados.push(p);
     }
 
-    const altosAntes  = (p.A.kmVacio > 15 ? 1 : 0) + (p.B.kmVacio > 15 ? 1 : 0);
-    const altosDespues = (nuevoA > 15 ? 1 : 0) + (nuevoB > 15 ? 1 : 0);
-    const rescate = altosAntes - altosDespues;
+    // ================================================================
+    // FASE 2 — TRIPLETAS (solo con sobrantes de la fase 1)
+    // ================================================================
+    // Índices de operadores no usados aún
+    const sobranIdx2 = [];
+    for (let i = 0; i < n; i++) if (!usados.has(grupo[i].id)) sobranIdx2.push(i);
+    // Pruning: priorizar tripletas que incluyan al menos UN op con km > 10
+    const ns2 = sobranIdx2.length;
+    const trips = [];
+    // Para no explotar O(n³), si hay >150 sobrantes, limitamos a los top 100 por km vacío
+    const sobran2 = ns2 > 150
+      ? sobranIdx2.slice().sort((a, b) => grupo[b].kmVacio - grupo[a].kmVacio).slice(0, 100)
+      : sobranIdx2;
 
-    // Contar operadores en rango medio (10-15) antes y después
-    const mediosAntes = (p.A.kmVacio >= 10 && p.A.kmVacio <= 15 ? 1 : 0)
-                     + (p.B.kmVacio >= 10 && p.B.kmVacio <= 15 ? 1 : 0);
-    const mediosDespues = (nuevoA >= 10 && nuevoA <= 15 ? 1 : 0)
-                       + (nuevoB >= 10 && nuevoB <= 15 ? 1 : 0);
-    const rescateMedio = mediosAntes - mediosDespues;
+    for (let a = 0; a < sobran2.length; a++) {
+      for (let b = a + 1; b < sobran2.length; b++) {
+        for (let c = b + 1; c < sobran2.length; c++) {
+          const iA = sobran2[a], iB = sobran2[b], iC = sobran2[c];
+          const A = grupo[iA], B = grupo[iB], C = grupo[iC];
+          // Al menos un operador debe estar en zona >10 km para justificar tripleta
+          if (A.kmVacio <= 10 && B.kmVacio <= 10 && C.kmVacio <= 10) continue;
+          // Anti-ruido: si los 3 viven casi en el mismo lugar, saltar
+          const dAB = distMetros(A.homeLat, A.homeLng, B.homeLat, B.homeLng);
+          const dBC = distMetros(B.homeLat, B.homeLng, C.homeLat, C.homeLng);
+          const dAC = distMetros(A.homeLat, A.homeLng, C.homeLat, C.homeLng);
+          if (Math.max(dAB, dBC, dAC) < 300) continue;
 
-    // Protección crítica (siempre activa): NO meter a un nuevo operador a >15 km
-    if (altosDespues > altosAntes) return;
-    // Protección 10-15: NO subir a nadie al rango medio, a menos que sea el modo "planta"
-    // (donde el usuario explícitamente pide ver TODAS las opciones)
-    if (modoSwap !== 'planta' && mediosDespues > mediosAntes && rescate <= 0) return;
+          // Probar las 2 rotaciones posibles: ABC y ACB
+          // rutasDestino[k] = de quién toma la ruta el op k (siguiente del ciclo)
+          const rotaciones = [
+            { label: 'ABC', nA: km[iA][iB], nB: km[iB][iC], nC: km[iC][iA], destinos: [B, C, A] },
+            { label: 'ACB', nA: km[iA][iC], nB: km[iB][iA], nC: km[iC][iB], destinos: [C, A, B] },
+          ];
+          for (const r of rotaciones) {
+            if (!cambioValido(A.kmVacio, r.nA)) continue;
+            if (!cambioValido(B.kmVacio, r.nB)) continue;
+            if (!cambioValido(C.kmVacio, r.nC)) continue;
+            // R4: cada inicio nuevo debe estar >=500m del actual
+            if (!iniciosRealmenteDistintos([A, B, C], r.destinos)) continue;
+            // R5: rutas realmente distintas (no misma familia)
+            if (!rutasRealmenteDistintas([A, B, C], r.destinos)) continue;
+            const ahorro = (A.kmVacio + B.kmVacio + C.kmVacio) - (r.nA + r.nB + r.nC);
+            if (ahorro < 0.8) continue;
 
-    // REGLA CLAVE: los dos operadores propuestos deben quedar en ≤10 km después del swap.
-    // Esto asegura que cualquier cambio propuesto resuelve el problema completamente.
-    // EXCEPCIÓN: si el swap rescata a un operador de >15 km, se permite que el resultado
-    // llegue hasta 12 km (un pequeño margen extra para no perder rescates críticos).
-    const limiteMax = rescate > 0 ? 12 : 10;
-    if (nuevoA > limiteMax || nuevoB > limiteMax) return;
-
-    const ahorro = (p.A.kmVacio + p.B.kmVacio) - (nuevoA + nuevoB);
-    // Filtrar ahorros triviales (excepto si hay rescate o si es modo relajado con ahorro mínimo)
-    if (modoRelajado) {
-      if (ahorro < 1) return;
-    } else if (ahorro < 2 && rescate <= 0 && rescateMedio <= 0) {
-      return;
+            const kmAntes = [A.kmVacio, B.kmVacio, C.kmVacio];
+            const kmNuevos = [r.nA, r.nB, r.nC];
+            const met = construirMetricas(kmAntes, kmNuevos);
+            trips.push({
+              A, B, C,
+              nuevoA: r.nA, nuevoB: r.nB, nuevoC: r.nC,
+              havA: r.nA, havB: r.nB, havC: r.nC,
+              rotacion: r.label,
+              ahorro: parseFloat(ahorro.toFixed(2)),
+              esTripleta: true,
+              esRotacionN: true, tamanio: 3,
+              ops: [A, B, C],
+              kmAntes, kmNuevos,
+              grupo: key,
+              ...met,
+            });
+          }
+        }
+      }
     }
+    trips.sort((a, b) => score(b) - score(a));
 
-    // SANITY CHECK — Detecta falsos positivos por coordenadas ruidosas del CSV
-    // Si los operadores viven cerca (< 1 km) Y sus inicios de ruta actuales están cerca (< 1 km),
-    // el swap NO debería producir un ahorro grande. Si el algoritmo dice que ahorra >5 km,
-    // significa que las coordenadas del CSV son inconsistentes y el ahorro es fantasma.
-    const distCasas = distMetros(p.A.homeLat, p.A.homeLng, p.B.homeLat, p.B.homeLng) / 1000;
-    const distInicios = distMetros(p.A.startLat, p.A.startLng, p.B.startLat, p.B.startLng) / 1000;
-    if (distCasas < 1 && distInicios < 1 && ahorro > 3) {
-      // Ahorro fantasma — descartar silenciosamente
-      return;
-    }
-
-    const dobleBajo = nuevoA < 5 && nuevoB < 5;
-
-    // Clasificación del swap por tipo de impacto
-    let categoria;
-    if (rescate >= 1 && dobleBajo)           categoria = 'excelente';       // Rescate >15 + doble <5
-    else if (rescate >= 1)                    categoria = 'rescate';         // Baja al menos 1 de >15
-    else if (rescateMedio >= 1 && dobleBajo) categoria = 'excelente_medio'; // Rescate 10-15 + doble <5
-    else if (rescateMedio >= 1)               categoria = 'rescate_medio';   // Baja al menos 1 de 10-15
-    else if (dobleBajo)                       categoria = 'doble_bajo';      // Ambos terminan <5
-    else                                       categoria = 'ahorro';          // Solo ahorro puro
-
-    pares.push({
-      A: p.A, B: p.B, nuevoA, nuevoB, ahorro,
-      rescate, rescateMedio, categoria, dobleBajo,
-      picoAntes: Math.max(p.A.kmVacio, p.B.kmVacio),
-      picoDespues: Math.max(nuevoA, nuevoB)
-    });
-  });
-
-  // Ordenar según el modo:
-  // NUEVA PRIORIDAD: SIEMPRE priorizar rescates de >15 primero, luego 10-15,
-  // sin importar el modo. Después de agotar los rescates, seguir con doble mejora y ahorro.
-  // Esto asegura que los pocos slots (cada operador aparece 1 vez) se usan para lo importante.
-  const ordenCat = {
-    excelente: 7,         // >15 rescatado + ambos <5
-    rescate: 6,           // >15 rescatado (prioridad máxima)
-    excelente_medio: 5,   // 10-15 rescatado + ambos <5
-    rescate_medio: 4,     // 10-15 rescatado
-    doble_bajo: 2,        // ambos terminan <5
-    ahorro: 1             // solo ahorro puro
-  };
-  pares.sort((a, b) => {
-    // 1. Categoría primero (rescates arriba)
-    if (ordenCat[a.categoria] !== ordenCat[b.categoria]) return ordenCat[b.categoria] - ordenCat[a.categoria];
-    // 2. Dentro de la misma categoría, quien rescate MÁS operadores de >15 primero
-    if (a.rescate !== b.rescate) return b.rescate - a.rescate;
-    // 3. Luego, quien rescate MÁS operadores de 10-15
-    if ((a.rescateMedio || 0) !== (b.rescateMedio || 0)) return (b.rescateMedio || 0) - (a.rescateMedio || 0);
-    // 4. Luego, priorizar por el PICO ANTES más alto (rescatar al peor primero)
-    if (a.picoAntes !== b.picoAntes) return b.picoAntes - a.picoAntes;
-    // 5. Finalmente, por ahorro
-    return b.ahorro - a.ahorro;
-  });
-
-  // Guardar TODOS los pares válidos para el modo "Alternativas por operador"
-  // Así podemos mostrar múltiples opciones cuando un jefe descarte una
-  paresTodos = pares.slice();  // referencia global para vista alternativas
-
-  // Greedy: cada operador aparece MÁXIMO UNA VEZ
-  // Esto garantiza que todas las propuestas visibles son ejecutables sin conflicto
-  const usados = new Set();
-  swapsRecomendados = [];
-  for (const p of pares) {
-    if (usados.has(p.A.id) || usados.has(p.B.id)) continue;
-    usados.add(p.A.id);
-    usados.add(p.B.id);
-    swapsRecomendados.push(p);
-    if (swapsRecomendados.length >= 60) break;  // Al menos 20 garantizados si hay ahorros
-  }
-
-  // =========================================================
-  // TRIPLETAS (rotación de 3 operadores) — solo en modo "planta"
-  // Busca combinaciones de 3 donde no exista un swap de 2 mejor
-  // =========================================================
-  if (modoSwap === 'planta') {
-    const tripletas = generarTripletas(elegibles, usados, matriz, homeIds, rutaIds);
-    for (const t of tripletas) {
+    for (const t of trips) {
       if (usados.has(t.A.id) || usados.has(t.B.id) || usados.has(t.C.id)) continue;
-      usados.add(t.A.id);
-      usados.add(t.B.id);
-      usados.add(t.C.id);
-      swapsRecomendados.push(t);
-      if (swapsRecomendados.length >= 80) break;
+      usados.add(t.A.id); usados.add(t.B.id); usados.add(t.C.id);
+      swapsGenerados.push(t);
     }
 
-    // CUARTETAS: rotación de 4 operadores (solo si rescata al menos 1 de >15 km)
-    const cuartetas = generarCuartetas(elegibles, usados, matriz, homeIds, rutaIds);
-    for (const q of cuartetas) {
+    // ================================================================
+    // FASE 3 — CUARTETAS (con los que todavía sobran)
+    // ================================================================
+    const sobranIdx3 = [];
+    for (let i = 0; i < n; i++) if (!usados.has(grupo[i].id)) sobranIdx3.push(i);
+    const ns3 = sobranIdx3.length;
+    // O(n⁴) → si hay más de 60 sobrantes, limitar a top 40 por km vacío
+    const sobran3 = ns3 > 60
+      ? sobranIdx3.slice().sort((a, b) => grupo[b].kmVacio - grupo[a].kmVacio).slice(0, 40)
+      : sobranIdx3;
+
+    const quads = [];
+    for (let a = 0; a < sobran3.length; a++) {
+      for (let b = a + 1; b < sobran3.length; b++) {
+        for (let c = b + 1; c < sobran3.length; c++) {
+          for (let d = c + 1; d < sobran3.length; d++) {
+            const iA = sobran3[a], iB = sobran3[b], iC = sobran3[c], iD = sobran3[d];
+            const A = grupo[iA], B = grupo[iB], C = grupo[iC], D = grupo[iD];
+            // Al menos 1 op >10 km
+            if (A.kmVacio <= 10 && B.kmVacio <= 10 && C.kmVacio <= 10 && D.kmVacio <= 10) continue;
+
+            // Las 3 rotaciones circulares únicas de 4: ABCD, ABDC, ACBD
+            const rots = [
+              { label: 'ABCD', nA: km[iA][iB], nB: km[iB][iC], nC: km[iC][iD], nD: km[iD][iA], destinos: [B, C, D, A] },
+              { label: 'ABDC', nA: km[iA][iB], nB: km[iB][iD], nC: km[iC][iA], nD: km[iD][iC], destinos: [B, D, A, C] },
+              { label: 'ACBD', nA: km[iA][iC], nB: km[iB][iD], nC: km[iC][iB], nD: km[iD][iA], destinos: [C, D, B, A] },
+            ];
+            for (const r of rots) {
+              if (!cambioValido(A.kmVacio, r.nA)) continue;
+              if (!cambioValido(B.kmVacio, r.nB)) continue;
+              if (!cambioValido(C.kmVacio, r.nC)) continue;
+              if (!cambioValido(D.kmVacio, r.nD)) continue;
+              // R4: cada inicio nuevo debe estar >=500m del actual
+              if (!iniciosRealmenteDistintos([A, B, C, D], r.destinos)) continue;
+              // R5: rutas realmente distintas (no misma familia)
+              if (!rutasRealmenteDistintas([A, B, C, D], r.destinos)) continue;
+              const ahorro = (A.kmVacio + B.kmVacio + C.kmVacio + D.kmVacio) - (r.nA + r.nB + r.nC + r.nD);
+              if (ahorro < 1.2) continue;
+
+              const kmAntes = [A.kmVacio, B.kmVacio, C.kmVacio, D.kmVacio];
+              const kmNuevos = [r.nA, r.nB, r.nC, r.nD];
+              const met = construirMetricas(kmAntes, kmNuevos);
+              quads.push({
+                A, B, C, D,
+                nuevoA: r.nA, nuevoB: r.nB, nuevoC: r.nC, nuevoD: r.nD,
+                havA: r.nA, havB: r.nB, havC: r.nC, havD: r.nD,
+                rotacion: r.label,
+                ahorro: parseFloat(ahorro.toFixed(2)),
+                esCuarteta: true,
+                esRotacionN: true, tamanio: 4,
+                ops: [A, B, C, D],
+                kmAntes, kmNuevos,
+                grupo: key,
+                ...met,
+              });
+            }
+          }
+        }
+      }
+    }
+    quads.sort((a, b) => score(b) - score(a));
+
+    for (const q of quads) {
       if (usados.has(q.A.id) || usados.has(q.B.id) || usados.has(q.C.id) || usados.has(q.D.id)) continue;
-      usados.add(q.A.id);
-      usados.add(q.B.id);
-      usados.add(q.C.id);
-      usados.add(q.D.id);
-      swapsRecomendados.push(q);
-      if (swapsRecomendados.length >= 100) break;
+      usados.add(q.A.id); usados.add(q.B.id); usados.add(q.C.id); usados.add(q.D.id);
+      swapsGenerados.push(q);
     }
-
-    // Re-ordenar todo por categoría → rescate → ahorro
-    swapsRecomendados.sort((a, b) => {
-      const catOrd = { excelente: 6, rescate: 5, excelente_medio: 4, rescate_medio: 3, doble_bajo: 2, ahorro: 1 };
-      if (catOrd[a.categoria] !== catOrd[b.categoria]) return catOrd[b.categoria] - catOrd[a.categoria];
-      if (a.rescate !== b.rescate) return b.rescate - a.rescate;
-      return b.ahorro - a.ahorro;
-    });
   }
 
-  // Ya no calculamos apariciones múltiples porque cada operador aparece 1 vez
+  // Ordenar todos los swaps: categoría > rescate > rescateMedio > ahorro > tamaño (chicos primero)
+  swapsGenerados.sort((a, b) => {
+    const catOrd = { excelente: 6, rescate: 5, excelente_medio: 4, rescate_medio: 3, doble_bajo: 2, ahorro: 1 };
+    if (catOrd[a.categoria] !== catOrd[b.categoria]) return catOrd[b.categoria] - catOrd[a.categoria];
+    if (a.rescate !== b.rescate) return b.rescate - a.rescate;
+    if ((b.rescateMedio || 0) !== (a.rescateMedio || 0)) return (b.rescateMedio || 0) - (a.rescateMedio || 0);
+    if (Math.abs(b.ahorro - a.ahorro) > 0.05) return b.ahorro - a.ahorro;
+    return a.tamanio - b.tamanio; // a igualdad de todo, preferir cambios más chicos
+  });
+
+  swapsRecomendados = swapsGenerados;
   swapsRecomendados.forEach(s => { s.opcionA = null; s.opcionB = null; });
+  swapsUsanDistanciaReal = false;
+  paresTodos = paresGenerados;
 
   if (swapActivoIdx !== null && typeof cerrarSwapMap === 'function') cerrarSwapMap();
   renderSwaps();
@@ -6011,6 +7082,11 @@ function cambiarFiltroCategoria(cat) {
 window.cambiarFiltroCategoria = cambiarFiltroCategoria;
 
 function swapId(s) {
+  // Rotación N arbitraria (5+): usa todos los ids
+  if (s.esRotacionN && s.tamanio >= 5) {
+    const ids = s.ops.map(o => o.id).sort();
+    return `r${s.tamanio}_${ids.join('_')}`;
+  }
   if (s.esCuarteta) {
     const ids = [s.A.id, s.B.id, s.C.id, s.D.id].sort();
     return `q_${ids[0]}_${ids[1]}_${ids[2]}_${ids[3]}`;
@@ -6026,6 +7102,84 @@ function swapId(s) {
 // =========================================================
 // RENDER SWAPS
 // =========================================================
+// Render de una tarjeta de ROTACIÓN GRANDE (5-6 operadores).
+// Muestra el ciclo completo op[0] → op[1]'s ruta → op[2]'s ruta → ... → op[0]'s ruta
+function renderRotacionNGrande(s, i, id, dec, comentario, esVistaOcultos, chip, catBadge, pct) {
+  const m = s.tamanio;
+  const ops = s.ops;
+  const km = s.kmNuevos;
+  const kmAntes = s.kmAntes;
+
+  const decisiones = esVistaOcultos
+    ? `<button class="dec-btn dec-restore" data-action="restore">↺ Restaurar</button>`
+    : `
+        <input type="text" class="dec-comment" placeholder="Comentario..." value="${comentario}"/>
+        <button class="dec-btn dec-accept ${dec === 'accepted' ? 'active' : ''}" data-action="accept">✓ Aceptar</button>
+        <button class="dec-btn dec-reject ${dec === 'rejected' ? 'active' : ''}" data-action="reject">✗ Rechazar</button>
+        <button class="dec-btn dec-dismiss" data-action="dismiss" title="Ocultar este cambio">🗑️ Ocultar</button>
+      `;
+
+  const opsHtml = ops.map((o, k) => {
+    const sig = ops[(k + 1) % m];
+    const rutaDest = sig.ruta;
+    const colorAct = o.kmVacio > 15 ? '#dc2626' : o.kmVacio > 10 ? '#ea580c' : o.kmVacio > 5 ? '#ca8a04' : '#16a34a';
+    const rescataBadge = (kmAntes[k] > 15 && km[k] <= 15) ? '<span class="rot-n-rescue">✓ rescatado</span>' : '';
+    const factBadge = viajesFacturacion.has(String(o.id))
+      ? `<span class="badge-fact badge-fact-mini" data-nomina="${o.id}" data-nombre="${o.nombre.replace(/"/g, '&quot;')}" title="Ver viajes reales">Fact</span>`
+      : '';
+    const altsBtn = `<button class="badge-alts-mini" onclick="abrirAlternativasOp(event, '${o.id}', '${o.nombre.replace(/'/g, '')}')" title="Ver otras alternativas">🔄</button>`;
+    return `
+      <div class="rot-n-op">
+        <div class="rot-n-pos">${String.fromCharCode(65 + k)}</div>
+        <div class="rot-n-info">
+          <div class="rot-n-nombre">${o.nombre} ${factBadge} ${altsBtn} ${rescataBadge}</div>
+          <div class="rot-n-detalle">
+            <span>Nóm <b>${o.id}</b></span>
+            <span>${o.planta}</span>
+            <span>Hora: <b>${o.horario}</b></span>
+          </div>
+          <div class="rot-n-ruta">
+            Ruta: <span class="strike">${o.ruta}</span> <span class="arrow">↻</span> <b>${rutaDest}</b>
+          </div>
+          <div class="rot-n-km">
+            KM: <span style="color:${colorAct}; text-decoration:line-through">${kmAntes[k].toFixed(2)}</span>
+            →
+            <b class="${colorKm(km[k])}">${km[k].toFixed(2)} km</b>
+            <span class="rot-n-diff" style="color:${km[k] < kmAntes[k] ? '#16a34a' : '#dc2626'}">
+              ${km[k] < kmAntes[k] ? '▼' : '▲'} ${Math.abs(kmAntes[k] - km[k]).toFixed(2)}
+            </span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="swap-item swap-cat-${s.categoria} swap-is-rotn ${dec === 'accepted' ? 'status-accepted' : dec === 'rejected' ? 'status-rejected' : ''}${i === swapActivoIdx ? ' selected-on-map' : ''}${esVistaOcultos ? ' is-hidden-view' : ''}" data-swap-id="${id}" data-idx="${i}">
+      <div class="swap-rank">${i + 1}</div>
+      <div style="flex:1">
+        <div class="swap-chip">
+          ${catBadge}
+          ${chip}
+          <span class="swap-badge rotn">🔁 Rotación de ${m}</span>
+          ${s.rescate > 0 ? `<span class="swap-badge rescate">↓ rescata ${s.rescate} de &gt;15km</span>` : ''}
+          ${(s.rescateMedio || 0) > 0 && s.rescate === 0 ? `<span class="swap-badge rescate-medio">↓ rescata ${s.rescateMedio} de 10-15km</span>` : ''}
+          ${s.dobleBajo ? `<span class="swap-badge doble">↓↓ los ${m} &lt;5 km</span>` : ''}
+        </div>
+        <div class="rot-n-container">
+          ${opsHtml}
+        </div>
+      </div>
+      <div class="swap-saving">
+        <div class="lbl">Ahorro</div>
+        <div class="val">${s.ahorro.toFixed(2)}</div>
+        <div class="pct">${m} ops · pico ${s.picoAntes.toFixed(1)}→${s.picoDespues.toFixed(1)}</div>
+      </div>
+      <div class="swap-decisions">${decisiones}</div>
+    </div>
+  `;
+}
+
 function renderSwaps() {
   const cont = document.getElementById('tablaSwaps');
 
@@ -6237,15 +7391,22 @@ function renderSwaps() {
     const id = swapId(s);
     const dec = DECISIONES.get(id);
     const comentario = (DECISIONES.get(id + '_c') || '').replace(/"/g, '&quot;');
-    const pct = ((s.ahorro / (s.A.kmVacio + s.B.kmVacio)) * 100).toFixed(0);
+    // pct: en rotaciones N usamos la suma real de km antes
+    const sumAntesTotal = s.kmAntes ? s.kmAntes.reduce((x, y) => x + y, 0) : (s.A.kmVacio + s.B.kmVacio);
+    const pct = ((s.ahorro / Math.max(0.1, sumAntesTotal)) * 100).toFixed(0);
+
+    // Chip del grupo: para rotaciones N, listar plantas/jefes únicos
+    const opsAll = s.ops || [s.A, s.B, s.C, s.D].filter(x => x);
+    const plantasUni = [...new Set(opsAll.map(o => o.planta))];
+    const jefesUni = [...new Set(opsAll.map(o => o.jefe))];
     let chip;
-    if (modoSwap === 'gerencia') chip = `Gerencia ${s.A.gerente} · ${[...new Set([s.A.jefe, s.B.jefe])].join(' / ')}`;
-    else if (modoSwap === 'coordinador') chip = `Coord. ${s.A.coordinador} · ${[...new Set([s.A.planta, s.B.planta])].join(' / ')}`;
-    else if (modoSwap === 'jefe') chip = `${s.A.jefe} · ${s.A.planta === s.B.planta ? s.A.planta : s.A.planta + ' ↔ ' + s.B.planta}`;
-    else if (modoSwap === 'planta') chip = s.A.planta === s.B.planta
-      ? `Planta ${s.A.planta} · ${s.A.jefe === s.B.jefe ? s.A.jefe : s.A.jefe + ' / ' + s.B.jefe}`
-      : `${s.A.planta} ↔ ${s.B.planta}`;
-    else chip = s.A.planta === s.B.planta ? s.A.planta : s.A.planta + ' ↔ ' + s.B.planta;
+    if (modoSwap === 'gerencia') chip = `Gerencia ${s.A.gerente} · ${jefesUni.join(' / ')}`;
+    else if (modoSwap === 'coordinador') chip = `Coord. ${s.A.coordinador} · ${plantasUni.join(' / ')}`;
+    else if (modoSwap === 'jefe') chip = `${s.A.jefe} · ${plantasUni.join(' ↔ ')}`;
+    else if (modoSwap === 'planta') chip = plantasUni.length === 1
+      ? `Planta ${plantasUni[0]} · ${jefesUni.join(' / ')}`
+      : plantasUni.join(' ↔ ');
+    else chip = plantasUni.join(' ↔ ');
 
     // Badge de categoría
     const catBadges = {
@@ -6269,6 +7430,11 @@ function renderSwaps() {
         <button class="dec-btn dec-reject ${dec === 'rejected' ? 'active' : ''}" data-action="reject">✗ Rechazar</button>
         <button class="dec-btn dec-dismiss" data-action="dismiss" title="Ocultar este cambio">🗑️ Ocultar</button>
       `;
+
+    // Rotación N grande (5+): render dedicado
+    if (s.esRotacionN && s.tamanio >= 5) {
+      return renderRotacionNGrande(s, i, id, dec, comentario, esVistaOcultos, chip, catBadge, pct);
+    }
 
     // Determinar rutas destino según rotación (para tripletas: A→ruta X, X→ruta Y, Y→ruta A)
     let rutaDestA, rutaDestB, rutaDestC, rutaDestD;
@@ -6561,14 +7727,20 @@ function encontrarAlternativasWinWin(op) {
   return paresTodos.filter(p => (p.A.id === op.id || p.B.id === op.id))
     .map(p => {
       const esA = p.A.id === op.id;
+      const altOp = esA ? p.B : p.A;
+      // Calcular distancia entre domicilios (para detectar falsos positivos)
+      const distCasas = (op.homeLat && op.homeLng && altOp.homeLat && altOp.homeLng)
+        ? distMetros(op.homeLat, op.homeLng, altOp.homeLat, altOp.homeLng)
+        : null;
       return {
         principal: esA ? p.A : p.B,
-        alt: esA ? p.B : p.A,
+        alt: altOp,
         kmPrincipalNuevo: esA ? p.nuevoA : p.nuevoB,
         kmAltNuevo: esA ? p.nuevoB : p.nuevoA,
         ahorro: p.ahorro,
         rescate: p.rescate,
         rescateMedio: p.rescateMedio || 0,
+        distCasas: distCasas,
         swapOriginal: p
       };
     })
@@ -6577,6 +7749,9 @@ function encontrarAlternativasWinWin(op) {
       // Margen mínimo de 0.3 km para considerar "mejora real" (evita swaps triviales)
       if (a.kmPrincipalNuevo >= op.kmVacio - 0.3) return false;
       if (a.kmAltNuevo >= a.alt.kmVacio - 0.3) return false;
+      // ANTI-RUIDO: si viven a menos de 300m (prácticamente la misma casa),
+      // cualquier "ahorro" es ruido de GPS. No tiene sentido intercambiar.
+      if (a.distCasas !== null && a.distCasas < 300) return false;
       // Filtrar descartadas
       const key = `${op.id}|${a.alt.id}`;
       if (altsDescartadas.has(key)) return false;
@@ -6711,6 +7886,19 @@ function renderOpcionAlt(op, a, i) {
   const ahorroPrinc = (op.kmVacio - a.kmPrincipalNuevo).toFixed(1);
   const ahorroAlt   = (a.alt.kmVacio - a.kmAltNuevo).toFixed(1);
 
+  // Chip de distancia entre domicilios (para que el usuario juzgue si tiene sentido)
+  let chipDistCasas = '';
+  if (a.distCasas !== null && a.distCasas !== undefined) {
+    const d = a.distCasas;
+    if (d < 500) {
+      chipDistCasas = `<span class="alt-warn-cerca" title="Viven muy cerca uno del otro — el ahorro puede ser ruido de GPS">⚠ Viven a ${Math.round(d)} m</span>`;
+    } else if (d < 1500) {
+      chipDistCasas = `<span class="alt-info-cerca" title="Distancia entre domicilios">🏠↔🏠 ${(d/1000).toFixed(2)} km</span>`;
+    } else {
+      chipDistCasas = `<span class="alt-info-cerca" title="Distancia entre domicilios">🏠↔🏠 ${(d/1000).toFixed(1)} km</span>`;
+    }
+  }
+
   return `
     <div class="alt-item ${esMejor ? 'mejor' : ''}">
       <div class="alt-rank">${i + 1}</div>
@@ -6721,6 +7909,7 @@ function renderOpcionAlt(op, a, i) {
           <span>${a.alt.planta}</span>
           <span>Actual: <b style="color:${colorAltActual}">${a.alt.kmVacio.toFixed(1)} km</b></span>
           <span>Hora: <b>${a.alt.horario}</b></span>
+          ${chipDistCasas}
         </div>
         <div class="alt-info-ruta">
           Ruta: <span class="strike">${op.ruta}</span> <span class="arrow">→</span> <b>${a.alt.ruta}</b>
@@ -7009,6 +8198,103 @@ function makeMapMarker(coord, color, letra, label, tipo) {
   return L.marker(coord, { icon }).bindPopup(label);
 }
 
+// Modal simplificado para rotaciones de 5-6 operadores.
+// En vez de pintar las 5-6 rutas OSRM, solo mostramos domicilios + inicios + flechas del ciclo.
+async function mostrarRotacionNEnMapa(s, idx) {
+  const m = s.tamanio;
+  const ops = s.ops;
+  const km = s.kmNuevos;
+  const kmAntes = s.kmAntes;
+
+  // Título
+  const nombres = ops.map(o => o.nombre.split(' ')[0]).join(' → ') + ' → ' + ops[0].nombre.split(' ')[0];
+  document.getElementById('swapModalTitle').textContent = `#${idx + 1} · Rotación de ${m}: ${nombres}`;
+
+  // Panel lateral: construimos HTML sobreponiéndonos a los campos smA/smB/etc.
+  // En lugar de eso, inyectamos un panel completo en el detalle.
+  const detalleCont = document.querySelector('#swapModal .op-modal-left') ||
+                      document.querySelector('#swapModal .swap-detalle') ||
+                      document.querySelector('#swapModal .detail')?.parentElement;
+  // Como el DOM del modal tiene varios "detail", vamos a esconder los que corresponden a A/B
+  // y mostrar nuestro propio contenedor.
+  // Como fallback simple, poblamos smA con el op[0] y smB con un resumen:
+  if (document.getElementById('smA_nombre')) {
+    document.getElementById('smA_nombre').textContent = `[${m} operadores] Ver tarjeta en la lista para detalle completo`;
+    document.getElementById('smA_id').textContent = '—';
+    document.getElementById('smA_planta').textContent = [...new Set(ops.map(o => o.planta))].join(' / ');
+    document.getElementById('smA_rutaAct').textContent = 'varios';
+    document.getElementById('smA_rutaNew').textContent = 'rotación';
+    document.getElementById('smA_kmAct').innerHTML = `<span>${kmAntes.reduce((a, b) => a + b, 0).toFixed(1)} km total</span>`;
+    document.getElementById('smA_kmNew').innerHTML = `<span style="color:#16a34a">${km.reduce((a, b) => a + b, 0).toFixed(1)} km total</span>`;
+    document.getElementById('smB_nombre').textContent = `Rotación: ${ops.map((_, k) => String.fromCharCode(65 + k)).join(' → ')} → A`;
+    document.getElementById('smB_id').textContent = '—';
+    document.getElementById('smB_planta').textContent = '—';
+    document.getElementById('smB_rutaAct').textContent = '—';
+    document.getElementById('smB_rutaNew').textContent = '—';
+    document.getElementById('smB_kmAct').innerHTML = '—';
+    document.getElementById('smB_kmNew').innerHTML = '—';
+  }
+  // Ocultar bloques C y D (rotaciones grandes muestran todos en la tarjeta de la lista)
+  const smCBoxN = document.getElementById('smC_box');
+  const smDBoxN = document.getElementById('smD_box');
+  if (smCBoxN) smCBoxN.style.display = 'none';
+  if (smDBoxN) smDBoxN.style.display = 'none';
+
+  // Resultado
+  document.getElementById('sm_ahorro').textContent = `${s.ahorro.toFixed(2)} km/día`;
+  document.getElementById('sm_picoAntes').innerHTML = `<span class="${colorKm(s.picoAntes)}">${s.picoAntes.toFixed(2)} km</span>`;
+  document.getElementById('sm_picoDespues').innerHTML = `<span class="${colorKm(s.picoDespues)}">${s.picoDespues.toFixed(2)} km</span>`;
+
+  // Distancia entre domicilios: la máxima entre pares
+  if (document.getElementById('sm_distCasas')) {
+    document.getElementById('sm_distCasas').textContent =
+      (s.maxDistCasas < 1000 ? `${Math.round(s.maxDistCasas)} m` : `${(s.maxDistCasas / 1000).toFixed(2)} km`) + ' (máx entre pares)';
+    const warnEl = document.getElementById('sm_warnCasas');
+    if (warnEl) warnEl.style.display = 'none';
+  }
+
+  // Dibujar markers y flechas de ciclo
+  limpiarSwapMap();
+  const colores = ['#dc2626', '#2563eb', '#16a34a', '#c2410c', '#7c3aed', '#db2777'];
+  const coloresSoft = ['#fca5a5', '#93c5fd', '#86efac', '#fdba74', '#c4b5fd', '#f9a8d4'];
+  const bounds = [];
+
+  for (let k = 0; k < m; k++) {
+    const o = ops[k];
+    const home = [o.homeLat, o.homeLng];
+    const start = [o.startLat, o.startLng];
+    const letra = String.fromCharCode(65 + k);
+    const col = colores[k % colores.length];
+    const colSoft = coloresSoft[k % coloresSoft.length];
+    swapMapLayers.push(
+      makeMapMarker(home, col, letra,
+        `<b>Domicilio de ${letra}</b><br>${o.nombre}<br>Nóm ${o.id}<br>Planta: ${o.planta}<br>KM actual: ${kmAntes[k].toFixed(2)} → <b>${km[k].toFixed(2)}</b>`,
+        'home').addTo(swapMap),
+      makeMapMarker(start, colSoft, letra,
+        `<b>Inicio actual de ${letra}</b><br>Ruta: ${o.ruta}<br>${o.horario}`,
+        'flag').addTo(swapMap),
+      L.polyline([home, start], { color: '#9ca3af', weight: 2, dashArray: '6 5', opacity: 0.6 }).addTo(swapMap)
+    );
+    bounds.push(home, start);
+  }
+
+  // Dibujar flechas del ciclo: domicilio op[k] → inicio ruta op[(k+1) % m]
+  for (let k = 0; k < m; k++) {
+    const o = ops[k];
+    const sig = ops[(k + 1) % m];
+    const home = [o.homeLat, o.homeLng];
+    const nuevoStart = [sig.startLat, sig.startLng];
+    const col = colores[k % colores.length];
+    swapMapLayers.push(
+      L.polyline([home, nuevoStart], {
+        color: col, weight: 3.5, opacity: 0.85
+      }).addTo(swapMap)
+    );
+  }
+
+  swapMap.fitBounds(L.latLngBounds(bounds), { padding: [60, 60] });
+}
+
 async function mostrarSwapEnMapa(idx) {
   if (idx === swapActivoIdx) {
     cerrarSwapMap();
@@ -7027,6 +8313,11 @@ async function mostrarSwapEnMapa(idx) {
   document.querySelectorAll('.swap-item').forEach(item =>
     item.classList.toggle('selected-on-map', parseInt(item.dataset.idx) === idx)
   );
+
+  // Rotación N grande (5+): modal simplificado
+  if (s.esRotacionN && s.tamanio >= 5) {
+    return mostrarRotacionNEnMapa(s, idx);
+  }
 
   // Determinar rutas destino según rotación
   let rutaDestA, rutaDestB, rutaDestC, rutaDestD, startDestA, startDestB, startDestC, startDestD;
@@ -7093,10 +8384,91 @@ async function mostrarSwapEnMapa(idx) {
   document.getElementById('smB_kmAct').innerHTML = `<span class="${colorKm(s.B.kmVacio)}">${s.B.kmVacio.toFixed(2)} km</span>`;
   document.getElementById('smB_kmNew').innerHTML = `<span class="${colorKm(s.nuevoB)}">${s.nuevoB.toFixed(2)} km</span>`;
 
+  // Operador C (solo tripletas y cuartetas)
+  const smCBox = document.getElementById('smC_box');
+  if (smCBox) {
+    if (s.esTripleta || s.esCuarteta) {
+      smCBox.style.display = '';
+      document.getElementById('smC_nombre').textContent = s.C.nombre;
+      document.getElementById('smC_id').textContent = s.C.id;
+      document.getElementById('smC_planta').textContent = s.C.planta;
+      document.getElementById('smC_rutaAct').textContent = s.C.ruta;
+      document.getElementById('smC_rutaNew').textContent = rutaDestC;
+      document.getElementById('smC_kmAct').innerHTML = `<span class="${colorKm(s.C.kmVacio)}">${s.C.kmVacio.toFixed(2)} km</span>`;
+      document.getElementById('smC_kmNew').innerHTML = `<span class="${colorKm(s.nuevoC)}">${s.nuevoC.toFixed(2)} km</span>`;
+    } else {
+      smCBox.style.display = 'none';
+    }
+  }
+  // Operador D (solo cuartetas)
+  const smDBox = document.getElementById('smD_box');
+  if (smDBox) {
+    if (s.esCuarteta) {
+      smDBox.style.display = '';
+      document.getElementById('smD_nombre').textContent = s.D.nombre;
+      document.getElementById('smD_id').textContent = s.D.id;
+      document.getElementById('smD_planta').textContent = s.D.planta;
+      document.getElementById('smD_rutaAct').textContent = s.D.ruta;
+      document.getElementById('smD_rutaNew').textContent = rutaDestD;
+      document.getElementById('smD_kmAct').innerHTML = `<span class="${colorKm(s.D.kmVacio)}">${s.D.kmVacio.toFixed(2)} km</span>`;
+      document.getElementById('smD_kmNew').innerHTML = `<span class="${colorKm(s.nuevoD)}">${s.nuevoD.toFixed(2)} km</span>`;
+    } else {
+      smDBox.style.display = 'none';
+    }
+  }
+
   // Resultado
   document.getElementById('sm_ahorro').textContent = `${s.ahorro.toFixed(2)} km/día`;
   document.getElementById('sm_picoAntes').innerHTML = `<span class="${colorKm(s.picoAntes)}">${s.picoAntes.toFixed(2)} km</span>`;
   document.getElementById('sm_picoDespues').innerHTML = `<span class="${colorKm(s.picoDespues)}">${s.picoDespues.toFixed(2)} km</span>`;
+
+  // Distancia entre domicilios (para detectar falsos positivos cuando viven en el mismo lugar)
+  let dMinCasas = Infinity;
+  const ops = [s.A, s.B];
+  if (s.esTripleta || s.esCuarteta) ops.push(s.C);
+  if (s.esCuarteta) ops.push(s.D);
+  for (let i = 0; i < ops.length; i++) {
+    for (let j = i + 1; j < ops.length; j++) {
+      const d = distMetros(ops[i].homeLat, ops[i].homeLng, ops[j].homeLat, ops[j].homeLng);
+      if (d < dMinCasas) dMinCasas = d;
+    }
+  }
+  const distCasasEl = document.getElementById('sm_distCasas');
+  const warnEl = document.getElementById('sm_warnCasas');
+  if (dMinCasas !== Infinity) {
+    const txt = dMinCasas < 1000 ? `${Math.round(dMinCasas)} m` : `${(dMinCasas/1000).toFixed(2)} km`;
+    distCasasEl.textContent = (s.esTripleta || s.esCuarteta) ? `${txt} (más cercanos)` : txt;
+    if (dMinCasas < 400) {
+      distCasasEl.style.color = '#dc2626';
+      distCasasEl.style.fontWeight = '700';
+      warnEl.style.display = 'block';
+    } else if (dMinCasas < 1000) {
+      distCasasEl.style.color = '#92400e';
+      distCasasEl.style.fontWeight = '700';
+      warnEl.style.display = 'none';
+    } else {
+      distCasasEl.style.color = '';
+      distCasasEl.style.fontWeight = '';
+      warnEl.style.display = 'none';
+    }
+  } else {
+    distCasasEl.textContent = '—';
+    warnEl.style.display = 'none';
+  }
+
+  // Resetear panel OSRM (NO auto-disparar; el usuario hace clic en "Verificar" si lo quiere)
+  const resEl = document.getElementById('sm_realResultado');
+  const realWarn = document.getElementById('sm_realWarn');
+  const btnVer = document.getElementById('btnVerificarReal');
+  if (resEl) resEl.innerHTML = '<span style="color:#64748b; font-size:11.5px;">Presiona "Verificar" para calcular distancias reales por calles.</span>';
+  if (realWarn) realWarn.style.display = 'none';
+  if (btnVer) { btnVer.disabled = false; btnVer.textContent = 'Verificar'; }
+  ['A','B','C','D'].forEach(l => {
+    const a = document.getElementById(`sm${l}_kmActReal`);
+    const n = document.getElementById(`sm${l}_kmNewReal`);
+    if (a) a.textContent = '';
+    if (n) n.innerHTML = '';
+  });
 
   limpiarSwapMap();
   const homeA = [s.A.homeLat, s.A.homeLng];
@@ -7314,6 +8686,12 @@ async function mostrarCruceEnModal(s) {
   document.getElementById('smB_kmNew').innerHTML =
     `<span class="${colorKm(s.nuevoB)}">${s.nuevoB.toFixed(2)} km</span>`;
 
+  // Cruce manual = par simple → ocultar bloques C y D
+  const smCBox = document.getElementById('smC_box');
+  const smDBox = document.getElementById('smD_box');
+  if (smCBox) smCBox.style.display = 'none';
+  if (smDBox) smDBox.style.display = 'none';
+
   // Resultado
   const ahorroTxt = s.ahorro >= 0
     ? `<span style="color:#16a34a">${s.ahorro.toFixed(2)} km/día ✓</span>`
@@ -7323,6 +8701,25 @@ async function mostrarCruceEnModal(s) {
     `<span class="${colorKm(s.picoAntes)}">${s.picoAntes.toFixed(2)} km</span>`;
   document.getElementById('sm_picoDespues').innerHTML =
     `<span class="${colorKm(s.picoDespues)}">${s.picoDespues.toFixed(2)} km</span>`;
+
+  // Distancia entre domicilios (para detectar falsos positivos cuando viven en el mismo lugar)
+  const dCasas_m = distMetros(s.A.homeLat, s.A.homeLng, s.B.homeLat, s.B.homeLng);
+  const distCasasEl_m = document.getElementById('sm_distCasas');
+  const warnEl_m = document.getElementById('sm_warnCasas');
+  distCasasEl_m.textContent = dCasas_m < 1000 ? `${Math.round(dCasas_m)} m` : `${(dCasas_m/1000).toFixed(2)} km`;
+  if (dCasas_m < 400) {
+    distCasasEl_m.style.color = '#dc2626';
+    distCasasEl_m.style.fontWeight = '700';
+    warnEl_m.style.display = 'block';
+  } else if (dCasas_m < 1000) {
+    distCasasEl_m.style.color = '#92400e';
+    distCasasEl_m.style.fontWeight = '700';
+    warnEl_m.style.display = 'none';
+  } else {
+    distCasasEl_m.style.color = '';
+    distCasasEl_m.style.fontWeight = '';
+    warnEl_m.style.display = 'none';
+  }
 
   // Dibujar en el mapa (misma lógica que mostrarSwapEnMapa)
   limpiarSwapMap();
@@ -7444,123 +8841,287 @@ document.getElementById('btnDescargarCuadrantes')?.addEventListener('click', des
 // La técnica: Google Sheets responde con `google.visualization.Query.setResponse(...)`
 // Interceptamos esa función global y capturamos los datos.
 // Los <script> tags NO tienen restricción de CORS, por eso funciona con doble-click.
-async function cargarDesdeGoogleSheet() {
-  const btn = document.getElementById('btnCargarSheet');  // Puede ser null (ya no existe)
-  const origText = btn ? btn.textContent : '';
-  if (btn) { btn.textContent = '⏳ Cargando desde Sheet...'; btn.disabled = true; }
-  setStatus('Descargando datos remotos...', 'loading');
-  mostrarLoader('Cargando datos...', 'Descargando información desde Google Sheets');
+// =========================================================
+// HELPER: fetchGVizSheet
+// Descarga UNA hoja del Google Sheet usando un callback global ÚNICO
+// (responseHandler) para que varias cargas en paralelo NO se pisen entre sí.
+// Opcionalmente usa cache en localStorage con TTL para respuestas casi instantáneas.
+// =========================================================
+// Cola secuencial: solo UNA petición GViz en vuelo a la vez.
+// Así usamos el callback global `google.visualization.Query.setResponse` sin
+// que varias peticiones se pisen entre sí (bug del paralelo original).
+let __gvizQueue = Promise.resolve();
 
+async function fetchGVizSheet(sheetName, { timeoutMs = 20000, cacheTTL = 5 * 60 * 1000, useCache = true, headers = null } = {}) {
+  // Cache key diferenciado si se fuerzan headers (para no mezclar respuestas vieja/nueva)
+  const cacheKey = `__gviz_cache_${GOOGLE_SHEET_ID}_${sheetName}${headers ? `_h${headers}` : ''}`;
+
+  // 1) Cache en localStorage: si hay respuesta < TTL, devolverla de inmediato
+  if (useCache) {
+    try {
+      const raw = localStorage.getItem(cacheKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.ts && (Date.now() - parsed.ts) < cacheTTL && parsed.data) {
+          console.log(`✓ Cache hit "${sheetName}" (edad ${Math.round((Date.now() - parsed.ts)/1000)}s)`);
+          return parsed.data;
+        }
+      }
+    } catch (e) { /* cache corrupto, ignorar */ }
+  }
+
+  // 2) Encolar la petición: espera a que termine cualquier petición previa.
+  // CRÍTICO: cada llamada retorna SU PROPIA promesa, NO la global __gvizQueue
+  // (que muta y haría que todas reciban el último resultado — bug de race condition).
+  const prev = __gvizQueue;
+  const miPromesa = prev
+    .catch(() => null)
+    .then(() => _gvizRequestOnce(sheetName, cacheKey, useCache, timeoutMs, headers));
+
+  __gvizQueue = miPromesa.catch(() => null);
+  return miPromesa;
+}
+
+// Una sola petición GViz (debe llamarse dentro de la queue, nunca en paralelo)
+function _gvizRequestOnce(sheetName, cacheKey, useCache, timeoutMs, headers = null) {
   return new Promise((resolve, reject) => {
-    // Preparar el receptor global de la respuesta
     window.google = window.google || {};
     window.google.visualization = window.google.visualization || {};
     window.google.visualization.Query = window.google.visualization.Query || {};
 
     let respondido = false;
+    let script = null;
+
+    const cleanup = () => {
+      if (script && script.parentNode) script.parentNode.removeChild(script);
+    };
+
     const timeout = setTimeout(() => {
       if (respondido) return;
       respondido = true;
-      if (btn) { btn.textContent = '❌ Timeout'; setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 2500); }
-      setStatus('Sin respuesta del Sheet', 'error');
-      ocultarLoader();
-      alert('El Google Sheet no respondió en 30 segundos.\n\nVerifica:\n' +
-            '1. Que el sheet esté compartido como "Cualquier persona con el enlace puede ver"\n' +
-            '2. Que la hoja se llame exactamente "' + GOOGLE_SHEET_NAME + '"\n' +
-            '3. Que tengas conexión a internet');
-      reject(new Error('timeout'));
-    }, 30000);
+      cleanup();
+      reject(new Error(`Timeout (${timeoutMs}ms) descargando "${sheetName}"`));
+    }, timeoutMs);
 
+    // Callback global clásico — ahora seguro porque la queue garantiza que
+    // no haya 2 peticiones en vuelo simultáneas.
     window.google.visualization.Query.setResponse = function(data) {
       if (respondido) return;
       respondido = true;
       clearTimeout(timeout);
+      cleanup();
 
+      if (useCache && data) {
+        try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data })); }
+        catch (e) { /* storage lleno o bloqueado, ignorar */ }
+      }
+      resolve(data);
+    };
+
+    script = document.createElement('script');
+    // Si pasan headers=N, se lo decimos explícitamente a GViz para evitar
+    // que su auto-detector confunda la fila 1 (útil cuando TODA la hoja es texto).
+    const headerParam = headers ? `&headers=${headers}` : '';
+    script.src = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}${headerParam}&t=${Date.now()}`;
+    script.onerror = () => {
+      if (respondido) return;
+      respondido = true;
+      clearTimeout(timeout);
+      cleanup();
+      reject(new Error(`Error de red cargando "${sheetName}"`));
+    };
+    document.head.appendChild(script);
+  });
+}
+
+// Limpia todo el cache local de hojas (para botón "forzar recarga")
+function limpiarCacheGViz() {
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('__gviz_cache_')) keys.push(k);
+    }
+    keys.forEach(k => localStorage.removeItem(k));
+    console.log(`Cache GViz limpiado (${keys.length} entradas)`);
+  } catch (e) { console.warn('No se pudo limpiar cache:', e); }
+}
+window.limpiarCacheGViz = limpiarCacheGViz;
+
+// Helper: convertir data GViz → arreglo de filas con header en [0]
+function gvizDataAFilas(data) {
+  if (!data || !data.table) return null;
+  const cols = data.table.cols;
+  const rows = data.table.rows;
+  const header = cols.map(c => (c.label || c.id || '').trim());
+  const filas = [header];
+  rows.forEach(r => {
+    const fila = r.c.map(cell => {
+      if (!cell) return '';
+      if (cell.f !== null && cell.f !== undefined) return cell.f;
+      if (cell.v !== null && cell.v !== undefined) return cell.v;
+      return '';
+    });
+    filas.push(fila);
+  });
+  return { filas, header };
+}
+
+async function cargarDesdeGoogleSheet(opts = {}) {
+  const btn = document.getElementById('btnCargarSheet');  // Puede ser null (ya no existe)
+  const origText = btn ? btn.textContent : '';
+  if (btn) { btn.textContent = '⏳ Cargando desde Sheet...'; btn.disabled = true; }
+  setStatus('Descargando datos remotos...', 'loading');
+  const unNames = [...UN_ACTIVAS].map(u => UN_CONFIG[u].label).join(' · ');
+  mostrarLoader('Cargando datos...', `UN activas: ${unNames}`);
+
+  const forceRefresh = opts.forceRefresh === true;
+
+  // Actualizar título principal según UNs activas
+  actualizarTituloUN();
+
+  // 1) PRIMERO cargar Inputs (compartido entre todas las UNs)
+  //    Forzamos headers=1 porque la hoja Inputs es 100% texto y GViz a veces
+  //    no detecta sola la fila de encabezado (devuelve labels vacíos).
+  const pInputs = fetchGVizSheet(GOOGLE_SHEET_NAME_INPUTS, { timeoutMs: 15000, useCache: !forceRefresh, headers: 1 })
+    .then(data => { procesarRespuestaInputs(data); return data; })
+    .catch(e => { console.warn('✗ Inputs:', e.message); return null; });
+
+  // 2) Zonas (compartido)
+  const pZonas = fetchGVizSheet(GOOGLE_SHEET_NAME_RUTAS, { timeoutMs: 15000, useCache: !forceRefresh }).catch(e => { console.warn('Zonas:', e.message); return null; });
+  pZonas.then(data => { if (data) procesarRespuestaZonas(data); });
+
+  // 3) Por cada UN ACTIVA, encolar su BAU, Fact y Plantilla (secuencial dentro de la cola GViz)
+  const unActivas = [...UN_ACTIVAS];
+  const bauPorUn   = {};   // { un: data }
+  const factPorUn  = {};
+  const plantPorUn = {};
+
+  const promesasBau = unActivas.map(un => {
+    return fetchGVizSheet(sheetDeUn(un, 'bau'), { timeoutMs: 15000, useCache: !forceRefresh })
+      .then(data => { bauPorUn[un] = data; })
+      .catch(e => { console.warn(`BAU ${un}:`, e.message); bauPorUn[un] = null; });
+  });
+  const promesasFact = unActivas.map(un => {
+    return fetchGVizSheet(sheetDeUn(un, 'fact'), { timeoutMs: 20000, useCache: !forceRefresh })
+      .then(data => { factPorUn[un] = data; })
+      .catch(e => { console.warn(`Facturación ${un}:`, e.message); factPorUn[un] = null; });
+  });
+  const promesasPlant = unActivas.map(un => {
+    return fetchGVizSheet(sheetDeUn(un, 'plantilla'), { timeoutMs: 15000, useCache: !forceRefresh })
+      .then(data => { plantPorUn[un] = data; })
+      .catch(e => { console.warn(`Plantilla ${un}:`, e.message); plantPorUn[un] = null; });
+  });
+
+  // Procesar fact y plantilla (apilan en sus estructuras globales)
+  Promise.all(promesasFact).then(() => {
+    // Reset facturación antes de re-cargar
+    viajesFacturacion = new Map();
+    viajesFactCargados = false;
+    unActivas.forEach(un => {
+      if (factPorUn[un]) procesarRespuestaFacturacion(factPorUn[un]);
+    });
+  });
+  Promise.all(promesasPlant).then(() => {
+    // Reset plantilla antes de re-cargar
+    operadoresPlantilla = [];
+    unActivas.forEach(un => {
+      if (plantPorUn[un]) procesarRespuestaPlantilla(plantPorUn[un], un);
+    });
+  });
+
+  return new Promise((resolve, reject) => {
+    Promise.all([pInputs, ...promesasBau]).then(() => {
       try {
-        if (!data || !data.table) {
-          throw new Error('Respuesta inválida del Sheet');
+        // ============================================================
+        // Combinar BAUs de todas las UNs activas en un solo conjunto de
+        // filas tagueando cada fila con su UN origen (columna extra "__UN").
+        // ============================================================
+        let headerCombinado = null;
+        let filasCombinadas = [];
+        const resumenPorUn = {};
+        let formatoDetectado = null;  // 'tour' | 'csv'
+
+        for (const un of unActivas) {
+          const data = bauPorUn[un];
+          if (!data || !data.table) { resumenPorUn[un] = 0; continue; }
+          if (data.status === 'error') { resumenPorUn[un] = 0; continue; }
+          const parsed = gvizDataAFilas(data);
+          if (!parsed) { resumenPorUn[un] = 0; continue; }
+          const { filas, header } = parsed;
+          if (filas.length < 2) { resumenPorUn[un] = 0; continue; }
+
+          // Determinar formato
+          const esTour = header.includes('Task Type') && header.includes('Deadhead');
+          const formatoEste = esTour ? 'tour' : 'csv';
+          if (formatoDetectado && formatoDetectado !== formatoEste) {
+            console.warn(`⚠ UN ${un} tiene formato distinto (${formatoEste}) a las otras (${formatoDetectado}). Se omite.`);
+            resumenPorUn[un] = 0;
+            continue;
+          }
+          formatoDetectado = formatoEste;
+
+          // Inicializar header combinado con "__UN" agregado
+          if (!headerCombinado) {
+            headerCombinado = [...header, '__UN'];
+          }
+          // Agregar filas de este UN con su etiqueta
+          for (let i = 1; i < filas.length; i++) {
+            const fila = filas[i];
+            // Normalizar longitud por si el header tiene columnas extra
+            const filaExt = new Array(header.length).fill('');
+            for (let j = 0; j < Math.min(fila.length, header.length); j++) filaExt[j] = fila[j];
+            filaExt.push(un);  // columna __UN
+            filasCombinadas.push(filaExt);
+          }
+          resumenPorUn[un] = filas.length - 1;
         }
-        if (data.status === 'error') {
-          throw new Error((data.errors || []).map(e => e.detailed_message || e.message).join('; ')
-            || 'Error desconocido del Sheet');
+
+        if (!headerCombinado || !filasCombinadas.length) {
+          throw new Error('Ninguna UN activa tiene datos en su hoja BAU');
         }
 
-        // Convertir tabla GViz a formato "filas" (array de arrays) como espera el resto del código
-        const cols = data.table.cols;
-        const rows = data.table.rows;
-        const header = cols.map(c => (c.label || c.id || '').trim());
-        const filas = [header];
+        console.log('📊 Filas BAU cargadas por UN:', resumenPorUn, `→ total ${filasCombinadas.length}`);
 
-        rows.forEach(r => {
-          const fila = r.c.map(cell => {
-            if (!cell) return '';
-            // Usar 'f' (formatted) para fechas/horas, 'v' (raw value) para todo lo demás
-            if (cell.f !== null && cell.f !== undefined) return cell.f;
-            if (cell.v !== null && cell.v !== undefined) return cell.v;
-            return '';
-          });
-          filas.push(fila);
-        });
+        const filasFinal = [headerCombinado, ...filasCombinadas];
 
-        if (filas.length < 2) throw new Error('El Sheet está vacío');
-
-        // Procesar según formato detectado
-        if (header.includes('Task Type') && header.includes('Deadhead')) {
-          procesarTourDetails(filas, header);
+        if (formatoDetectado === 'tour') {
+          procesarTourDetails(filasFinal, headerCombinado);
         } else {
-          // Convertir de vuelta a CSV para procesarCSV
-          const csvText = filas.map(f =>
+          const csvText = filasFinal.map(f =>
             f.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')
           ).join('\n');
-          actualizarLoader('Procesando datos...', `${filas.length - 1} filas del sheet`);
+          actualizarLoader('Procesando datos...', `${filasFinal.length - 1} filas combinadas`);
           procesarCSV(csvText);
         }
 
-        if (btn) { btn.textContent = '✓ Cargado desde Sheet'; setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 2000); }
-
-        // Ocultar loader inmediatamente — los datos principales ya están listos
+        if (btn) { btn.textContent = '✓ Cargado'; setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 2000); }
         ocultarLoader();
-
-        // Cargar hojas secundarias EN PARALELO y en BACKGROUND (no bloquea la UI)
-        Promise.all([
-          cargarFacturacion().catch(e => console.warn('Facturación no disponible:', e)),
-          cargarZonas().catch(e => console.warn('Zonas no disponibles:', e)),
-          cargarPlantillaOperadores().catch(e => console.warn('Plantilla operadores no disponible:', e))
-        ]).then(() => {
-          console.log('✓ Todas las hojas secundarias cargadas');
-        });
-
         resolve();
       } catch (e) {
         if (btn) { btn.textContent = '❌ Error'; setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 2500); }
         setStatus('Error al procesar', 'error');
         ocultarLoader();
-        alert('Error procesando la respuesta del Sheet:\n\n' + e.message);
         console.error(e);
+        alert('Error procesando BAU:\n\n' + e.message);
         reject(e);
       }
-    };
-
-    // Crear y disparar el script tag
-    const script = document.createElement('script');
-    script.src = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(GOOGLE_SHEET_NAME)}&t=${Date.now()}`;
-    script.onerror = () => {
-      if (respondido) return;
-      respondido = true;
-      clearTimeout(timeout);
+    }).catch(e => {
       if (btn) { btn.textContent = '❌ Error'; setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 2500); }
       setStatus('No se pudo descargar', 'error');
       ocultarLoader();
-      alert('No se pudo descargar el Google Sheet.\n\nCausas posibles:\n' +
-            '1. El sheet NO está compartido como "Cualquier persona con el enlace puede ver"\n' +
-            '2. No hay conexión a internet\n' +
-            '3. Firewall corporativo bloquea docs.google.com');
-      reject(new Error('script load error'));
-    };
-    document.head.appendChild(script);
-    // Limpiar el script después de un momento
-    setTimeout(() => script.remove(), 60000);
+      console.error(e);
+      reject(e);
+    });
   });
+}
+
+// Actualiza el título del bloque KPI según UNs activas
+function actualizarTituloUN() {
+  const el = document.getElementById('kpiBlockTituloUN');
+  if (!el) return;
+  const nombres = [...UN_ACTIVAS].map(u => UN_CONFIG[u].label).join(' + ');
+  el.textContent = nombres ? `KPI ${nombres}` : 'KPI';
 }
 
 // Botón "Cargar desde Sheet" (opcional - puede no estar en el DOM)
@@ -7573,92 +9134,216 @@ if (btnCargarSheetEl) btnCargarSheetEl.addEventListener('click', cargarDesdeGoog
 // =========================================================
 // CARGAR HOJA "Rutas" — mapa Planta+Ruta → Zona
 // =========================================================
-async function cargarZonas() {
-  return new Promise((resolve) => {
-    window.google = window.google || {};
-    window.google.visualization = window.google.visualization || {};
-    window.google.visualization.Query = window.google.visualization.Query || {};
+// Procesa la data cruda de la hoja Rutas/Zonas
+function procesarRespuestaZonas(data) {
+  try {
+    if (!data || !data.table || data.status === 'error') {
+      console.warn('Hoja de Rutas no disponible o vacía');
+      return;
+    }
+    const cols = data.table.cols;
+    const rows = data.table.rows;
+    const header = cols.map(c => (c.label || c.id || '').trim());
+    const idx = {};
+    header.forEach((h, i) => { idx[h.toLowerCase()] = i; });
 
-    let respondido = false;
-    const timeout = setTimeout(() => {
-      if (respondido) return;
-      respondido = true;
-      console.warn('Timeout al cargar hoja de Rutas/Zonas (opcional)');
-      resolve();
-    }, 20000);
+    const iPlanta = idx['planta'];
+    const iRuta = idx['ruta'];
+    const iZona = idx['zona'];
+    if (iPlanta === undefined || iRuta === undefined || iZona === undefined) {
+      console.warn('Hoja Rutas: faltan columnas Planta, Ruta o Zona');
+      return;
+    }
 
-    window.google.visualization.Query.setResponse = function(data) {
-      if (respondido) return;
-      respondido = true;
-      clearTimeout(timeout);
+    zonaPorRuta = new Map();
+    rows.forEach(r => {
+      const c = r.c;
+      const planta = String(c[iPlanta]?.v || '').trim();
+      const ruta = String(c[iRuta]?.v || '').trim();
+      const zona = String(c[iZona]?.v || '').trim();
+      if (planta && ruta && zona) zonaPorRuta.set(`${planta}|${ruta}`, zona);
+    });
+    console.log(`✓ Zonas cargadas: ${zonaPorRuta.size} mapeos planta+ruta → zona`);
 
-      try {
-        if (!data || !data.table || data.status === 'error') {
-          console.warn('Hoja de Rutas no disponible o vacía');
-          resolve();
-          return;
-        }
+    const wrapZona = document.getElementById('filterZonaWrap');
+    if (wrapZona && zonaPorRuta.size > 0) wrapZona.style.display = '';
 
-        const cols = data.table.cols;
-        const rows = data.table.rows;
-        const header = cols.map(c => (c.label || c.id || '').trim());
-        const idx = {};
-        header.forEach((h, i) => { idx[h.toLowerCase()] = i; });
+    if (operadores.length) {
+      operadores.forEach(o => { o.zona = zonaDeOperador(o); });
+      if (rutasCsv.length) rutasCsv.forEach(r => { r.zona = zonaPorRuta.get(`${r.planta}|${r.ruta}`) || 'SIN ZONA'; });
+      if (typeof llenarFiltros === 'function') llenarFiltros();
+      if (typeof renderTabla === 'function') renderTabla();
+    }
+  } catch (e) {
+    console.error('Error procesando Rutas:', e);
+  }
+}
 
-        // Localizar índices (son flexibles por si varía mayúscula/minúscula)
-        const iPlanta = idx['planta'];
-        const iRuta = idx['ruta'];
-        const iZona = idx['zona'];
+// =========================================================
+// CARGAR HOJA "Inputs" — asignaciones por planta (Coordinador, Jefe, Gerente).
+// Columnas esperadas: planta | COORDINADOR | JEFE | GERENTE | Unidad (opcional)
+// Puebla los mapas globales JEFES_POR_PLANTA, GERENTES_POR_JEFE, COORDINADOR_PLANTA.
+// =========================================================
+function procesarRespuestaInputs(data) {
+  try {
+    if (!data || !data.table || data.status === 'error') {
+      console.warn('✗ Hoja "Inputs" no disponible o vacía');
+      return;
+    }
+    const cols = data.table.cols;
+    const rows = data.table.rows;
 
-        if (iPlanta === undefined || iRuta === undefined || iZona === undefined) {
-          console.warn('Hoja Rutas: faltan columnas Planta, Ruta o Zona');
-          resolve();
-          return;
-        }
+    // Normaliza header: minúsculas, sin acentos, sin espacios extra
+    const normHead = s => String(s || '')
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .trim().toLowerCase().replace(/\s+/g, ' ');
 
-        zonaPorRuta = new Map();
-        rows.forEach(r => {
-          const c = r.c;
-          const planta = String(c[iPlanta]?.v || '').trim();
-          const ruta = String(c[iRuta]?.v || '').trim();
-          const zona = String(c[iZona]?.v || '').trim();
-          if (planta && ruta && zona) {
-            // Guardamos con llave exacta Y también con llave simplificada (sin tildes/espacios extras)
-            zonaPorRuta.set(`${planta}|${ruta}`, zona);
-          }
-        });
+    const header = cols.map(c => normHead(c.label || c.id || ''));
+    console.log('📋 Inputs headers detectados:', header);
 
-        console.log(`✓ Zonas cargadas: ${zonaPorRuta.size} mapeos planta+ruta → zona`);
-
-        // Mostrar el filtro de Zona en la UI solo si realmente hay zonas definidas
-        const wrapZona = document.getElementById('filterZonaWrap');
-        if (wrapZona && zonaPorRuta.size > 0) wrapZona.style.display = '';
-
-        // Si ya hay operadores cargados, re-asignar sus zonas y refrescar la UI
-        if (operadores.length) {
-          operadores.forEach(o => { o.zona = zonaDeOperador(o); });
-          if (rutasCsv.length) rutasCsv.forEach(r => { r.zona = zonaPorRuta.get(`${r.planta}|${r.ruta}`) || 'SIN ZONA'; });
-          if (typeof llenarFiltros === 'function') llenarFiltros();
-          if (typeof renderTabla === 'function') renderTabla();
-        }
-      } catch (e) {
-        console.error('Error procesando Rutas:', e);
+    // Detección fuzzy por substring (el header puede ser "planta", "Planta", "PLANTA Operativa", "Cliente", etc.)
+    const findCol = (keywords) => {
+      for (let i = 0; i < header.length; i++) {
+        const h = header[i];
+        if (!h) continue;
+        if (keywords.some(k => h.includes(k))) return i;
       }
-      resolve();
+      return undefined;
     };
+    let iPlanta = findCol(['planta', 'cliente', 'empresa']);
+    let iCoord  = findCol(['coordinador', 'coord']);
+    let iJefe   = findCol(['jefe']);
+    let iGer    = findCol(['gerente', 'gerencia']);
+    let iUN     = findCol(['unidad', 'un', 'flota']);
 
-    const script = document.createElement('script');
-    script.src = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(GOOGLE_SHEET_NAME_RUTAS)}&t=${Date.now()}`;
-    script.onerror = () => {
-      if (respondido) return;
-      respondido = true;
-      clearTimeout(timeout);
-      console.warn('No se pudo cargar hoja de Rutas (opcional)');
-      resolve();
-    };
-    document.head.appendChild(script);
-    setTimeout(() => script.remove(), 60000);
-  });
+    // FALLBACK: si no se encontró por nombre, usar orden por posición
+    //   col A = Planta, col B = Coordinador, col C = Jefe, col D = Gerente, col E = UN
+    if (iPlanta === undefined && cols.length >= 4) {
+      console.warn('⚠ Inputs: no detecté columnas por nombre, uso posición: A=Planta, B=Coord, C=Jefe, D=Gerente, E=UN');
+      iPlanta = 0; iCoord = 1; iJefe = 2; iGer = 3;
+      if (cols.length >= 5) iUN = 4;
+    }
+
+    if (iPlanta === undefined) {
+      console.warn(`✗ Inputs: no se encontró columna "planta". Headers detectados:`, header);
+      return;
+    }
+
+    console.log(`📋 Inputs columnas usadas: planta=${iPlanta}, coord=${iCoord}, jefe=${iJefe}, ger=${iGer}, un=${iUN}`);
+
+    // Resetear mapas
+    JEFES_POR_PLANTA = {};
+    GERENTES_POR_JEFE = {};
+    COORDINADOR_PLANTA = {};
+    let filasOK = 0;
+
+    // Detectar subdivisión al final del nombre: "-F1", "-N2", "-J1", etc.
+    // Si existe, separar: "NEM-NEMAK-F1" → base "NEM-NEMAK", subdiv "F1"
+    // El jefe/gerente se asigna a la base (todas las subdivs comparten el mismo).
+    // El coordinador se asigna por base|subdiv (cada subdiv tiene distinto coord).
+    const regexSubdiv = /^(.+?)[-\s]+([A-Z]\d+)$/;
+
+    const muestras = [];
+    const porUn = {};  // conteo por UN para log
+
+    rows.forEach(r => {
+      const c = r.c;
+      const plantaRaw = normalizarPlanta(c[iPlanta]?.v ?? c[iPlanta]?.f);
+      if (!plantaRaw) return;
+
+      // Capturar UN de la fila (si existe). Las plantas las guardamos TODAS,
+      // la UI luego filtra por UNs activas al desplegar.
+      let un = iUN !== undefined ? normalizarPlanta(c[iUN]?.v ?? c[iUN]?.f) : '';
+      // Normalizar sinónimos comunes para que casen con nuestras llaves canonicas
+      if (un === 'MONTERREY' || un === 'MTY' || un === 'STP MONTERREY' || un === 'SETTEPI MONTERREY') un = 'Monterrey';
+      else if (un === 'LIPU' || un === 'LIPU MONTERREY' || un === 'LIPU MTY') un = 'Lipu';
+      else if (un === 'GARCIA' || un === 'STP GARCIA' || un === 'SETTEPI GARCIA') un = 'Garcia';
+      if (un) porUn[un] = (porUn[un] || 0) + 1;
+
+      const coord = iCoord !== undefined ? normalizarPlanta(c[iCoord]?.v ?? c[iCoord]?.f) : '';
+      const jefe  = iJefe  !== undefined ? normalizarPlanta(c[iJefe]?.v  ?? c[iJefe]?.f)  : '';
+      const ger   = iGer   !== undefined ? normalizarPlanta(c[iGer]?.v   ?? c[iGer]?.f)   : '';
+
+      // Detectar si tiene subdivisión
+      const m = plantaRaw.match(regexSubdiv);
+      const plantaBase = m ? m[1].trim() : plantaRaw;
+      const subdiv = m ? m[2] : null;
+
+      // === ROBUSTEZ CLAVE: guardar bajo TODAS las llaves posibles ===
+      // Así el lookup funciona sin importar si BAU usa "NEM-NEMAK" o "NEM-NEMAK-F1".
+
+      // Coordinador: por llave compuesta Y por nombre completo
+      if (coord) {
+        if (subdiv) {
+          COORDINADOR_PLANTA[`${plantaBase}|${subdiv}`] = coord;
+          COORDINADOR_PLANTA[plantaRaw] = coord;  // match directo si BAU usa el nombre completo
+        } else {
+          COORDINADOR_PLANTA[plantaBase] = coord;
+        }
+      }
+      // Jefe: tanto por plantaBase como por plantaRaw (si son distintas)
+      if (jefe) {
+        JEFES_POR_PLANTA[plantaBase] = jefe;
+        if (plantaRaw !== plantaBase) JEFES_POR_PLANTA[plantaRaw] = jefe;
+      }
+      // Gerente: por jefe
+      if (ger && jefe) GERENTES_POR_JEFE[jefe] = ger;
+
+      if (muestras.length < 3) muestras.push({ plantaRaw, plantaBase, subdiv, coord, jefe, ger });
+      filasOK++;
+    });
+
+    INPUTS_CARGADOS = true;
+    console.log(`✓ Inputs cargado: ${filasOK} asignaciones (todas las UN)`);
+    console.log(`   · Distribución por UN:`, porUn);
+    console.log(`   · ${Object.keys(JEFES_POR_PLANTA).length} plantas con jefe`);
+    console.log(`   · ${Object.keys(GERENTES_POR_JEFE).length} jefes con gerente`);
+    console.log(`   · ${Object.keys(COORDINADOR_PLANTA).length} plantas con coordinador`);
+    console.log(`   · Primeras 3 filas parseadas:`, muestras);
+
+    // Si ya hay operadores cargados, re-aplicar asignaciones Y diagnosticar matches
+    if (operadores.length) {
+      let sinJefe = 0, conJefe = 0;
+      const ejemplosSin = [];
+      operadores.forEach(o => {
+        o.jefe = jefeDe(o.planta);
+        o.gerente = gerenteDe(o.jefe);
+        o.coordinador = coordinadorDe(o.planta, o.ruta);
+        if (o.jefe === 'SIN ASIGNAR') {
+          sinJefe++;
+          if (ejemplosSin.length < 5) ejemplosSin.push(`"${o.planta}"`);
+        } else conJefe++;
+      });
+      console.log(`📊 Operadores: ${conJefe} con jefe asignado, ${sinJefe} SIN ASIGNAR`);
+      if (sinJefe > 0) {
+        console.warn(`⚠ Plantas sin match en Inputs (primeras 5):`, ejemplosSin);
+        console.warn(`   Llaves disponibles en JEFES_POR_PLANTA:`, Object.keys(JEFES_POR_PLANTA).slice(0, 10), '...');
+      }
+      if (typeof renderTabla === 'function') renderTabla();
+      if (typeof renderKPIs === 'function') renderKPIs();
+      if (typeof renderComparativaGerencias === 'function') renderComparativaGerencias();
+    }
+  } catch (e) {
+    console.error('Error procesando Inputs:', e);
+  }
+}
+
+async function cargarInputs() {
+  try {
+    const data = await fetchGVizSheet(GOOGLE_SHEET_NAME_INPUTS, { timeoutMs: 15000, headers: 1 });
+    procesarRespuestaInputs(data);
+  } catch (e) {
+    console.warn('✗ No se pudo cargar Inputs:', e.message);
+  }
+}
+
+async function cargarZonas() {
+  try {
+    const data = await fetchGVizSheet(GOOGLE_SHEET_NAME_RUTAS, { timeoutMs: 20000 });
+    procesarRespuestaZonas(data);
+  } catch (e) {
+    console.warn('No se pudo cargar Rutas/Zonas:', e.message);
+  }
 }
 
 // Helper: devuelve la zona de un operador según su planta+ruta
@@ -7800,125 +9485,72 @@ function formatFechaCorta(d) {
 // Reemplaza el upload manual del Excel de operadores en Cuadrantes
 // Formato esperado: Worker Id | Driver Name | Lat | Long
 // =========================================================
-async function cargarPlantillaOperadores() {
-  return new Promise((resolve) => {
-    window.google = window.google || {};
-    window.google.visualization = window.google.visualization || {};
-    window.google.visualization.Query = window.google.visualization.Query || {};
+// Procesa la data cruda de la hoja Plantilla
+function procesarRespuestaPlantilla(data, un) {
+  try {
+    if (!data || !data.table || data.status === 'error') {
+      console.warn(`Hoja Plantilla ${un || ''} no disponible`);
+      return;
+    }
+    const cols = data.table.cols;
+    const rows = data.table.rows;
+    const header = cols.map(c => (c.label || c.id || '').trim().toLowerCase());
+    const idx = {};
+    header.forEach((h, i) => { idx[h] = i; });
 
-    let respondido = false;
-    const timeout = setTimeout(() => {
-      if (respondido) return;
-      respondido = true;
-      console.warn('Timeout al cargar hoja Plantilla (opcional)');
-      resolve();
-    }, 20000);
+    const iId   = idx['worker id'] ?? idx['nómina'] ?? idx['nomina'] ?? idx['id'];
+    const iName = idx['driver name'] ?? idx['nombre'] ?? idx['operador'];
+    const iLat  = idx['lat'] ?? idx['latitud'];
+    const iLng  = idx['long'] ?? idx['lng'] ?? idx['longitud'];
+    const iUlt  = idx['último día trabajado'] ?? idx['ultimo dia trabajado']
+                ?? idx['last event time'] ?? idx['lastevent time'] ?? idx['last_event_time']
+                ?? idx['last event'] ?? idx['event time'] ?? idx['last activity']
+                ?? idx['ultima fecha'] ?? idx['ultimo dia'] ?? idx['último día']
+                ?? idx['last day'] ?? idx['fecha ultima'] ?? idx['last worked']
+                ?? idx['ultimo trabajado'] ?? idx['fecha'] ?? idx['ultima actividad']
+                ?? idx['último evento'] ?? idx['ultimo evento'];
 
-    window.google.visualization.Query.setResponse = function(data) {
-      if (respondido) return;
-      respondido = true;
-      clearTimeout(timeout);
+    if (iId === undefined || iLat === undefined || iLng === undefined) {
+      console.warn(`Hoja Plantilla ${un || ''}: faltan columnas Worker Id, Lat o Long`);
+      return;
+    }
 
-      try {
-        if (!data || !data.table || data.status === 'error') {
-          console.warn('Hoja Plantilla no disponible');
-          resolve();
-          return;
-        }
-
-        const cols = data.table.cols;
-        const rows = data.table.rows;
-        const header = cols.map(c => (c.label || c.id || '').trim().toLowerCase());
-        const idx = {};
-        header.forEach((h, i) => { idx[h] = i; });
-
-        const iId   = idx['worker id'] ?? idx['nómina'] ?? idx['nomina'] ?? idx['id'];
-        const iName = idx['driver name'] ?? idx['nombre'] ?? idx['operador'];
-        const iLat  = idx['lat'] ?? idx['latitud'];
-        const iLng  = idx['long'] ?? idx['lng'] ?? idx['longitud'];
-        // Columna "Último día trabajado" / "last event time" / variantes
-        const iUlt  = idx['último día trabajado'] ?? idx['ultimo dia trabajado']
-                    ?? idx['last event time'] ?? idx['lastevent time'] ?? idx['last_event_time']
-                    ?? idx['last event'] ?? idx['event time'] ?? idx['last activity']
-                    ?? idx['ultima fecha'] ?? idx['ultimo dia'] ?? idx['último día']
-                    ?? idx['last day'] ?? idx['fecha ultima'] ?? idx['last worked']
-                    ?? idx['ultimo trabajado'] ?? idx['fecha'] ?? idx['ultima actividad']
-                    ?? idx['último evento'] ?? idx['ultimo evento'];
-
-        if (iId === undefined || iLat === undefined || iLng === undefined) {
-          console.warn('Hoja Plantilla: faltan columnas Worker Id, Lat o Long');
-          resolve();
-          return;
-        }
-
-        // DEBUG: imprimir los encabezados detectados y el índice de la columna de fecha
-        console.log('📋 Plantilla - Encabezados detectados:', header);
-        console.log('📅 Columna "último día" detectada en índice:', iUlt,
-                    iUlt !== undefined ? `(header: "${header[iUlt]}")` : '(NO ENCONTRADA)');
-
-        operadoresPlantilla = [];
-        let fechasOk = 0;
-        let fechasNull = 0;
-        let primerEjemplo = null;
-
-        rows.forEach(r => {
-          const c = r.c;
-          const id = String(c[iId]?.v ?? c[iId]?.f ?? '').replace('.0', '').trim();
-          const nombre = String(c[iName]?.v || '').trim();
-          const lat = parseFloat(c[iLat]?.v);
-          const lng = parseFloat(c[iLng]?.v);
-
-          // Parsear último día trabajado (acepta Date, string "YYYY-MM-DD", "DD/MM/YYYY", etc.)
-          let ultimoDia = null;
-          if (iUlt !== undefined && c[iUlt]) {
-            const rawVal = c[iUlt].v;
-            const rawFmt = c[iUlt].f;
-            ultimoDia = parsearFechaUltimoDia(rawVal, rawFmt);
-            if (!primerEjemplo) {
-              primerEjemplo = { rawVal, rawFmt, parsed: ultimoDia };
-            }
-            if (ultimoDia) fechasOk++;
-            else fechasNull++;
-          }
-
-          if (id && !isNaN(lat) && !isNaN(lng)) {
-            operadoresPlantilla.push({ id, nombre, homeLat:lat, homeLng:lng, ultimoDia });
-          }
-        });
-
-        console.log(`✓ Plantilla cargada: ${operadoresPlantilla.length} operadores`);
-        console.log(`📅 Fechas parseadas OK: ${fechasOk}, Fechas no parseables: ${fechasNull}`);
-        if (primerEjemplo) {
-          console.log('🔎 Primer ejemplo de fecha:', primerEjemplo);
-        }
-
-        // Si ya tenemos operadores cargados, re-poblar Cuadrantes para incluir ultimoDia
-        if (typeof poblarCuadrantesDesdeSheet === 'function' && operadores.length) {
-          poblarCuadrantesDesdeSheet();
-          // Forzar re-render del mapa SI el tab está activo
-          if (document.getElementById('tab-cuadrantes')?.classList.contains('active')
-              && typeof renderCuadrantes === 'function') {
-            renderCuadrantes();
-          }
-        }
-      } catch (e) {
-        console.error('Error procesando Plantilla:', e);
+    // Append (no reset) para acumular múltiples UNs — el caller se encarga del reset inicial
+    rows.forEach(r => {
+      const c = r.c;
+      const id = String(c[iId]?.v ?? c[iId]?.f ?? '').replace('.0', '').trim();
+      const nombre = String(c[iName]?.v || '').trim();
+      const lat = parseFloat(c[iLat]?.v);
+      const lng = parseFloat(c[iLng]?.v);
+      let ultimoDia = null;
+      if (iUlt !== undefined && c[iUlt]) {
+        ultimoDia = parsearFechaUltimoDia(c[iUlt].v, c[iUlt].f);
       }
-      resolve();
-    };
+      if (id && !isNaN(lat) && !isNaN(lng)) {
+        operadoresPlantilla.push({ id, nombre, homeLat:lat, homeLng:lng, ultimoDia, un: un || 'Garcia' });
+      }
+    });
+    console.log(`✓ Plantilla ${un || ''} cargada, total acumulado: ${operadoresPlantilla.length} operadores`);
 
-    const script = document.createElement('script');
-    script.src = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(GOOGLE_SHEET_NAME_OPS)}&t=${Date.now()}`;
-    script.onerror = () => {
-      if (respondido) return;
-      respondido = true;
-      clearTimeout(timeout);
-      console.warn('No se pudo cargar hoja Plantilla');
-      resolve();
-    };
-    document.head.appendChild(script);
-    setTimeout(() => script.remove(), 60000);
-  });
+    if (typeof poblarCuadrantesDesdeSheet === 'function' && operadores.length) {
+      poblarCuadrantesDesdeSheet();
+      if (document.getElementById('tab-cuadrantes')?.classList.contains('active')
+          && typeof renderCuadrantes === 'function') {
+        renderCuadrantes();
+      }
+    }
+  } catch (e) {
+    console.error('Error procesando Plantilla:', e);
+  }
+}
+
+async function cargarPlantillaOperadores() {
+  try {
+    const data = await fetchGVizSheet(GOOGLE_SHEET_NAME_OPS, { timeoutMs: 20000 });
+    procesarRespuestaPlantilla(data);
+  } catch (e) {
+    console.warn('No se pudo cargar Plantilla:', e.message);
+  }
 }
 
 // Función que reemplaza el upload del Excel de operadores en Cuadrantes
@@ -7967,121 +9599,89 @@ function poblarCuadrantesDesdeSheet() {
   }
 }
 
+// Procesa la data cruda de la hoja Facturación
+function procesarRespuestaFacturacion(data) {
+  try {
+    if (!data || !data.table || data.status === 'error') {
+      console.warn('Hoja de facturación no disponible o vacía');
+      return;
+    }
+    const cols = data.table.cols;
+    const rows = data.table.rows;
+    const header = cols.map(c => (c.label || c.id || '').trim());
+    const idx = {};
+    header.forEach((h, i) => { idx[h] = i; });
+
+    const iNomina = idx['no. de nomina'] ?? idx['worker_id'];
+    const iOperador = idx['operador'] ?? idx['driver'];
+    const iRuta = idx['des'];
+    const iIdRuta = idx['ID Ruta'];
+    const iPlanta = idx['business_unit'];
+    const iCarro = idx['car'];
+    const iShift = idx['shift'];
+    const iGrupo = idx['group'];
+    const iStartDate = idx['start_date'];
+    const iStartTime = idx['start_time'];
+    const iEndTime = idx['end_time'];
+    const iSemVia = idx['Sem Via'];
+    const iDiagnostico = idx['Diagnostico Viaje'];
+    const iSolViaje = idx['Sol Viaje'];
+    const iMomento = idx['momento'];
+    const iTipoViaje = idx['Tipo de Viaje'];
+    const iKmPromedio = idx['km promedio'];
+    const iStatus = idx['status'];
+
+    if (iNomina === undefined) {
+      console.warn('Hoja facturación no tiene columna de nómina');
+      return;
+    }
+
+    viajesFacturacion = new Map();
+    rows.forEach(r => {
+      const c = r.c;
+      const nomina = String(c[iNomina]?.v ?? c[iNomina]?.f ?? '').replace('.0', '').trim();
+      if (!nomina) return;
+      const viaje = {
+        operador: String(c[iOperador]?.v || ''),
+        ruta: String(c[iRuta]?.v || ''),
+        idRuta: c[iIdRuta]?.v || '',
+        planta: String(c[iPlanta]?.v || ''),
+        carro: String(c[iCarro]?.v || ''),
+        shift: String(c[iShift]?.v || ''),
+        grupo: String(c[iGrupo]?.v || ''),
+        fecha: String(c[iStartDate]?.f || c[iStartDate]?.v || ''),
+        horaInicio: String(c[iStartTime]?.f || c[iStartTime]?.v || ''),
+        horaFin: String(c[iEndTime]?.f || c[iEndTime]?.v || ''),
+        semana: c[iSemVia]?.v || '',
+        diagnostico: String(c[iDiagnostico]?.v || ''),
+        solViaje: String(c[iSolViaje]?.v || ''),
+        momento: String(c[iMomento]?.v || ''),
+        tipoViaje: String(c[iTipoViaje]?.v || ''),
+        kmPromedio: c[iKmPromedio]?.v || '',
+        status: c[iStatus]?.v || ''
+      };
+      if (!viajesFacturacion.has(nomina)) viajesFacturacion.set(nomina, []);
+      viajesFacturacion.get(nomina).push(viaje);
+    });
+    viajesFactCargados = true;
+    const totalOps = viajesFacturacion.size;
+    const totalViajes = [...viajesFacturacion.values()].reduce((s, arr) => s + arr.length, 0);
+    console.log(`✓ Facturación cargada: ${totalOps} operadores, ${totalViajes} viajes`);
+
+    if (operadores.length && typeof renderTabla === 'function') renderTabla();
+    if (typeof renderSwaps === 'function') renderSwaps();
+  } catch (e) {
+    console.error('Error procesando facturación:', e);
+  }
+}
+
 async function cargarFacturacion() {
-  return new Promise((resolve) => {
-    window.google = window.google || {};
-    window.google.visualization = window.google.visualization || {};
-    window.google.visualization.Query = window.google.visualization.Query || {};
-
-    let respondido = false;
-    const timeout = setTimeout(() => {
-      if (respondido) return;
-      respondido = true;
-      console.warn('Timeout al cargar hoja de facturación (opcional)');
-      resolve();
-    }, 20000);
-
-    window.google.visualization.Query.setResponse = function(data) {
-      if (respondido) return;
-      respondido = true;
-      clearTimeout(timeout);
-
-      try {
-        if (!data || !data.table || data.status === 'error') {
-          console.warn('Hoja de facturación no disponible o vacía');
-          resolve();
-          return;
-        }
-
-        const cols = data.table.cols;
-        const rows = data.table.rows;
-        const header = cols.map(c => (c.label || c.id || '').trim());
-        const idx = {};
-        header.forEach((h, i) => { idx[h] = i; });
-
-        // Índices de columnas relevantes
-        const iNomina = idx['no. de nomina'] ?? idx['worker_id'];
-        const iOperador = idx['operador'] ?? idx['driver'];
-        const iRuta = idx['des'];  // descripción de ruta
-        const iIdRuta = idx['ID Ruta'];
-        const iPlanta = idx['business_unit'];
-        const iCarro = idx['car'];
-        const iShift = idx['shift'];
-        const iGrupo = idx['group'];
-        const iStartDate = idx['start_date'];
-        const iStartTime = idx['start_time'];
-        const iEndTime = idx['end_time'];
-        const iSemVia = idx['Sem Via'];
-        const iDiagnostico = idx['Diagnostico Viaje'];
-        const iSolViaje = idx['Sol Viaje'];
-        const iMomento = idx['momento'];
-        const iTipoViaje = idx['Tipo de Viaje'];
-        const iKmPromedio = idx['km promedio'];
-        const iStatus = idx['status'];
-
-        if (iNomina === undefined) {
-          console.warn('Hoja facturación no tiene columna de nómina');
-          resolve();
-          return;
-        }
-
-        viajesFacturacion = new Map();
-
-        rows.forEach(r => {
-          const c = r.c;
-          const nomina = String(c[iNomina]?.v ?? c[iNomina]?.f ?? '').replace('.0', '').trim();
-          if (!nomina) return;
-
-          const viaje = {
-            operador: String(c[iOperador]?.v || ''),
-            ruta: String(c[iRuta]?.v || ''),
-            idRuta: c[iIdRuta]?.v || '',
-            planta: String(c[iPlanta]?.v || ''),
-            carro: String(c[iCarro]?.v || ''),
-            shift: String(c[iShift]?.v || ''),
-            grupo: String(c[iGrupo]?.v || ''),
-            fecha: String(c[iStartDate]?.f || c[iStartDate]?.v || ''),
-            horaInicio: String(c[iStartTime]?.f || c[iStartTime]?.v || ''),
-            horaFin: String(c[iEndTime]?.f || c[iEndTime]?.v || ''),
-            semana: c[iSemVia]?.v || '',
-            diagnostico: String(c[iDiagnostico]?.v || ''),
-            solViaje: String(c[iSolViaje]?.v || ''),
-            momento: String(c[iMomento]?.v || ''),
-            tipoViaje: String(c[iTipoViaje]?.v || ''),
-            kmPromedio: c[iKmPromedio]?.v || '',
-            status: c[iStatus]?.v || ''
-          };
-
-          if (!viajesFacturacion.has(nomina)) viajesFacturacion.set(nomina, []);
-          viajesFacturacion.get(nomina).push(viaje);
-        });
-
-        viajesFactCargados = true;
-        const totalOps = viajesFacturacion.size;
-        const totalViajes = [...viajesFacturacion.values()].reduce((s, arr) => s + arr.length, 0);
-        console.log(`✓ Facturación cargada: ${totalOps} operadores, ${totalViajes} viajes`);
-
-        // Re-renderizar la tabla si ya hay operadores cargados (para mostrar los botones)
-        if (operadores.length && typeof renderTabla === 'function') renderTabla();
-        if (typeof renderSwaps === 'function') renderSwaps();
-      } catch (e) {
-        console.error('Error procesando facturación:', e);
-      }
-      resolve();
-    };
-
-    const script = document.createElement('script');
-    script.src = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(GOOGLE_SHEET_NAME_FACT)}&t=${Date.now()}`;
-    script.onerror = () => {
-      if (respondido) return;
-      respondido = true;
-      clearTimeout(timeout);
-      console.warn('No se pudo cargar hoja de facturación (opcional)');
-      resolve();
-    };
-    document.head.appendChild(script);
-    setTimeout(() => script.remove(), 60000);
-  });
+  try {
+    const data = await fetchGVizSheet(GOOGLE_SHEET_NAME_FACT, { timeoutMs: 25000 });
+    procesarRespuestaFacturacion(data);
+  } catch (e) {
+    console.warn('No se pudo cargar Facturación:', e.message);
+  }
 }
 
 // Filtro de semana - al cambiar, re-procesa desde el raw
@@ -8742,23 +10342,46 @@ function renderCuadrantes() {
 
   let { ops, ins } = filtrarPorGerencia();
 
-  // Aplicar filtro adicional por estatus (si el usuario clickeó un KPI)
+  // Aplicar filtro por categoría de color (verde/amarillo/rojo)
+  // NUEVA lógica basada en presencia en las hojas BAU y FACTURACION
   if (filtroEstatusCuad) {
-    ops = ops.filter(o => calcularEstatusOperador(o.ultimoDia).estatus === filtroEstatusCuad);
+    ops = ops.filter(o => {
+      const enBau  = !!infoCSV(o.id);
+      const enFact = viajesFacturacion && viajesFacturacion.has(String(o.id));
+      if (filtroEstatusCuad === 'verde')    return enBau;
+      if (filtroEstatusCuad === 'amarillo') return !enBau && enFact;
+      if (filtroEstatusCuad === 'rojo')     return !enBau && !enFact;
+      return true;
+    });
   }
 
   // Renderizar KPIs del tab Cuadrantes (siempre sobre la lista filtrada por gerencia/planta)
   renderCuadKpis(ops);
 
   const stats = {};
-  CUADRANTES.forEach(c => stats[c.id] = { ops: 0, sinSrv: 0, ins: 0, opsList: [], insList: [] });
-  stats['FUERA'] = { ops: 0, sinSrv: 0, ins: 0, opsList: [], insList: [] };
+  CUADRANTES.forEach(c => stats[c.id] = {
+    ops: 0, sinSrv: 0, ins: 0, opsList: [], insList: [],
+    verdes: 0,    // activos con servicio (en programación)
+    amarillos: 0, // activos sin servicio (no en programación)
+    rojos: 0      // inactivos (2+ días sin trabajar)
+  });
+  stats['FUERA'] = {
+    ops: 0, sinSrv: 0, ins: 0, opsList: [], insList: [],
+    verdes: 0, amarillos: 0, rojos: 0
+  };
   ops.forEach(o => {
     const cid = asignarCuadrante(o.lat, o.lng);
     if (stats[cid]) {
       stats[cid].ops++;
-      if (!infoCSV(o.id)) stats[cid].sinSrv++;
+      const enBau  = !!infoCSV(o.id);
+      const enFact = viajesFacturacion && viajesFacturacion.has(String(o.id));
+      if (!enBau) stats[cid].sinSrv++;
       stats[cid].opsList.push(o);
+
+      // Desglose por color (mismo criterio que casitas del mapa)
+      if (enBau)        stats[cid].verdes++;
+      else if (enFact)  stats[cid].amarillos++;
+      else              stats[cid].rojos++;
     }
   });
   ins.forEach(r => {
@@ -8791,18 +10414,18 @@ function renderCuadrantes() {
 
   ops.forEach(o => {
     const cs = infoCSV(o.id);
-    const conServicio = !!cs;
-    // Calcular estatus de actividad según último día trabajado
+    const conServicio = !!cs;          // Está en la hoja BAU (programación)
+    const tieneFact = viajesFacturacion && viajesFacturacion.has(String(o.id));  // Está en hoja facturación
+    // Calcular estatus de actividad según último día trabajado (para mostrar en popup)
     const estat = calcularEstatusOperador(o.ultimoDia);
-    // El color de la casita ahora combina servicio + actividad:
-    // - Con servicio = verde (siempre)
-    // - Sin servicio pero activo (trabajó recientemente) = ámbar
-    // - Sin servicio e inactivo = rojo
+    // COLOR DE LA CASITA (nueva lógica por hojas, nov 2026):
+    // - VERDE:    está en BAU (programación)
+    // - AMARILLO: NO está en BAU pero SÍ en facturación
+    // - ROJO:     NO está en BAU y NO está en facturación
     let color;
-    if (conServicio) color = '#16a34a';
-    else if (estat.estatus === 'inactivo') color = '#dc2626';
-    else if (estat.estatus === 'activo') color = '#f59e0b';
-    else color = '#94a3b8';  // sin dato
+    if (conServicio)       color = '#16a34a';  // verde: en programación BAU
+    else if (tieneFact)    color = '#f59e0b';  // amarillo: solo en facturación
+    else                   color = '#dc2626';  // rojo: en ningún lado
 
     const cm = L.marker([o.lat, o.lng], {
       icon: iconCasitaSmall(color, 18)
@@ -8817,10 +10440,20 @@ function renderCuadrantes() {
       </span>
     `;
 
+    // Badge principal según categoría verde/amarillo/rojo
+    let badgeBg, badgeFg, badgeTxt;
+    if (conServicio) {
+      badgeBg = '#dcfce7'; badgeFg = '#16a34a'; badgeTxt = '🟢 EN PROGRAMACIÓN (BAU)';
+    } else if (tieneFact) {
+      badgeBg = '#fef3c7'; badgeFg = '#854d0e'; badgeTxt = '🟡 SOLO EN FACTURACIÓN';
+    } else {
+      badgeBg = '#fee2e2'; badgeFg = '#991b1b'; badgeTxt = '🔴 NO ENCONTRADO EN NINGUNA HOJA';
+    }
+
     cm.bindPopup(`
-      <div style="min-width:240px">
-        <div style="background:${conServicio ? '#dcfce7' : '#fee2e2'}; color:${conServicio ? '#16a34a' : '#991b1b'}; padding:2px 8px; border-radius:4px; font-size:10px; font-weight:600; display:inline-block">
-          ${conServicio ? '🏠 CON SERVICIO HOY' : '🏠 SIN SERVICIO HOY'}
+      <div style="min-width:280px; max-width:340px">
+        <div style="background:${badgeBg}; color:${badgeFg}; padding:2px 8px; border-radius:4px; font-size:10px; font-weight:700; display:inline-block">
+          ${badgeTxt}
         </div>
         ${estatBadge}
         <div style="font-weight:700; margin-top:6px; font-size:14px">${o.nombre}</div>
@@ -8850,6 +10483,7 @@ function renderCuadrantes() {
             ⚠ Este operador está en tu listado maestro pero <b>no aparece asignado a ninguna ruta</b> en el CSV de kilometraje vacío.
           </div>
         `}
+        ${renderViajesFactPopup(o.id, o.nombre)}
       </div>
     `);
     cm.addTo(cuadrantesMap);
@@ -8887,6 +10521,132 @@ function renderCuadrantes() {
   if (preservarOpBusqueda) preservarOpBusqueda.addTo(cuadrantesMap);
 }
 
+// Renderiza la sección de viajes de facturación del operador para el popup del mapa.
+// Agrupa por día (último 7-10 días), muestra hora, ruta, planta, unidad.
+function renderViajesFactPopup(opId, opNombre) {
+  // Si la hoja de facturación no está cargada aún (o nunca se cargó)
+  if (!viajesFactCargados) {
+    return `
+      <hr style="margin:8px 0 6px 0; border:none; border-top:1px solid #e5e7eb">
+      <div class="fact-pop-wrap" style="background:#f8fafc; border-color:#e2e8f0">
+        <div class="fact-pop-header">
+          <span class="fact-pop-icon">📋</span>
+          <div class="fact-pop-title">Viajes facturación</div>
+        </div>
+        <div style="padding:8px 4px; color:#94a3b8; font-size:10.5px; text-align:center; line-height:1.5">
+          ⏳ Datos de facturación aún no cargados.<br>
+          <small>Verifica que la hoja "facturacion" exista en el Google Sheet.</small>
+        </div>
+      </div>
+    `;
+  }
+
+  // Si está cargada pero este operador no tiene viajes
+  if (!viajesFacturacion.has(String(opId))) {
+    return `
+      <hr style="margin:8px 0 6px 0; border:none; border-top:1px solid #e5e7eb">
+      <div class="fact-pop-wrap" style="background:#fff7ed; border-color:#fed7aa">
+        <div class="fact-pop-header">
+          <span class="fact-pop-icon">📋</span>
+          <div class="fact-pop-title" style="color:#9a3412">Viajes facturación</div>
+        </div>
+        <div style="padding:6px 4px; color:#9a3412; font-size:10.5px; text-align:center; line-height:1.5">
+          ⚠ Sin viajes registrados en la hoja de facturación<br>
+          <small style="color:#64748b">Nómina ${opId} no aparece en los registros</small>
+        </div>
+      </div>
+    `;
+  }
+  const todos = viajesFacturacion.get(String(opId)) || [];
+  if (!todos.length) {
+    return `
+      <hr style="margin:8px 0 6px 0; border:none; border-top:1px solid #e5e7eb">
+      <div class="fact-pop-wrap" style="background:#fff7ed; border-color:#fed7aa">
+        <div class="fact-pop-header">
+          <span class="fact-pop-icon">📋</span>
+          <div class="fact-pop-title" style="color:#9a3412">Viajes facturación</div>
+        </div>
+        <div style="padding:6px 4px; color:#9a3412; font-size:10.5px; text-align:center">
+          Sin viajes registrados
+        </div>
+      </div>
+    `;
+  }
+
+  // Agrupar por fecha
+  const porDia = {};
+  todos.forEach(v => {
+    const f = v.fecha || 'Sin fecha';
+    if (!porDia[f]) porDia[f] = [];
+    porDia[f].push(v);
+  });
+
+  // Ordenar días descendente (más reciente arriba), limitar a últimos 7
+  const dias = Object.keys(porDia).sort((a, b) => b.localeCompare(a)).slice(0, 7);
+  const totalViajes = todos.length;
+  const diasMostrados = dias.length;
+
+  const nombreCorto = opNombre.split(' ')[0];
+
+  const diasHtml = dias.map(dia => {
+    const viajesDia = porDia[dia].sort((a, b) => (a.horaInicio || '').localeCompare(b.horaInicio || ''));
+    const fechaBonita = formatearFechaPopup(dia);
+    return `
+      <div class="fact-pop-day">
+        <div class="fact-pop-day-head">
+          <span class="fact-pop-day-title">${fechaBonita}</span>
+          <span class="fact-pop-day-count">${viajesDia.length} viaje${viajesDia.length === 1 ? '' : 's'}</span>
+        </div>
+        ${viajesDia.map(v => `
+          <div class="fact-pop-trip">
+            <div class="fact-pop-trip-hora">${v.horaInicio || '—'}${v.horaFin ? `<br><small>${v.horaFin}</small>` : ''}</div>
+            <div class="fact-pop-trip-info">
+              <div class="fact-pop-trip-ruta">${v.ruta || '—'}</div>
+              <div class="fact-pop-trip-sub">
+                ${v.planta || '—'}${v.carro ? ` · <span class="fact-pop-trip-unit">Un ${v.carro}</span>` : ''}
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <hr style="margin:8px 0 6px 0; border:none; border-top:1px solid #e5e7eb">
+    <div class="fact-pop-wrap">
+      <div class="fact-pop-header">
+        <span class="fact-pop-icon">📋</span>
+        <div class="fact-pop-title">Viajes facturación</div>
+        <div class="fact-pop-badge">${totalViajes} total · ${diasMostrados} día${diasMostrados === 1 ? '' : 's'}</div>
+      </div>
+      <div class="fact-pop-days">
+        ${diasHtml}
+      </div>
+      <button onclick='event.stopPropagation(); abrirModalFacturacion("${opId}","${opNombre.replace(/'/g, '').replace(/"/g, '&quot;')}")'
+        style="margin-top:6px; padding:5px 10px; background:#7c3aed; color:#fff; border:none; border-radius:5px; cursor:pointer; font-size:10.5px; width:100%; font-weight:700; letter-spacing:0.3px">
+        📋 Ver todos los viajes (${totalViajes})
+      </button>
+    </div>
+  `;
+}
+
+// Formato bonito de fecha para los popups
+function formatearFechaPopup(fecha) {
+  if (!fecha || fecha === 'Sin fecha') return fecha;
+  try {
+    const parts = fecha.split('-');
+    if (parts.length === 3) {
+      const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+      const dias = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+      const dt = new Date(fecha);
+      const dow = dias[dt.getDay()];
+      return `${dow} ${parseInt(parts[2])} ${meses[parseInt(parts[1]) - 1]}`;
+    }
+  } catch(e) {}
+  return fecha;
+}
+
 function nombreCuadrante(id) {
   const c = CUADRANTES.find(x => x.id === id);
   return c ? c.nombre : '— Sin cuadrante —';
@@ -8897,27 +10657,36 @@ function renderCuadKpis(ops) {
   const cont = document.getElementById('cuadKpis');
   if (!cont) return;
 
-  let activos = 0, inactivos = 0, sinDato = 0;
+  // Clasificar operadores por PRESENCIA en las hojas BAU y FACTURACION
+  // (mismo criterio que usan las casitas del mapa):
+  // - verdes:    SÍ está en BAU (programación)
+  // - amarillos: NO está en BAU pero SÍ en facturación
+  // - rojos:     NO está en ninguno de los dos
+  let verdes = 0, amarillos = 0, rojos = 0;
   ops.forEach(o => {
-    const e = calcularEstatusOperador(o.ultimoDia).estatus;
-    if (e === 'activo') activos++;
-    else if (e === 'inactivo') inactivos++;
-    else sinDato++;
+    const enBau  = !!infoCSV(o.id);
+    const enFact = viajesFacturacion && viajesFacturacion.has(String(o.id));
+    if (enBau)        verdes++;
+    else if (enFact)  amarillos++;
+    else              rojos++;
   });
 
-  const mkKpi = (cls, num, lbl, sub, estatus) => `
-    <div class="cuad-kpi ${cls} ${filtroEstatusCuad === estatus ? 'active' : ''}" data-estatus="${estatus || ''}">
+  const mkKpi = (cls, num, lbl, sub, filtroVal, icono) => `
+    <div class="cuad-kpi ${cls} ${filtroEstatusCuad === filtroVal ? 'active' : ''}" data-estatus="${filtroVal || ''}">
+      <div class="cuad-kpi-head">
+        ${icono ? `<span class="cuad-kpi-icon">${icono}</span>` : ''}
+        <span class="lbl">${lbl}</span>
+      </div>
       <div class="num">${num}</div>
-      <div class="lbl">${lbl}</div>
       <div class="sub">${sub}</div>
     </div>
   `;
 
   cont.innerHTML = [
-    mkKpi('total', ops.length, 'Total operadores', 'En este filtro', ''),
-    mkKpi('activos', activos, 'Activos', 'Trabajaron hoy o ayer', 'activo'),
-    mkKpi('inactivos', inactivos, 'Inactivos', '2+ días sin trabajar', 'inactivo'),
-    mkKpi('sinDato', sinDato, 'Sin dato', 'Sin fecha registrada', 'sin_dato')
+    mkKpi('total',    ops.length, 'Total operadores',    'Click para ver todos',                 '',          ''),
+    mkKpi('verdes',   verdes,     'En programación',     'Están en hoja BAU',                    'verde',     '🟢'),
+    mkKpi('amarillos',amarillos,  'Solo en facturación', 'No en BAU pero sí en viajes',          'amarillo',  '🟡'),
+    mkKpi('rojos',    rojos,      'No encontrados',      'No están en BAU ni en facturación',    'rojo',      '🔴')
   ].join('');
 
   // Listeners: click para alternar filtro
@@ -8940,7 +10709,14 @@ function descargarOperadoresCuad() {
   }
   let { ops } = filtrarPorGerencia();
   if (filtroEstatusCuad) {
-    ops = ops.filter(o => calcularEstatusOperador(o.ultimoDia).estatus === filtroEstatusCuad);
+    ops = ops.filter(o => {
+      const enBau  = !!infoCSV(o.id);
+      const enFact = viajesFacturacion && viajesFacturacion.has(String(o.id));
+      if (filtroEstatusCuad === 'verde')    return enBau;
+      if (filtroEstatusCuad === 'amarillo') return !enBau && enFact;
+      if (filtroEstatusCuad === 'rojo')     return !enBau && !enFact;
+      return true;
+    });
   }
 
   // Si hay cuadrante seleccionado, limitarse a él
@@ -9025,33 +10801,59 @@ function renderPanelCuadrantes(stats) {
     const s = stats[c.id];
     const balance = s.ops - s.ins;
     let cls = 'balance-eq', txt = 'equilibrado';
-    if (balance > 3)       { cls = 'balance-pos'; txt = `+${balance} sobran ops`; }
-    else if (balance < -3) { cls = 'balance-neg'; txt = `${balance} faltan ops`; }
+    if (balance > 3)       { cls = 'balance-pos'; txt = `+${balance}`; }
+    else if (balance < -3) { cls = 'balance-neg'; txt = `${balance}`; }
     else if (balance > 0)  { txt = `+${balance}`; }
     else if (balance < 0)  { txt = `${balance}`; }
-    const sinSrvBadge = s.sinSrv > 0
-      ? `<span class="cuad-sinSrv-mini" title="${s.sinSrv} operador(es) sin servicio">🏠 ${s.sinSrv} sin srv</span>`
-      : '';
+
+    // Mini chips CLICKEABLES — filtran por color GLOBAL
+    const chipsColor = `
+      <span class="cuad-mini-chip chip-verde ${filtroEstatusCuad === 'verde' ? 'active' : ''}"
+            data-filtro-color="verde" title="En programación BAU · Click para filtrar">🟢 ${s.verdes}</span>
+      <span class="cuad-mini-chip chip-amarillo ${filtroEstatusCuad === 'amarillo' ? 'active' : ''}"
+            data-filtro-color="amarillo" title="Solo en facturación (no en BAU) · Click para filtrar">🟡 ${s.amarillos}</span>
+      <span class="cuad-mini-chip chip-rojo ${filtroEstatusCuad === 'rojo' ? 'active' : ''}"
+            data-filtro-color="rojo" title="No en BAU ni en facturación · Click para filtrar">🔴 ${s.rojos}</span>
+    `;
+
     return `
       <div class="cuad-card ${cls}${cuadranteSeleccionadoId === c.id ? ' active' : ''}" data-cuad-id="${c.id}">
-        <div class="cuad-name">${c.nombre}</div>
-        <div class="cuad-stats">
-          <span>Operadores: <b>${s.ops}</b> · Inicios: <b>${s.ins}</b> ${sinSrvBadge}</span>
+        <div class="cuad-card-top">
+          <div class="cuad-name">${c.nombre}</div>
           <span class="cuad-balance">${txt}</span>
+        </div>
+        <div class="cuad-card-row">
+          <span class="cuad-mini-stat">Ops <b>${s.ops}</b></span>
+          <span class="cuad-mini-sep">·</span>
+          <span class="cuad-mini-stat">Ini <b>${s.ins}</b></span>
+          <div class="cuad-mini-chips">${chipsColor}</div>
         </div>
       </div>
     `;
   }).join('') + (stats['FUERA'] && stats['FUERA'].ops + stats['FUERA'].ins > 0 ? `
     <div class="cuad-card" style="border-left-color:#9ca3af; opacity:0.7">
-      <div class="cuad-name">— Fuera de cuadrantes —</div>
-      <div class="cuad-stats">
-        <span>Operadores: <b>${stats['FUERA'].ops}</b> · Inicios: <b>${stats['FUERA'].ins}</b></span>
+      <div class="cuad-card-top">
+        <div class="cuad-name">— Fuera de cuadrantes —</div>
+      </div>
+      <div class="cuad-card-row">
+        <span class="cuad-mini-stat">Ops <b>${stats['FUERA'].ops}</b></span>
+        <span class="cuad-mini-sep">·</span>
+        <span class="cuad-mini-stat">Ini <b>${stats['FUERA'].ins}</b></span>
       </div>
     </div>
   ` : '');
 
   list.querySelectorAll('.cuad-card[data-cuad-id]').forEach(card => {
-    card.addEventListener('click', () => {
+    card.addEventListener('click', (e) => {
+      // Si clickearon un mini-chip de color → filtrar por ese color (no abrir el cuadrante)
+      const chip = e.target.closest('.cuad-mini-chip[data-filtro-color]');
+      if (chip) {
+        e.stopPropagation();
+        const color = chip.dataset.filtroColor;
+        filtroEstatusCuad = (filtroEstatusCuad === color) ? null : color;
+        renderCuadrantes();
+        return;
+      }
       const id = card.dataset.cuadId;
       cuadranteSeleccionadoId = (cuadranteSeleccionadoId === id) ? null : id;
       renderCuadrantes();
@@ -10359,7 +12161,42 @@ document.querySelectorAll('.fact-tab').forEach(tab => {
 });
 window.abrirModalFacturacion = abrirModalFacturacion;
 
+// ============================================================
+// Selector de Unidad de Negocio (chips multiselección en sidebar)
+// ============================================================
+function renderUnChips() {
+  const cont = document.getElementById('unChips');
+  if (!cont) return;
+  cont.innerHTML = UN_LISTA.map(un => {
+    const cfg = UN_CONFIG[un];
+    const activa = UN_ACTIVAS.has(un);
+    return `
+      <div class="un-chip ${activa ? 'active' : ''}" data-un="${un}" style="--un-color:${cfg.color}">
+        <span class="un-chip-dot"></span>
+        <span>${cfg.label}</span>
+        <span class="un-chip-check">✓</span>
+      </div>
+    `;
+  }).join('');
+  cont.querySelectorAll('.un-chip').forEach(el => {
+    el.addEventListener('click', () => {
+      const un = el.dataset.un;
+      if (UN_ACTIVAS.has(un)) {
+        if (UN_ACTIVAS.size === 1) return;  // mínimo 1 UN activa
+        UN_ACTIVAS.delete(un);
+      } else {
+        UN_ACTIVAS.add(un);
+      }
+      guardarUnActivas();
+      renderUnChips();
+      // Recargar datos con la nueva selección
+      cargarDesdeGoogleSheet({ forceRefresh: false });
+    });
+  });
+}
+
 window.addEventListener('load', () => {
+  renderUnChips();
   // GViz funciona desde file:// (no usa fetch), así que siempre intentamos cargar
   setTimeout(() => cargarDesdeGoogleSheet(), 500);
 });
