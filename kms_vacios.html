@@ -1546,6 +1546,46 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
 }
 #swapPlantaSelector { display:none; }
 
+/* ============ FILTRO UN EN CAMBIOS ============ */
+.swap-un-selector {
+  background:#fff; border-radius:10px; padding:12px 18px;
+  margin-bottom:12px; box-shadow:0 2px 8px rgba(0,0,0,0.06);
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+}
+.swap-un-selector .lbl {
+  font-size:11px; color:#6b7280; text-transform:uppercase;
+  letter-spacing:0.5px; font-weight:600;
+}
+#swapUnHint {
+  color:#059669;
+  text-transform:none;
+  letter-spacing:0;
+  font-weight:500;
+}
+.swap-un-pills {
+  display:inline-flex; gap:6px;
+}
+.swap-un-pill {
+  display:inline-flex; align-items:center; gap:7px;
+  background:#f8fafc; border:1.5px solid #e2e8f0;
+  padding:6px 12px; border-radius:20px;
+  font-size:12px; font-weight:600; color:#64748b;
+  cursor:pointer; user-select:none;
+  transition:all 0.15s;
+}
+.swap-un-pill:hover { border-color:#94a3b8; }
+.swap-un-pill.active {
+  background:var(--pill-color, #86efac);
+  border-color:var(--pill-color, #86efac);
+  color:#0f172a;
+  box-shadow:0 2px 6px rgba(0,0,0,0.08);
+}
+.swap-un-pill .dot {
+  width:7px; height:7px; border-radius:50%;
+  background:currentColor; opacity:0.8;
+}
+.swap-un-pill.active .dot { opacity:1; }
+
 /* ============ TOGGLE VISTA NORMAL / ALTERNATIVAS ============ */
 .vista-toggle {
   display:flex; align-items:center; justify-content:space-between;
@@ -3980,6 +4020,27 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
   <!-- TAB: CAMBIOS -->
   <section id="tab-cambios" class="tab">
 
+    <!-- Filtro de UN específico para Cambios -->
+    <div class="swap-un-selector">
+      <span class="lbl">🏢 Unidades de negocio en los cambios:</span>
+      <div class="swap-un-pills" id="swapUnPills"></div>
+      <span class="lbl" id="swapUnHint"></span>
+    </div>
+
+    <!-- Objetivo de los swaps -->
+    <div class="swap-un-selector">
+      <span class="lbl">🎯 Objetivo:</span>
+      <div class="swap-un-pills">
+        <div class="swap-un-pill" data-objetivo="estricto" style="--pill-color:#86efac">
+          <span class="dot"></span><span>Ambos operadores &lt; 10 km</span>
+        </div>
+        <div class="swap-un-pill" data-objetivo="normal" style="--pill-color:#fdba74">
+          <span class="dot"></span><span>Modo clásico (rescate flexible)</span>
+        </div>
+      </div>
+      <span class="lbl" id="swapObjetivoHint"></span>
+    </div>
+
     <div class="swap-mode-selector">
       <span class="lbl">Agrupar swaps por:</span>
       <div class="swap-mode-pills">
@@ -4609,6 +4670,31 @@ let altsDescartadas = new Set();  // IDs de alternativas descartadas por el usua
 let swapsUsanDistanciaReal = false;
 let modoSwap = 'jefe';
 let plantasSwapSeleccionadas = new Set();   // Solo se usa cuando modoSwap === 'planta'
+
+// === Objetivo del swap: "estricto" (ambos ops < 10 km) o "normal" (R1-R5 originales)
+let objetivoSwap = 'estricto';
+try {
+  const saved = localStorage.getItem('objetivo_swap_v1');
+  if (saved === 'normal' || saved === 'estricto') objetivoSwap = saved;
+} catch (e) {}
+
+// === UNs incluidas en el cálculo de cambios ===
+// Por default, iguales a las UN activas del sidebar. El usuario puede acotar
+// el filtro desde la tab Cambios sin afectar el resto del dashboard.
+let unsSwapSeleccionadas = new Set();
+// Al cambiar de UN activas en el sidebar, reflejamos la selección en Cambios
+// (solo si el usuario no la ha personalizado todavía)
+let unsSwapPersonalizadas = false;
+function sincronizarSwapUnConSidebar() {
+  if (!unsSwapPersonalizadas) {
+    unsSwapSeleccionadas = new Set(UN_ACTIVAS);
+  } else {
+    // Mantener solo las UN que siguen activas en el sidebar
+    const filtered = new Set([...unsSwapSeleccionadas].filter(u => UN_ACTIVAS.has(u)));
+    if (filtered.size === 0) filtered.add([...UN_ACTIVAS][0]);  // mínimo 1
+    unsSwapSeleccionadas = filtered;
+  }
+}
 let swapActivoIdx = null;
 
 // =========================================================
@@ -6388,9 +6474,24 @@ async function calcularSwaps() {
   // Agrupación por: jefe | coordinador | gerencia | planta | todas.
   // =========================================================
   let elegibles = operadores.filter(o => o.diasEntreSemana.size > 3);
-  if (modoSwap === 'jefe') elegibles = elegibles.filter(o => o.jefe !== 'SIN ASIGNAR');
-  if (modoSwap === 'gerencia') elegibles = elegibles.filter(o => o.gerente !== 'SIN ASIGNAR');
-  if (modoSwap === 'coordinador') elegibles = elegibles.filter(o => o.coordinador !== 'SIN ASIGNAR');
+
+  // === NUEVO: Filtrar por UNs activas en Cambios ===
+  // Asegurar que unsSwapSeleccionadas esté sincronizado
+  sincronizarSwapUnConSidebar();
+  if (unsSwapSeleccionadas.size > 0) {
+    elegibles = elegibles.filter(o => unsSwapSeleccionadas.has(o.un));
+  }
+
+  // Si hay 2 o más UN activas EN CAMBIOS, forzar pool global (cruzar entre UNs)
+  // sin importar coord/jefe/gerencia. El usuario lo pidió explícitamente.
+  const cruzarUn = unsSwapSeleccionadas.size > 1;
+
+  if (!cruzarUn) {
+    // Solo 1 UN activa — comportamiento normal por jefe/coord/gerencia/planta
+    if (modoSwap === 'jefe') elegibles = elegibles.filter(o => o.jefe !== 'SIN ASIGNAR');
+    if (modoSwap === 'gerencia') elegibles = elegibles.filter(o => o.gerente !== 'SIN ASIGNAR');
+    if (modoSwap === 'coordinador') elegibles = elegibles.filter(o => o.coordinador !== 'SIN ASIGNAR');
+  }
   if (modoSwap === 'planta') {
     if (!plantasSwapSeleccionadas.size) {
       swapsRecomendados = []; swapsUsanDistanciaReal = false; paresTodos = [];
@@ -6401,9 +6502,11 @@ async function calcularSwaps() {
   }
 
   // Agrupar: cada grupo se optimiza de forma independiente.
+  // Cuando se cruzan UNs, forzamos pool global para que puedan intercambiar
+  // operadores de Garcia ↔ Lipu ↔ Monterrey sin importar jefe/coord.
   const porGrupo = {};
   elegibles.forEach(o => {
-    const k = llaveAgrupacion(o, modoSwap);
+    const k = cruzarUn ? 'GLOBAL_MULTI_UN' : llaveAgrupacion(o, modoSwap);
     (porGrupo[k] = porGrupo[k] || []).push(o);
   });
 
@@ -6422,6 +6525,15 @@ async function calcularSwaps() {
 
   // Validador — todos los valores vienen en km REAL (misma unidad)
   function cambioValido(antes, despues) {
+    if (objetivoSwap === 'estricto') {
+      // === MODO ESTRICTO: el objetivo es dejar al operador en <10 km ===
+      // Esto reduce drásticamente los operadores en 10-15 km y >15 km.
+      if (despues >= 10) return false;
+      // R1 implícita: si venía <10, no empeorar más de 0.5 km
+      if (despues > antes + 0.5) return false;
+      return true;
+    }
+    // === MODO NORMAL (R1-R3 originales) ===
     // R1: no empeorar más de 0.5 km
     if (despues > antes + 0.5) return false;
     // R2: no empujar a >15 km real
@@ -6504,16 +6616,29 @@ async function calcularSwaps() {
   const swapsGenerados = [];
   const paresGenerados = []; // para la vista Alternativas
 
+  // Diagnóstico — por qué no se generan swaps
+  const diag = { gruposVistos: 0, gruposMuyChicos: 0, gruposMuyGrandes: 0, gruposProcesados: 0, totalOps: elegibles.length };
+
+  // Cap dinámico: en modo cruzado entre UNs permitimos pools más grandes
+  // (el O(n²) de 1500 operadores son ~2.25M comparaciones = ~1s de CPU).
+  const CAP_GRUPO = cruzarUn ? 1500 : 600;
+
   for (const [key, grupoOrig] of Object.entries(porGrupo)) {
-    if (grupoOrig.length < 2) continue;
+    diag.gruposVistos++;
+    if (grupoOrig.length < 2) { diag.gruposMuyChicos++; continue; }
 
     const grupo = grupoOrig.filter(o =>
       Number.isFinite(o.homeLat) && Number.isFinite(o.homeLng) &&
       Number.isFinite(o.startLat) && Number.isFinite(o.startLng)
     );
     const n = grupo.length;
-    if (n < 2) continue;
-    if (n > 600) continue;
+    if (n < 2) { diag.gruposMuyChicos++; continue; }
+    if (n > CAP_GRUPO) {
+      diag.gruposMuyGrandes++;
+      console.warn(`⚠ Grupo "${key}" tiene ${n} operadores — excede el cap de ${CAP_GRUPO}. Saltado.`);
+      continue;
+    }
+    diag.gruposProcesados++;
 
     // Matriz km[i][j] = km REAL estimado (Haversine × FACTOR_REAL) que
     // recorrería op[i] si tomara la ruta de op[j]. Lo almacenamos ya en km
@@ -6739,6 +6864,10 @@ async function calcularSwaps() {
   swapsRecomendados.forEach(s => { s.opcionA = null; s.opcionB = null; });
   swapsUsanDistanciaReal = false;
   paresTodos = paresGenerados;
+
+  console.log(`🔀 Swaps calculados: ${swapsGenerados.length} propuestas | elegibles=${diag.totalOps} | grupos: ${diag.gruposVistos} vistos (${diag.gruposMuyChicos} chicos, ${diag.gruposMuyGrandes} grandes, ${diag.gruposProcesados} procesados)`);
+  console.log(`   · Objetivo: ${objetivoSwap === 'estricto' ? 'ESTRICTO (ambos < 10 km)' : 'NORMAL (R1-R5 clásicas)'}`);
+  if (cruzarUn) console.log(`   · Modo cruzado activo entre UNs: ${[...unsSwapSeleccionadas].join(', ')} — cap ${CAP_GRUPO}`);
 
   if (swapActivoIdx !== null && typeof cerrarSwapMap === 'function') cerrarSwapMap();
   renderSwaps();
@@ -7395,12 +7524,16 @@ function renderSwaps() {
     const sumAntesTotal = s.kmAntes ? s.kmAntes.reduce((x, y) => x + y, 0) : (s.A.kmVacio + s.B.kmVacio);
     const pct = ((s.ahorro / Math.max(0.1, sumAntesTotal)) * 100).toFixed(0);
 
-    // Chip del grupo: para rotaciones N, listar plantas/jefes únicos
+    // Chip del grupo: para rotaciones N, listar plantas/jefes/UNs únicos
     const opsAll = s.ops || [s.A, s.B, s.C, s.D].filter(x => x);
     const plantasUni = [...new Set(opsAll.map(o => o.planta))];
     const jefesUni = [...new Set(opsAll.map(o => o.jefe))];
+    const unsUni = [...new Set(opsAll.map(o => o.un).filter(Boolean))];
+    const esCruceUn = unsUni.length > 1;
     let chip;
-    if (modoSwap === 'gerencia') chip = `Gerencia ${s.A.gerente} · ${jefesUni.join(' / ')}`;
+    if (esCruceUn) {
+      chip = `🔀 ${unsUni.map(u => UN_CONFIG[u]?.label || u).join(' ↔ ')} · ${plantasUni.join(' ↔ ')}`;
+    } else if (modoSwap === 'gerencia') chip = `Gerencia ${s.A.gerente} · ${jefesUni.join(' / ')}`;
     else if (modoSwap === 'coordinador') chip = `Coord. ${s.A.coordinador} · ${plantasUni.join(' / ')}`;
     else if (modoSwap === 'jefe') chip = `${s.A.jefe} · ${plantasUni.join(' ↔ ')}`;
     else if (modoSwap === 'planta') chip = plantasUni.length === 1
@@ -8979,6 +9112,8 @@ async function cargarDesdeGoogleSheet(opts = {}) {
 
   // Actualizar título principal según UNs activas
   actualizarTituloUN();
+  // Re-sincronizar pills de swaps con la selección del sidebar
+  if (typeof renderSwapUnPills === 'function') renderSwapUnPills();
 
   // 1) PRIMERO cargar Inputs (compartido entre todas las UNs)
   //    Forzamos headers=1 porque la hoja Inputs es 100% texto y GViz a veces
@@ -12189,14 +12324,92 @@ function renderUnChips() {
       }
       guardarUnActivas();
       renderUnChips();
+      // Reset personalización del filtro de Cambios porque cambió el universo
+      unsSwapPersonalizadas = false;
+      renderSwapUnPills();
       // Recargar datos con la nueva selección
       cargarDesdeGoogleSheet({ forceRefresh: false });
     });
   });
 }
 
+// ============================================================
+// Pills de "objetivo" del swap (estricto vs normal)
+// ============================================================
+function renderSwapObjetivoPills() {
+  const pills = document.querySelectorAll('.swap-un-pill[data-objetivo]');
+  const hint = document.getElementById('swapObjetivoHint');
+  pills.forEach(p => {
+    const v = p.dataset.objetivo;
+    p.classList.toggle('active', v === objetivoSwap);
+    p.onclick = () => {
+      objetivoSwap = v;
+      try { localStorage.setItem('objetivo_swap_v1', objetivoSwap); } catch (e) {}
+      renderSwapObjetivoPills();
+      if (typeof calcularSwaps === 'function') calcularSwaps();
+    };
+  });
+  if (hint) {
+    if (objetivoSwap === 'estricto') {
+      hint.textContent = '✓ Solo se proponen cambios donde AMBOS operadores quedan debajo de 10 km vacío';
+      hint.style.color = '#059669';
+    } else {
+      hint.textContent = 'Acepta rescates parciales (ej: 18 → 12 km) aunque no lleguen a <10';
+      hint.style.color = '#d97706';
+    }
+  }
+}
+
+// ============================================================
+// Pills de UN en el apartado Cambios (filtro específico de swaps)
+// ============================================================
+function renderSwapUnPills() {
+  const cont = document.getElementById('swapUnPills');
+  const hint = document.getElementById('swapUnHint');
+  if (!cont) return;
+  // Sincronizar con sidebar antes de pintar
+  sincronizarSwapUnConSidebar();
+
+  const activas = [...UN_ACTIVAS];  // solo mostramos las UN que cargaste desde el sidebar
+  cont.innerHTML = activas.map(un => {
+    const cfg = UN_CONFIG[un];
+    const sel = unsSwapSeleccionadas.has(un);
+    return `
+      <div class="swap-un-pill ${sel ? 'active' : ''}" data-un="${un}" style="--pill-color:${cfg.color}">
+        <span class="dot"></span>
+        <span>${cfg.label}</span>
+      </div>
+    `;
+  }).join('');
+  cont.querySelectorAll('.swap-un-pill').forEach(el => {
+    el.addEventListener('click', () => {
+      const un = el.dataset.un;
+      if (unsSwapSeleccionadas.has(un)) {
+        if (unsSwapSeleccionadas.size === 1) return;  // mínimo 1
+        unsSwapSeleccionadas.delete(un);
+      } else {
+        unsSwapSeleccionadas.add(un);
+      }
+      unsSwapPersonalizadas = true;
+      renderSwapUnPills();
+      if (typeof calcularSwaps === 'function') calcularSwaps();
+    });
+  });
+
+  // Hint que explica el comportamiento
+  if (hint) {
+    if (unsSwapSeleccionadas.size > 1) {
+      hint.textContent = `🔀 Modo cruzado activado — se calculan swaps ENTRE las ${unsSwapSeleccionadas.size} unidades, sin importar jefe/coordinador.`;
+    } else {
+      hint.textContent = `Solo dentro de ${UN_CONFIG[[...unsSwapSeleccionadas][0]]?.label || 'la UN'} (respeta jefe/coordinador)`;
+    }
+  }
+}
+
 window.addEventListener('load', () => {
   renderUnChips();
+  renderSwapUnPills();
+  renderSwapObjetivoPills();
   // GViz funciona desde file:// (no usa fetch), así que siempre intentamos cargar
   setTimeout(() => cargarDesdeGoogleSheet(), 500);
 });
