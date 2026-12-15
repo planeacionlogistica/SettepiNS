@@ -214,6 +214,65 @@ h1, h2, h3, .num, .card h2, .ger-stat .num, .rango-card .num, .ideal-kpi .num,
 }
 .un-chip.active .un-chip-check { opacity:1; }
 
+/* Chip con cambio pendiente (seleccionado pero aún no aplicado) */
+.un-chip.pending-change {
+  border-style:dashed;
+  border-color:#fbbf24;
+  background:rgba(251,191,36,0.08);
+  animation:pendingPulse 1.8s ease-in-out infinite;
+}
+@keyframes pendingPulse {
+  0%, 100% { box-shadow:0 0 0 0 rgba(251,191,36,0.3); }
+  50%      { box-shadow:0 0 0 4px rgba(251,191,36,0.08); }
+}
+
+/* Botón "Aplicar selección" */
+.un-apply-btn {
+  display:flex; align-items:center; gap:10px;
+  width:100%; margin-top:10px;
+  padding:10px 12px;
+  background:linear-gradient(135deg, #16a34a, #15803d);
+  color:#fff;
+  border:none; border-radius:9px;
+  font-family:inherit;
+  font-size:11px; font-weight:800;
+  letter-spacing:0.4px; text-transform:uppercase;
+  cursor:pointer;
+  box-shadow:0 4px 14px rgba(22,163,74,0.4);
+  transition:all 0.18s;
+  animation:applySlideIn 0.25s ease;
+}
+@keyframes applySlideIn {
+  from { opacity:0; transform:translateY(-6px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.un-apply-btn:hover {
+  background:linear-gradient(135deg, #15803d, #166534);
+  box-shadow:0 6px 18px rgba(22,163,74,0.55);
+  transform:translateY(-1px);
+}
+.un-apply-btn:active {
+  transform:translateY(0);
+  box-shadow:0 2px 8px rgba(22,163,74,0.4);
+}
+.un-apply-icon {
+  width:22px; height:22px;
+  background:rgba(255,255,255,0.25);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px;
+  flex-shrink:0;
+}
+.un-apply-text {
+  flex:1; text-align:left;
+}
+.un-apply-sub {
+  font-size:9px; opacity:0.85; font-weight:600;
+  text-transform:none; letter-spacing:0.2px;
+  max-width:90px; text-align:right;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+
 /* ========== STATUS ========== */
 .side-status {
   margin:0 12px 8px;
@@ -959,11 +1018,36 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
   transform:translateX(2px);
 }
 .badge-fact-mini {
-  padding:1px 6px;
-  font-size:9px;
+  display:inline-flex; align-items:center;
+  padding:2px 8px;
+  font-size:10px; font-weight:800;
   margin-left:6px;
   vertical-align:middle;
-  letter-spacing:0.3px;
+  letter-spacing:0.4px;
+  text-transform:uppercase;
+  background:linear-gradient(135deg, #2563eb, #1d4ed8);
+  color:#fff;
+  border:1px solid #1e3a8a;
+  border-radius:6px;
+  cursor:pointer;
+  line-height:1.3;
+  transition:all 0.15s;
+}
+.badge-fact-mini:hover {
+  background:linear-gradient(135deg, #1d4ed8, #1e3a8a);
+  transform:translateY(-1px);
+  box-shadow:0 2px 6px rgba(37,99,235,0.3);
+}
+/* Cuando no tiene viajes, se ve apagado (gris) pero sigue siendo clickeable */
+.badge-fact-mini.badge-fact-empty {
+  background:#f1f5f9;
+  color:#94a3b8;
+  border:1px solid #e2e8f0;
+}
+.badge-fact-mini.badge-fact-empty:hover {
+  background:#e2e8f0;
+  color:#475569;
+  box-shadow:none;
 }
 
 /* Botón "Alternativas" mini dentro de cada tarjeta de swap */
@@ -2516,6 +2600,70 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
   background:#fff; border-radius:8px; padding:12px 14px;
   margin:10px 0; border:1px solid #e5e7eb;
 }
+
+/* ============ DESGLOSE POR UN ============ */
+.un-breakdown-panel {
+  background:#fff; border-radius:8px; padding:12px 14px;
+  margin:10px 0; border:1px solid #e5e7eb;
+}
+.un-breakdown-title {
+  font-size:11px; color:#6b7280; font-weight:700;
+  text-transform:uppercase; letter-spacing:0.4px; margin-bottom:10px;
+}
+.un-breakdown-cards {
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:10px;
+}
+.un-breakdown-card {
+  background:#fafafa; border-radius:8px; padding:12px;
+  border-left:4px solid #86efac;
+  border-top:1px solid #e5e7eb;
+  border-right:1px solid #e5e7eb;
+  border-bottom:1px solid #e5e7eb;
+}
+.un-breakdown-head {
+  display:flex; align-items:center; gap:8px;
+  padding-bottom:8px; margin-bottom:8px;
+  border-bottom:1px dashed #e5e7eb;
+}
+.un-breakdown-dot {
+  width:10px; height:10px; border-radius:50%;
+}
+.un-breakdown-name {
+  font-size:13px; font-weight:800; color:#0f172a;
+  letter-spacing:0.3px;
+}
+.un-breakdown-total {
+  margin-left:auto; font-size:11px; color:#64748b;
+  font-weight:600; background:#f1f5f9; padding:2px 8px; border-radius:10px;
+}
+.un-breakdown-grid {
+  display:grid; grid-template-columns:repeat(4, 1fr); gap:8px;
+}
+@media (max-width: 720px) {
+  .un-breakdown-grid { grid-template-columns:repeat(2, 1fr); }
+}
+.un-bd-cell {
+  padding:7px 9px; border-radius:6px; background:#fff;
+  border-left:3px solid;
+}
+.un-bd-cell.bad { background:#fef2f2; border-color:#dc2626; }
+.un-bd-cell.warn { background:#fff7ed; border-color:#ea580c; }
+.un-bd-cell.ok  { background:#f0fdf4; border-color:#16a34a; }
+.un-bd-cell.save { background:#eff6ff; border-color:#0369a1; }
+.un-bd-lbl {
+  font-size:9px; color:#6b7280; font-weight:700;
+  text-transform:uppercase; letter-spacing:0.3px; margin-bottom:3px;
+}
+.un-bd-nums {
+  font-size:14px; color:#0f172a; font-weight:700;
+}
+.un-bd-nums b { font-weight:800; }
+.un-bd-big {
+  font-size:16px; font-weight:800; color:#0369a1;
+}
+.un-bd-delta {
+  font-size:10px; color:#64748b; margin-top:2px;
+}
 .impact-title {
   font-size:11px; color:#6b7280; font-weight:700;
   text-transform:uppercase; letter-spacing:0.4px; margin-bottom:10px;
@@ -2836,6 +2984,138 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
   box-shadow:0 2px 10px rgba(15,23,42,0.06); margin-bottom:16px;
   border:1px solid #e2e8f0;
 }
+
+/* ============ PANEL FLOTANTE OPERADOR ============ */
+/* Modal genérico reutilizable */
+.ra-modal-overlay {
+  position:fixed; top:0; left:0; right:0; bottom:0;
+  background:rgba(15,23,42,0.6); z-index:9999;
+  display:flex; align-items:center; justify-content:center; padding:20px;
+}
+.ra-modal {
+  background:#fff; border-radius:12px; max-width:720px; width:100%;
+  max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  position:relative; padding:24px;
+}
+.ra-modal-close {
+  position:absolute; top:12px; right:12px;
+  background:#f1f5f9; border:none; border-radius:50%;
+  width:32px; height:32px; cursor:pointer; font-size:16px; color:#475569;
+}
+.ra-modal-close:hover { background:#e2e8f0; color:#0f172a; }
+.ra-mod-title { font-size:17px; font-weight:800; color:#0f172a; margin-bottom:4px; }
+.ra-mod-sub { font-size:12.5px; color:#64748b; margin-bottom:8px; }
+.ger-card-sin { outline:1px dashed #f59e0b; outline-offset:-1px; }
+.ger-card-sin:hover { background:rgba(245,158,11,0.06); }
+.ger-ver-plantas {
+  font-size:9px; background:#f59e0b; color:#fff; font-weight:800;
+  padding:1px 6px; border-radius:4px; margin-left:6px; vertical-align:middle;
+  text-transform:uppercase; letter-spacing:0.3px;
+}
+
+.op-float-panel {
+  position:fixed;
+  top:120px; left:50%;
+  transform:translateX(-50%);
+  width:280px; max-height:70vh;
+  background:#fff;
+  border-radius:10px;
+  box-shadow:0 10px 40px rgba(15,23,42,0.25);
+  z-index:9000;
+  display:flex; flex-direction:column;
+  border:1px solid #e2e8f0;
+  overflow:hidden;
+  font-size:11px;
+}
+.op-float-header {
+  background:linear-gradient(135deg, #1e293b, #0f172a);
+  color:#e2e8f0;
+  padding:7px 10px;
+  display:flex; align-items:center; gap:8px;
+  cursor:grab;
+  user-select:none;
+  border-bottom:1px solid #334155;
+}
+.op-float-header:active { cursor:grabbing; }
+.op-float-grip {
+  color:#64748b; font-size:12px; font-weight:800;
+  letter-spacing:-2px; line-height:1;
+}
+.op-float-title {
+  flex:1; font-size:11px; font-weight:800;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  letter-spacing:0.3px;
+}
+.op-float-close {
+  background:transparent; border:none; color:#94a3b8;
+  width:22px; height:22px; border-radius:4px;
+  cursor:pointer; font-size:12px; font-weight:800;
+  line-height:1; display:flex; align-items:center; justify-content:center;
+}
+.op-float-close:hover { background:rgba(220,38,38,0.2); color:#fca5a5; }
+.op-float-body {
+  overflow-y:auto;
+  padding:10px 12px;
+  flex:1;
+  font-size:11px;
+  line-height:1.4;
+}
+.op-float-body::-webkit-scrollbar { width:5px; }
+.op-float-body::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:3px; }
+.op-float-body .badge-top {
+  font-size:9px; font-weight:800;
+  padding:2px 7px; border-radius:4px;
+  display:inline-block; margin-right:4px;
+  text-transform:uppercase; letter-spacing:0.3px;
+}
+.op-float-body .nombre {
+  font-size:12px; font-weight:800; color:#0f172a;
+  margin-top:4px;
+}
+.op-float-body .sub {
+  font-size:10px; color:#64748b; margin-top:1px;
+}
+.op-float-body .info-card {
+  background:#f8fafc; border-radius:5px;
+  padding:6px 8px; margin-top:6px;
+  border-left:2px solid;
+  font-size:10.5px;
+}
+.op-float-body .info-row {
+  display:flex; justify-content:space-between; gap:6px;
+  margin:2px 0;
+}
+.op-float-body .info-row .k { color:#64748b; font-weight:600; }
+.op-float-body .info-row .v { color:#0f172a; font-weight:700; text-align:right; }
+.op-float-body .fact-pop-wrap { margin-top:8px; }
+.op-float-body .fact-pop-days { max-height:180px; }
+.op-float-body button {
+  width:100%; padding:5px 8px; margin-top:6px;
+  font-size:10px; font-weight:700;
+}
+.cuad-afectadas-pills {
+  display:inline-flex; align-items:center; gap:6px;
+  background:#f8fafc; padding:5px 10px; border-radius:10px;
+  border:1px solid #e2e8f0;
+}
+.cuad-afectadas-pills .lbl {
+  font-size:10px; color:#6b7280; font-weight:800;
+  text-transform:uppercase; letter-spacing:0.4px; margin-right:4px;
+}
+.cuad-af-pill {
+  padding:5px 11px; border:1.5px solid #e2e8f0;
+  background:#fff; color:#64748b;
+  border-radius:16px; font-size:11px; font-weight:700;
+  cursor:pointer; transition:all 0.15s;
+}
+.cuad-af-pill:hover { border-color:#94a3b8; color:#0f172a; }
+.cuad-af-pill.active {
+  background:#0f172a; color:#fff; border-color:#0f172a;
+  box-shadow:0 2px 6px rgba(0,0,0,0.12);
+}
+.cuad-af-pill.pill-bad.active { background:#dc2626; border-color:#dc2626; }
+.cuad-af-pill.pill-warn.active { background:#ea580c; border-color:#ea580c; }
+.cuad-af-pill.pill-both.active { background:linear-gradient(135deg, #dc2626, #ea580c); border-color:#dc2626; }
 .cuad-source-info {
   display:flex; align-items:center; gap:12px;
   background:linear-gradient(135deg, #f0fdf4 0%, #fff 100%);
@@ -3859,6 +4139,24 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
   <button id="orsKeyClear" style="display:none"></button>
 </div>
 
+<!-- Panel flotante movible para info de operador en Cuadrantes -->
+<div id="opFloatPanel" class="op-float-panel" style="display:none">
+  <div class="op-float-header" id="opFloatHeader">
+    <span class="op-float-grip">⋮⋮</span>
+    <span class="op-float-title" id="opFloatTitle">Operador</span>
+    <button class="op-float-close" onclick="cerrarOpFloatPanel()" title="Cerrar">✕</button>
+  </div>
+  <div class="op-float-body" id="opFloatBody"></div>
+</div>
+
+<!-- Modal genérico (plantas sin gerencia, etc.) -->
+<div id="raModalOverlay" class="ra-modal-overlay" style="display:none" onclick="cerrarRaModal(event)">
+  <div class="ra-modal" onclick="event.stopPropagation()">
+    <button class="ra-modal-close" onclick="cerrarRaModal()" title="Cerrar">✕</button>
+    <div id="raModalContent"></div>
+  </div>
+</div>
+
 <!-- Loader centrado con logo KM VACÍO (visible al cargar datos) -->
 <div class="loader-overlay" id="loaderOverlay">
   <div class="loader-mini">
@@ -4226,6 +4524,13 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
       <select id="cuadPlanta">
         <option value="">Todas las plantas</option>
       </select>
+      <div class="cuad-afectadas-pills" id="cuadAfectadasPills">
+        <span class="lbl">🚨 Rutas:</span>
+        <button class="cuad-af-pill active" data-filtro="todas">Todas</button>
+        <button class="cuad-af-pill pill-bad" data-filtro="mayor15">&gt; 15 km</button>
+        <button class="cuad-af-pill pill-warn" data-filtro="diez15">10-15 km</button>
+        <button class="cuad-af-pill pill-both" data-filtro="afectadas">Afectadas (todas)</button>
+      </div>
       <button id="btnDescargarCuadrantes" class="btn-descargar-excel" title="Descargar lista de operadores (del cuadrante seleccionado o de todos)">
         📥 Descargar operadores
       </button>
@@ -4582,13 +4887,37 @@ const COL = {
 let JEFES_POR_PLANTA = {};
 let GERENTES_POR_JEFE = {};
 let COORDINADOR_PLANTA = {};
+let PLANTA_UN = {};  // planta → UN (Garcia/Monterrey/Lipu) según columna UNIDAD de Inputs
 let INPUTS_CARGADOS = false;
 
 function normalizarPlanta(txt) {
   return String(txt || '').trim().toUpperCase();
 }
 
-const jefeDe = p => JEFES_POR_PLANTA[normalizarPlanta(p)] || 'SIN ASIGNAR';
+// Devuelve variantes posibles de un nombre de planta para hacer lookup fuzzy.
+// Ej: "TMY-TECHINT_MTY" prueba también "TECHINT_MTY" (sin el prefijo de 3 letras)
+// y "TECHINT" (sin sufijos _MTY). Esto es por si BAU y Inputs no coinciden al 100%.
+function variantesPlanta(nombre) {
+  const base = normalizarPlanta(nombre);
+  const vars = new Set([base]);
+  if (!base) return [...vars];
+  // Quita prefijo tipo "XXX-" (3 letras + guión)
+  const sinPrefijo = base.replace(/^[A-Z]{2,4}-/, '').trim();
+  if (sinPrefijo && sinPrefijo !== base) vars.add(sinPrefijo);
+  // Quita sufijos tipo " MTY", " MONTERREY", "_MTY"
+  const sinSufijo = base.replace(/[\s_]*(MTY|MONTERREY|GARCIA|APODACA)\s*$/i, '').trim();
+  if (sinSufijo && sinSufijo !== base) vars.add(sinSufijo);
+  const sinAmbos = sinPrefijo.replace(/[\s_]*(MTY|MONTERREY|GARCIA|APODACA)\s*$/i, '').trim();
+  if (sinAmbos && !vars.has(sinAmbos)) vars.add(sinAmbos);
+  return [...vars];
+}
+
+const jefeDe = p => {
+  for (const v of variantesPlanta(p)) {
+    if (JEFES_POR_PLANTA[v]) return JEFES_POR_PLANTA[v];
+  }
+  return 'SIN ASIGNAR';
+};
 const gerenteDe = j => {
   const key = normalizarPlanta(j);
   if (!key || key === 'SIN ASIGNAR') return 'SIN ASIGNAR';
@@ -4597,22 +4926,50 @@ const gerenteDe = j => {
 
 // Coordinador por planta (puede depender también de prefijo de ruta si hay subdivisión en Inputs)
 function coordinadorDe(planta, ruta) {
-  const p = normalizarPlanta(planta);
+  const vars = variantesPlanta(planta);
   // Si en Inputs vienen filas con subdivisión como "CON-CONMET F3", intentamos match "planta ruta_prefix"
   if (ruta) {
     const m = String(ruta).match(/^([A-Z]\d+)/);
     if (m) {
-      const subKey = `${p}|${m[1]}`;
-      if (COORDINADOR_PLANTA[subKey]) return COORDINADOR_PLANTA[subKey];
+      for (const v of vars) {
+        const subKey = `${v}|${m[1]}`;
+        if (COORDINADOR_PLANTA[subKey]) return COORDINADOR_PLANTA[subKey];
+      }
     }
   }
-  return COORDINADOR_PLANTA[p] || 'SIN ASIGNAR';
+  for (const v of vars) {
+    if (COORDINADOR_PLANTA[v]) return COORDINADOR_PLANTA[v];
+  }
+  return 'SIN ASIGNAR';
+}
+
+// Devuelve la UN (Garcia/Monterrey/Lipu) de una planta según Inputs.
+// Esto es LO QUE DETERMINA a qué unidad pertenece un operador — por su planta,
+// NO por la hoja BAU de donde vino (porque las hojas pueden tener plantas mezcladas).
+function plantaUNde(planta, ruta) {
+  const vars = variantesPlanta(planta);
+  // Match con subdivisión por prefijo de ruta
+  if (ruta) {
+    const m = String(ruta).match(/^([A-Z]\d+)/);
+    if (m) {
+      for (const v of vars) {
+        const subKey = `${v}|${m[1]}`;
+        if (PLANTA_UN[subKey]) return PLANTA_UN[subKey];
+      }
+    }
+  }
+  for (const v of vars) {
+    if (PLANTA_UN[v]) return PLANTA_UN[v];
+  }
+  return null;  // no encontrada en Inputs
 }
 
 // =========================================================
 // ESTADO GLOBAL
 // =========================================================
 let operadores = [];
+let operadoresTodosMaster = [];  // copia maestra de TODAS las UN; `operadores` es la vista filtrada
+let filasRawPorUn = {};  // {Garcia: {filas, header, cSemana, esTour}, ...} para re-filtrar por semana
 let rutasCsv = [];  // Todas las rutas únicas del CSV (para tab Cuadrantes)
 let rutasVacantes = [];  // Rutas cuyo operador registrado es VACANTE / "C." (plazas abiertas)
 
@@ -4670,6 +5027,7 @@ let altsDescartadas = new Set();  // IDs de alternativas descartadas por el usua
 let swapsUsanDistanciaReal = false;
 let modoSwap = 'jefe';
 let plantasSwapSeleccionadas = new Set();   // Solo se usa cuando modoSwap === 'planta'
+let __forzarPoolGlobalSinAsignacion = false;  // true cuando la UN no tiene asignaciones
 
 // === Objetivo del swap: "estricto" (ambos ops < 10 km) o "normal" (R1-R5 originales)
 let objetivoSwap = 'estricto';
@@ -4858,6 +5216,100 @@ function procesarFilasFiltradasPorSemana(cSemana) {
   procesarFilasTourInterno(filasProcesar, header);
 }
 
+// ============================================================
+// Procesa las 3 UN por separado y acumula en operadores global.
+// Se llama desde cargarDesdeGoogleSheet (primera carga) y desde
+// el cambio de semana. Cada UN usa su propio header original (no se mezclan).
+// ============================================================
+let __suppressRenderEnTourInterno = false;
+
+function reprocesarTodasLasUn() {
+  const accumOps = [];
+  const accumRutas = [];
+  const accumVacantes = [];
+  const resumen = {};
+
+  __suppressRenderEnTourInterno = true;  // evitar que procesarFilasTourInterno llame renders 3x
+
+  try {
+    for (const un of Object.keys(filasRawPorUn)) {
+      const { filas, header, cSemana, esTour } = filasRawPorUn[un];
+      if (!esTour) { resumen[un] = 0; continue; }
+
+      // Filtrar por semana
+      let filasFiltradas = filas;
+      if (semanaSeleccionada && cSemana !== undefined) {
+        filasFiltradas = [filas[0]];
+        for (let i = 1; i < filas.length; i++) {
+          if (String(filas[i]?.[cSemana] || '').trim() === semanaSeleccionada) {
+            filasFiltradas.push(filas[i]);
+          }
+        }
+      }
+
+      if (filasFiltradas.length < 2) { resumen[un] = 0; continue; }
+
+      try {
+        procesarFilasTourInterno(filasFiltradas, header);
+        // Taguear cada operador por la UN de SU PLANTA (según Inputs), NO por la
+        // hoja de donde vino. Si la planta no está en Inputs, usamos la hoja como fallback.
+        operadores.forEach(o => {
+          o.un = plantaUNde(o.planta, o.ruta) || un;
+          accumOps.push(o);
+        });
+        rutasCsv.forEach(r => { r.un = plantaUNde(r.planta, r.ruta) || un; accumRutas.push(r); });
+        rutasVacantes.forEach(v => { v.un = plantaUNde(v.planta, v.ruta) || un; accumVacantes.push(v); });
+        resumen[un + ' (hoja)'] = operadores.length;
+      } catch (e) {
+        console.warn(`Error procesando BAU ${un}:`, e.message);
+        resumen[un] = 0;
+      }
+    }
+  } finally {
+    __suppressRenderEnTourInterno = false;
+  }
+
+  // DEDUP por nómina: un mismo operador puede venir en varias hojas BAU.
+  // Nos quedamos con la primera aparición (ya quedó tagueada por su planta).
+  const vistos = new Set();
+  operadores = accumOps.filter(o => {
+    const k = String(o.id);
+    if (vistos.has(k)) return false;
+    vistos.add(k);
+    return true;
+  });
+  const vistosR = new Set();
+  rutasCsv = accumRutas.filter(r => {
+    const k = `${r.planta}|${r.ruta}`;
+    if (vistosR.has(k)) return false;
+    vistosR.add(k);
+    return true;
+  });
+  rutasVacantes = accumVacantes;
+
+  // Conteo REAL por UN (después de taguear por planta)
+  const conteoUnReal = {};
+  operadores.forEach(o => { const u = o.un || 'VACIO'; conteoUnReal[u] = (conteoUnReal[u] || 0) + 1; });
+  console.log(`📊 Semana ${semanaSeleccionada || '(todas)'} — operadores por UN (tagueados por planta):`, conteoUnReal, `→ total ${operadores.length}`);
+
+  // Diagnóstico: plantas que no encontraron jefe en Inputs (útil para detectar mismatches de nombre)
+  const plantasSinMatch = new Set();
+  const plantasConMatch = new Set();
+  operadores.forEach(o => {
+    if (o.jefe === 'SIN ASIGNAR') plantasSinMatch.add(`${o.planta} [${o.un}]`);
+    else plantasConMatch.add(`${o.planta} [${o.un}]`);
+  });
+  if (plantasSinMatch.size) {
+    console.warn(`⚠ ${plantasSinMatch.size} plantas sin match en Inputs (no tienen jefe asignado):`,
+                 [...plantasSinMatch].slice(0, 20), plantasSinMatch.size > 20 ? '...' : '');
+  }
+  console.log(`✓ ${plantasConMatch.size} plantas con jefe asignado desde Inputs`);
+
+  // Guardar master y aplicar filtro de UN
+  operadoresTodosMaster = [...operadores];
+  aplicarFiltroUnMemoria();
+}
+
 function procesarFilasTourInterno(filas, header) {
   const DIAS_LV = new Set(['Monday','Tuesday','Wednesday','Thursday','Friday']);
   const idx = {};
@@ -5011,7 +5463,24 @@ function procesarFilasTourInterno(filas, header) {
   });
   rutasVacantes = Array.from(rutasVacMap.values());
 
-  setStatus(`${operadores.length} operadores · ${saquesDescartados} saques descartados`, 'ok');
+  // Si estamos en modo multi-UN, NO tocamos master ni renderizamos — el orquestador
+  // (reprocesarTodasLasUn) lo hará después de combinar todas las UN.
+  if (__suppressRenderEnTourInterno) return;
+
+  // === MAESTRA DE OPERADORES ===
+  // Guardamos la copia maestra con TODAS las UN. El filtro de UN_ACTIVAS
+  // se aplica en aplicarFiltroUnMemoria() para que alternar chips sea instantáneo
+  // sin re-descargar nada.
+  operadoresTodosMaster = [...operadores];
+  aplicarFiltroUnMemoria();  // filtra y re-renderiza
+}
+
+// Aplica el filtro de UN_ACTIVAS sobre la copia maestra y re-renderiza TODO.
+// Es instantáneo — no hace peticiones de red.
+function aplicarFiltroUnMemoria() {
+  if (!operadoresTodosMaster.length) return;
+  operadores = operadoresTodosMaster.filter(o => UN_ACTIVAS.has(o.un || 'Garcia'));
+  setStatus(`${operadores.length} operadores visibles de ${operadoresTodosMaster.length} totales`, 'ok');
 
   llenarFiltros();
   renderKPIs();
@@ -5020,8 +5489,8 @@ function procesarFilasTourInterno(filas, header) {
   calcularDistribucion();
   renderTabla();
   calcularSwaps();
+  if (typeof actualizarTituloUN === 'function') actualizarTituloUN();
   // Si tenemos plantilla operadores → poblar con ella (incluye sin servicio)
-  // Si no → fallback al CSV solo
   if (operadoresPlantilla.length > 0) {
     poblarCuadrantesDesdeSheet();
   } else {
@@ -5129,22 +5598,9 @@ function procesarCSV(text) {
   });
   rutasVacantes = Array.from(rutasVacMap2.values());
 
-  setStatus(`${operadores.length} operadores cargados`, 'ok');
-
-  llenarFiltros();
-  renderKPIs();
-  renderComparativaGerencias();
-  renderTopPlantas();
-  calcularDistribucion();
-  renderTabla();
-  calcularSwaps();
-  // Si tenemos plantilla operadores → poblar con ella (incluye sin servicio)
-  // Si no → fallback al CSV solo
-  if (operadoresPlantilla.length > 0) {
-    poblarCuadrantesDesdeSheet();
-  } else {
-    poblarCuadrantesDesdeCsv();
-  }
+  // Guardar copia maestra para el filtro-en-memoria por UN
+  operadoresTodosMaster = [...operadores];
+  aplicarFiltroUnMemoria();
 }
 
 // =========================================================
@@ -5156,8 +5612,14 @@ function renderComparativaGerencias() {
 
   const porGer = {};
   operadores.forEach(o => {
-    const g = o.gerente;
-    if (!g || g === 'SIN ASIGNAR') return;
+    // Usamos la gerencia si existe; si no, agrupamos por UN como "SIN GERENCIA · <UN>"
+    // Así siempre se muestran TODOS los operadores (útil para Settepi Monterrey
+    // que aún no tiene gerencias asignadas en Inputs).
+    let g = o.gerente;
+    if (!g || g === 'SIN ASIGNAR') {
+      const cfg = UN_CONFIG[o.un || 'Garcia'];
+      g = `SIN GERENCIA · ${cfg?.label || (o.un || 'GARCIA')}`;
+    }
     if (!porGer[g]) porGer[g] = { ops:0, sumaKm:0, r1:0, r2:0, r3:0, r4:0 };
     porGer[g].ops++;
     porGer[g].sumaKm += o.kmVacio;
@@ -5167,8 +5629,13 @@ function renderComparativaGerencias() {
     else                                       porGer[g].r4++;
   });
 
-  // Dinámico: ordenar por nº de operadores descendente (gerentes con más gente arriba)
-  const orden = Object.keys(porGer).sort((a, b) => porGer[b].ops - porGer[a].ops);
+  // Dinámico: ordenar — gerencias reales primero (con más ops), luego "SIN GERENCIA · X"
+  const orden = Object.keys(porGer).sort((a, b) => {
+    const aSin = a.startsWith('SIN GERENCIA');
+    const bSin = b.startsWith('SIN GERENCIA');
+    if (aSin !== bSin) return aSin ? 1 : -1;  // las con nombre van primero
+    return porGer[b].ops - porGer[a].ops;
+  });
   // Mapeo de clases CSS por nombre (los conocidos mantienen su color)
   const clsFijos = { 'ERIC SANDOVAL': 'eric', 'OMAR GONZALEZ': 'omar', 'MIGUEL GRANADOS': 'miguel' };
   const cls = {};
@@ -5184,10 +5651,11 @@ function renderComparativaGerencias() {
     const d = porGer[g] || { ops:0, sumaKm:0, r1:0, r2:0, r3:0, r4:0 };
     const prom = d.ops ? (d.sumaKm / d.ops) : 0;
     const pct = (n) => d.ops ? ((n / d.ops) * 100).toFixed(0) : 0;
+    const esSinGerencia = g.startsWith('SIN GERENCIA');
     return `
-      <div class="ger-card ${cls[g]}">
+      <div class="ger-card ${cls[g]} ${esSinGerencia ? 'ger-card-sin' : ''}" ${esSinGerencia ? `data-sin-gerencia="${g.replace(/"/g, '&quot;')}" title="Click para ver qué plantas no tienen gerencia asignada"` : ''}>
         <div class="ger-head">
-          <div class="ger-name">${g}</div>
+          <div class="ger-name">${g} ${esSinGerencia ? '<span class="ger-ver-plantas">🔍 ver plantas</span>' : ''}</div>
           <div class="ger-head-stats">
             <span class="ger-ops">${d.ops} ops</span>
             <span class="ger-prom">${prom.toFixed(1)} prom</span>
@@ -5210,6 +5678,87 @@ function renderComparativaGerencias() {
       </div>
     `;
   }).join('');
+
+  // Click en tarjeta SIN GERENCIA → mostrar las plantas sin gerencia
+  cont.querySelectorAll('.ger-card-sin').forEach(card => {
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', () => {
+      const etiqueta = card.dataset.sinGerencia;
+      // Determinar UN de esta tarjeta (está en la etiqueta: "SIN GERENCIA · <UN label>")
+      mostrarPlantasSinGerencia(etiqueta);
+    });
+  });
+}
+
+// Muestra un modal con las plantas que tienen operadores sin gerencia
+function mostrarPlantasSinGerencia(etiquetaTarjeta) {
+  // Reunir plantas sin gerencia de los operadores visibles, agrupadas
+  const porPlanta = {};
+  operadores.forEach(o => {
+    const g = o.gerente;
+    if (g && g !== 'SIN ASIGNAR') return;  // tiene gerencia, saltar
+    // Reconstruir la misma etiqueta para filtrar solo esta tarjeta
+    const cfg = UN_CONFIG[o.un || 'Garcia'];
+    const et = `SIN GERENCIA · ${cfg?.label || (o.un || 'GARCIA')}`;
+    if (et !== etiquetaTarjeta) return;
+    const p = o.planta || '(sin planta)';
+    if (!porPlanta[p]) porPlanta[p] = { ops: 0, jefe: o.jefe };
+    porPlanta[p].ops++;
+  });
+
+  const plantas = Object.entries(porPlanta)
+    .map(([planta, d]) => ({ planta, ...d }))
+    .sort((a, b) => b.ops - a.ops);
+
+  const total = plantas.reduce((s, p) => s + p.ops, 0);
+
+  const filas = plantas.map((p, i) => `
+    <tr>
+      <td style="text-align:center;color:#94a3b8;font-size:11px">${i+1}</td>
+      <td style="font-weight:700;color:#0f172a">${p.planta}</td>
+      <td style="text-align:center">
+        <span style="background:#fef2f2;color:#dc2626;font-weight:800;padding:2px 10px;border-radius:10px;font-size:12px">${p.ops}</span>
+      </td>
+      <td style="color:${p.jefe === 'SIN ASIGNAR' ? '#dc2626' : '#16a34a'};font-size:11px;font-weight:600">
+        ${p.jefe === 'SIN ASIGNAR' ? '✗ sin jefe tampoco' : '✓ tiene jefe: ' + p.jefe}
+      </td>
+    </tr>
+  `).join('');
+
+  const html = `
+    <div class="ra-mod-title">🔍 Plantas sin gerencia — ${etiquetaTarjeta.replace('SIN GERENCIA · ', '')}</div>
+    <div class="ra-mod-sub">
+      ${plantas.length} plantas · ${total} operadores sin gerente asignado.
+      Agrega estas plantas en la hoja <b>Inputs</b> (con su gerente y UNIDAD) o verifica que el nombre coincida.
+    </div>
+    <div style="max-height:55vh;overflow-y:auto;margin-top:12px">
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <thead>
+          <tr style="border-bottom:2px solid #e5e7eb">
+            <th style="text-align:center;padding:6px;color:#64748b;font-size:10px;text-transform:uppercase">#</th>
+            <th style="text-align:left;padding:6px;color:#64748b;font-size:10px;text-transform:uppercase">Planta (como viene en BAU)</th>
+            <th style="text-align:center;padding:6px;color:#64748b;font-size:10px;text-transform:uppercase">Ops</th>
+            <th style="text-align:left;padding:6px;color:#64748b;font-size:10px;text-transform:uppercase">Estado del jefe</th>
+          </tr>
+        </thead>
+        <tbody>${filas || '<tr><td colspan="4" style="text-align:center;padding:16px;color:#64748b">Sin plantas que mostrar</td></tr>'}</tbody>
+      </table>
+    </div>
+    <div style="margin-top:14px;padding:10px 12px;background:#fffbeb;border-radius:8px;border-left:3px solid #f59e0b;font-size:11.5px;color:#92400e">
+      💡 <b>Cómo leerlo:</b> Si una planta dice <b style="color:#16a34a">"✓ tiene jefe"</b> pero aparece aquí, es que su jefe no tiene gerente en Inputs (columna GERENTE vacía). Si dice <b style="color:#dc2626">"✗ sin jefe tampoco"</b>, esa planta no está capturada o su nombre no coincide con el de Inputs.
+    </div>
+  `;
+
+  // Reutilizamos el modal de operador flotante como contenedor simple
+  const overlay = document.getElementById('raModalOverlay');
+  const content = document.getElementById('raModalContent');
+  if (overlay && content) {
+    content.innerHTML = html;
+    overlay.style.display = 'flex';
+  } else {
+    // Fallback: alert de texto plano
+    alert('Plantas sin gerencia:\n\n' + plantas.map(p => `${p.planta} (${p.ops} ops)`).join('\n'));
+  }
 }
 
 // =========================================================
@@ -6487,10 +7036,27 @@ async function calcularSwaps() {
   const cruzarUn = unsSwapSeleccionadas.size > 1;
 
   if (!cruzarUn) {
-    // Solo 1 UN activa — comportamiento normal por jefe/coord/gerencia/planta
-    if (modoSwap === 'jefe') elegibles = elegibles.filter(o => o.jefe !== 'SIN ASIGNAR');
-    if (modoSwap === 'gerencia') elegibles = elegibles.filter(o => o.gerente !== 'SIN ASIGNAR');
-    if (modoSwap === 'coordinador') elegibles = elegibles.filter(o => o.coordinador !== 'SIN ASIGNAR');
+    // Solo 1 UN activa — comportamiento normal por jefe/coord/gerencia/planta.
+    // PERO: si la UN no tiene asignaciones (ej. Settepi Monterrey), filtrar por
+    // jefe/coord/gerencia dejaría 0. En ese caso NO filtramos y agrupamos global,
+    // para que igual se calculen swaps entre todos los de esa UN.
+    const antesFiltro = elegibles.length;
+    let filtrados = elegibles;
+    if (modoSwap === 'jefe') filtrados = elegibles.filter(o => o.jefe !== 'SIN ASIGNAR');
+    if (modoSwap === 'gerencia') filtrados = elegibles.filter(o => o.gerente !== 'SIN ASIGNAR');
+    if (modoSwap === 'coordinador') filtrados = elegibles.filter(o => o.coordinador !== 'SIN ASIGNAR');
+
+    if (filtrados.length === 0 && antesFiltro > 0 && modoSwap !== 'planta' && modoSwap !== 'todas') {
+      // La UN no tiene asignaciones → no filtramos, tratamos como pool global
+      console.log(`ℹ UN sin asignaciones de ${modoSwap} — se calculan swaps entre todos (pool global)`);
+      // elegibles se queda igual; forzamos agrupación global abajo
+      __forzarPoolGlobalSinAsignacion = true;
+    } else {
+      elegibles = filtrados;
+      __forzarPoolGlobalSinAsignacion = false;
+    }
+  } else {
+    __forzarPoolGlobalSinAsignacion = false;
   }
   if (modoSwap === 'planta') {
     if (!plantasSwapSeleccionadas.size) {
@@ -6504,9 +7070,10 @@ async function calcularSwaps() {
   // Agrupar: cada grupo se optimiza de forma independiente.
   // Cuando se cruzan UNs, forzamos pool global para que puedan intercambiar
   // operadores de Garcia ↔ Lipu ↔ Monterrey sin importar jefe/coord.
+  const poolGlobal = cruzarUn || __forzarPoolGlobalSinAsignacion;
   const porGrupo = {};
   elegibles.forEach(o => {
-    const k = cruzarUn ? 'GLOBAL_MULTI_UN' : llaveAgrupacion(o, modoSwap);
+    const k = poolGlobal ? 'GLOBAL_MULTI_UN' : llaveAgrupacion(o, modoSwap);
     (porGrupo[k] = porGrupo[k] || []).push(o);
   });
 
@@ -6619,9 +7186,9 @@ async function calcularSwaps() {
   // Diagnóstico — por qué no se generan swaps
   const diag = { gruposVistos: 0, gruposMuyChicos: 0, gruposMuyGrandes: 0, gruposProcesados: 0, totalOps: elegibles.length };
 
-  // Cap dinámico: en modo cruzado entre UNs permitimos pools más grandes
-  // (el O(n²) de 1500 operadores son ~2.25M comparaciones = ~1s de CPU).
-  const CAP_GRUPO = cruzarUn ? 1500 : 600;
+  // Cap dinámico: en modo cruzado o pool global permitimos pools muy grandes.
+  // (El O(n²) de 4000 operadores son ~16M comparaciones = ~3-4s de CPU.)
+  const CAP_GRUPO = (cruzarUn || __forzarPoolGlobalSinAsignacion) ? 4000 : 600;
 
   for (const [key, grupoOrig] of Object.entries(porGrupo)) {
     diag.gruposVistos++;
@@ -7431,6 +7998,47 @@ function renderSwaps() {
     let mediosDespues = mediosActuales;
     let bajosDespues = bajosActuales;
 
+    // === NUEVO: Desglose por UN ===
+    // Para cada UN activa, contamos cuántos ops hay en cada rango ANTES y
+    // cuántos quedarán DESPUÉS de aplicar todos los swaps visibles.
+    const impactoPorUn = {};
+    // Inicializar con counts reales por UN
+    const unsPresentes = new Set();
+    operadores.forEach(o => {
+      if (o.diasEntreSemana.size <= 3) return;
+      const un = o.un || 'Garcia';
+      unsPresentes.add(un);
+      if (!impactoPorUn[un]) {
+        impactoPorUn[un] = { altos:0, medios:0, bajos:0, total:0,
+                             altosDespues:0, mediosDespues:0, bajosDespues:0,
+                             ahorro:0 };
+      }
+      const b = impactoPorUn[un];
+      b.total++;
+      if (o.kmVacio > 15) b.altos++;
+      else if (o.kmVacio >= 10) b.medios++;
+      else if (o.kmVacio < 5) b.bajos++;
+    });
+    // Copiar antes → despues (arranque)
+    Object.values(impactoPorUn).forEach(b => {
+      b.altosDespues = b.altos; b.mediosDespues = b.medios; b.bajosDespues = b.bajos;
+    });
+
+    // Helper: mover un operador entre rangos dentro de su UN
+    function moverRango(un, antes, despues) {
+      if (!impactoPorUn[un]) return;
+      const b = impactoPorUn[un];
+      const rA = antes > 15 ? 'alto' : (antes >= 10 ? 'medio' : (antes < 5 ? 'bajo' : 'mid'));
+      const rD = despues > 15 ? 'alto' : (despues >= 10 ? 'medio' : (despues < 5 ? 'bajo' : 'mid'));
+      if (rA === 'alto' && rD !== 'alto') b.altosDespues--;
+      if (rA !== 'alto' && rD === 'alto') b.altosDespues++;
+      if (rA === 'medio' && rD !== 'medio') b.mediosDespues--;
+      if (rA !== 'medio' && rD === 'medio') b.mediosDespues++;
+      if (rA === 'bajo' && rD !== 'bajo') b.bajosDespues--;
+      if (rA !== 'bajo' && rD === 'bajo') b.bajosDespues++;
+      b.ahorro += (antes - despues);
+    }
+
     swapsVisibles.forEach(s => {
       // Op A: contar movimiento entre rangos
       const rangoA_antes = s.A.kmVacio > 15 ? 'alto' : (s.A.kmVacio >= 10 ? 'medio' : (s.A.kmVacio < 5 ? 'bajo' : 'mid'));
@@ -7441,6 +8049,7 @@ function renderSwaps() {
       if (rangoA_antes !== 'medio' && rangoA_despues === 'medio') mediosDespues++;
       if (rangoA_antes === 'bajo' && rangoA_despues !== 'bajo') bajosDespues--;
       if (rangoA_antes !== 'bajo' && rangoA_despues === 'bajo') bajosDespues++;
+      moverRango(s.A.un || 'Garcia', s.A.kmVacio, s.nuevoA);
       // Op B: idem
       const rangoB_antes = s.B.kmVacio > 15 ? 'alto' : (s.B.kmVacio >= 10 ? 'medio' : (s.B.kmVacio < 5 ? 'bajo' : 'mid'));
       const rangoB_despues = s.nuevoB > 15 ? 'alto' : (s.nuevoB >= 10 ? 'medio' : (s.nuevoB < 5 ? 'bajo' : 'mid'));
@@ -7450,7 +8059,65 @@ function renderSwaps() {
       if (rangoB_antes !== 'medio' && rangoB_despues === 'medio') mediosDespues++;
       if (rangoB_antes === 'bajo' && rangoB_despues !== 'bajo') bajosDespues--;
       if (rangoB_antes !== 'bajo' && rangoB_despues === 'bajo') bajosDespues++;
+      moverRango(s.B.un || 'Garcia', s.B.kmVacio, s.nuevoB);
+      // Ops C, D si existen (rotaciones de 3 o 4)
+      if (s.ops && s.ops.length > 2) {
+        for (let k = 2; k < s.ops.length; k++) {
+          const opK = s.ops[k];
+          const nuevoK = s.kmNuevos ? s.kmNuevos[k] : opK.kmVacio;
+          moverRango(opK.un || 'Garcia', opK.kmVacio, nuevoK);
+        }
+      }
     });
+
+    // Construir HTML del desglose por UN
+    let desgloseUnHtml = '';
+    if (unsPresentes.size >= 1) {
+      const chipsUn = [...unsPresentes].sort().map(un => {
+        const b = impactoPorUn[un];
+        const cfg = UN_CONFIG[un] || { label: un, color: '#94a3b8' };
+        const deltaAltos = b.altos - b.altosDespues;
+        const deltaMedios = b.medios - b.mediosDespues;
+        const deltaBajos = b.bajosDespues - b.bajos;
+        return `
+          <div class="un-breakdown-card" style="border-left-color:${cfg.color}">
+            <div class="un-breakdown-head">
+              <span class="un-breakdown-dot" style="background:${cfg.color}"></span>
+              <span class="un-breakdown-name">${cfg.label}</span>
+              <span class="un-breakdown-total">${b.total} ops</span>
+            </div>
+            <div class="un-breakdown-grid">
+              <div class="un-bd-cell bad">
+                <div class="un-bd-lbl">&gt;15 km</div>
+                <div class="un-bd-nums"><b>${b.altos}</b> → <b>${b.altosDespues}</b></div>
+                <div class="un-bd-delta">${deltaAltos > 0 ? '↓ ' + deltaAltos + ' rescatados' : (deltaAltos < 0 ? '↑ ' + (-deltaAltos) : '—')}</div>
+              </div>
+              <div class="un-bd-cell warn">
+                <div class="un-bd-lbl">10-15 km</div>
+                <div class="un-bd-nums"><b>${b.medios}</b> → <b>${b.mediosDespues}</b></div>
+                <div class="un-bd-delta">${deltaMedios > 0 ? '↓ ' + deltaMedios + ' bajaron' : (deltaMedios < 0 ? '↑ ' + (-deltaMedios) : '—')}</div>
+              </div>
+              <div class="un-bd-cell ok">
+                <div class="un-bd-lbl">&lt;5 km</div>
+                <div class="un-bd-nums"><b>${b.bajos}</b> → <b>${b.bajosDespues}</b></div>
+                <div class="un-bd-delta">${deltaBajos > 0 ? '↑ +' + deltaBajos + ' nuevos' : '—'}</div>
+              </div>
+              <div class="un-bd-cell save">
+                <div class="un-bd-lbl">Ahorro</div>
+                <div class="un-bd-big">${b.ahorro.toFixed(1)} km</div>
+                <div class="un-bd-delta">${(b.ahorro * 22).toFixed(0)} km/mes</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      desgloseUnHtml = `
+        <div class="un-breakdown-panel">
+          <div class="un-breakdown-title">🏢 Desglose por unidad de negocio</div>
+          <div class="un-breakdown-cards">${chipsUn}</div>
+        </div>
+      `;
+    }
 
     const indicadorDist = swapsUsanDistanciaReal
       ? '<span class="dist-tag ok">✓ Distancia por calles</span>'
@@ -7499,6 +8166,7 @@ function renderSwaps() {
             </div>
           </div>
         </div>
+        ${desgloseUnHtml}
         <div class="summary-note">
           Cada operador aparece solo una vez — puedes aceptar todas las propuestas sin conflictos.
           Ninguna propuesta agrega operadores a la zona &gt;15 km ni sube gente a 10-15 sin rescatar antes.
@@ -7607,7 +8275,7 @@ function renderSwaps() {
           <div class="swap-chip">${catBadge} ${chip}${tripleteBadge}${s.rescate > 0 ? `<span class="swap-badge rescate">↓ rescata ${s.rescate} de &gt;15km</span>` : ''}${(s.rescateMedio || 0) > 0 && s.rescate === 0 ? `<span class="swap-badge rescate-medio">↓ rescata ${s.rescateMedio} de 10-15km</span>` : ''}${s.dobleBajo ? `<span class="swap-badge doble">↓↓ ${s.esCuarteta ? 'los 4' : (s.esTripleta ? 'los 3' : 'ambos')} &lt;5 km</span>` : ''}</div>
           <div class="swap-operadores ${s.esCuarteta ? 'is-quad' : (s.esTripleta ? 'is-triple' : '')}">
             <div class="swap-op A">
-              <div class="name">${s.A.nombre}${viajesFacturacion.has(String(s.A.id)) ? `<span class="badge-fact badge-fact-mini" data-nomina="${s.A.id}" data-nombre="${s.A.nombre.replace(/"/g, '&quot;')}" title="Ver viajes reales">Fact</span>` : ''}<button class="badge-alts-mini" onclick="abrirAlternativasOp(event, '${s.A.id}', '${s.A.nombre.replace(/'/g, '')}')" title="Ver otras alternativas de cambio para este operador">🔄 Alternativas</button></div>
+              <div class="name">${s.A.nombre}<button class="badge-fact badge-fact-mini ${viajesFacturacion.has(String(s.A.id)) ? '' : 'badge-fact-empty'}" data-nomina="${s.A.id}" data-nombre="${s.A.nombre.replace(/"/g, '&quot;')}" title="${viajesFacturacion.has(String(s.A.id)) ? 'Ver viajes reales (hoja Facturación)' : 'No hay viajes registrados en facturación'}">📋 Fact${viajesFacturacion.has(String(s.A.id)) ? ` (${(viajesFacturacion.get(String(s.A.id)) || []).length})` : ''}</button><button class="badge-alts-mini" onclick="abrirAlternativasOp(event, '${s.A.id}', '${s.A.nombre.replace(/'/g, '')}')" title="Ver otras alternativas de cambio para este operador">🔄 Alternativas</button></div>
               <div class="row">Nóm <b>${s.A.id}</b> · Un <b>${s.A.unidad || '—'}</b></div>
               <div class="row">Ruta: <span class="strike">${s.A.ruta}</span> → <b>${rutaDestA}</b></div>
               <div class="row">KM: <span class="strike">${s.A.kmVacio.toFixed(2)}</span> → <b class="${colorKm(s.nuevoA)}">${s.nuevoA.toFixed(2)} km</b></div>
@@ -7615,7 +8283,7 @@ function renderSwaps() {
             </div>
             <div class="swap-arrow">${(s.esTripleta || s.esCuarteta) ? '↻' : '⇄'}</div>
             <div class="swap-op B">
-              <div class="name">${s.B.nombre}${viajesFacturacion.has(String(s.B.id)) ? `<span class="badge-fact badge-fact-mini" data-nomina="${s.B.id}" data-nombre="${s.B.nombre.replace(/"/g, '&quot;')}" title="Ver viajes reales">Fact</span>` : ''}<button class="badge-alts-mini" onclick="abrirAlternativasOp(event, '${s.B.id}', '${s.B.nombre.replace(/'/g, '')}')" title="Ver otras alternativas de cambio para este operador">🔄 Alternativas</button></div>
+              <div class="name">${s.B.nombre}<button class="badge-fact badge-fact-mini ${viajesFacturacion.has(String(s.B.id)) ? '' : 'badge-fact-empty'}" data-nomina="${s.B.id}" data-nombre="${s.B.nombre.replace(/"/g, '&quot;')}" title="${viajesFacturacion.has(String(s.B.id)) ? 'Ver viajes reales (hoja Facturación)' : 'No hay viajes registrados en facturación'}">📋 Fact${viajesFacturacion.has(String(s.B.id)) ? ` (${(viajesFacturacion.get(String(s.B.id)) || []).length})` : ''}</button><button class="badge-alts-mini" onclick="abrirAlternativasOp(event, '${s.B.id}', '${s.B.nombre.replace(/'/g, '')}')" title="Ver otras alternativas de cambio para este operador">🔄 Alternativas</button></div>
               <div class="row">Nóm <b>${s.B.id}</b> · Un <b>${s.B.unidad || '—'}</b></div>
               <div class="row">Ruta: <span class="strike">${s.B.ruta}</span> → <b>${rutaDestB}</b></div>
               <div class="row">KM: <span class="strike">${s.B.kmVacio.toFixed(2)}</span> → <b class="${colorKm(s.nuevoB)}">${s.nuevoB.toFixed(2)} km</b></div>
@@ -7624,7 +8292,7 @@ function renderSwaps() {
             ${s.esTripleta || s.esCuarteta ? `
               <div class="swap-arrow">↻</div>
               <div class="swap-op C">
-                <div class="name">${s.C.nombre}${viajesFacturacion.has(String(s.C.id)) ? `<span class="badge-fact badge-fact-mini" data-nomina="${s.C.id}" data-nombre="${s.C.nombre.replace(/"/g, '&quot;')}" title="Ver viajes reales">Fact</span>` : ''}</div>
+                <div class="name">${s.C.nombre}<button class="badge-fact badge-fact-mini ${viajesFacturacion.has(String(s.C.id)) ? '' : 'badge-fact-empty'}" data-nomina="${s.C.id}" data-nombre="${s.C.nombre.replace(/"/g, '&quot;')}" title="${viajesFacturacion.has(String(s.C.id)) ? 'Ver viajes reales (hoja Facturación)' : 'No hay viajes registrados en facturación'}">📋 Fact${viajesFacturacion.has(String(s.C.id)) ? ` (${(viajesFacturacion.get(String(s.C.id)) || []).length})` : ''}</button></div>
                 <div class="row">Nóm <b>${s.C.id}</b> · Un <b>${s.C.unidad || '—'}</b></div>
                 <div class="row">Ruta: <span class="strike">${s.C.ruta}</span> → <b>${rutaDestC}</b></div>
                 <div class="row">KM: <span class="strike">${s.C.kmVacio.toFixed(2)}</span> → <b class="${colorKm(s.nuevoC)}">${s.nuevoC.toFixed(2)} km</b></div>
@@ -7634,7 +8302,7 @@ function renderSwaps() {
             ${s.esCuarteta ? `
               <div class="swap-arrow">↻</div>
               <div class="swap-op D">
-                <div class="name">${s.D.nombre}${viajesFacturacion.has(String(s.D.id)) ? `<span class="badge-fact badge-fact-mini" data-nomina="${s.D.id}" data-nombre="${s.D.nombre.replace(/"/g, '&quot;')}" title="Ver viajes reales">Fact</span>` : ''}</div>
+                <div class="name">${s.D.nombre}<button class="badge-fact badge-fact-mini ${viajesFacturacion.has(String(s.D.id)) ? '' : 'badge-fact-empty'}" data-nomina="${s.D.id}" data-nombre="${s.D.nombre.replace(/"/g, '&quot;')}" title="${viajesFacturacion.has(String(s.D.id)) ? 'Ver viajes reales (hoja Facturación)' : 'No hay viajes registrados en facturación'}">📋 Fact${viajesFacturacion.has(String(s.D.id)) ? ` (${(viajesFacturacion.get(String(s.D.id)) || []).length})` : ''}</button></div>
                 <div class="row">Nóm <b>${s.D.id}</b> · Un <b>${s.D.unidad || '—'}</b></div>
                 <div class="row">Ruta: <span class="strike">${s.D.ruta}</span> → <b>${rutaDestD}</b></div>
                 <div class="row">KM: <span class="strike">${s.D.kmVacio.toFixed(2)}</span> → <b class="${colorKm(s.nuevoD)}">${s.nuevoD.toFixed(2)} km</b></div>
@@ -9126,8 +9794,10 @@ async function cargarDesdeGoogleSheet(opts = {}) {
   const pZonas = fetchGVizSheet(GOOGLE_SHEET_NAME_RUTAS, { timeoutMs: 15000, useCache: !forceRefresh }).catch(e => { console.warn('Zonas:', e.message); return null; });
   pZonas.then(data => { if (data) procesarRespuestaZonas(data); });
 
-  // 3) Por cada UN ACTIVA, encolar su BAU, Fact y Plantilla (secuencial dentro de la cola GViz)
-  const unActivas = [...UN_ACTIVAS];
+  // 3) Cargar TODAS las UN (no solo las activas) → el filtro de UN_ACTIVAS
+  //    se aplica después en pantalla sin re-descargar. Así alternar UNs es
+  //    instantáneo, sin esperas.
+  const unActivas = [...UN_LISTA];  // SIEMPRE las 3
   const bauPorUn   = {};   // { un: data }
   const factPorUn  = {};
   const plantPorUn = {};
@@ -9150,11 +9820,16 @@ async function cargarDesdeGoogleSheet(opts = {}) {
 
   // Procesar fact y plantilla (apilan en sus estructuras globales)
   Promise.all(promesasFact).then(() => {
-    // Reset facturación antes de re-cargar
+    // Reset facturación antes de re-cargar (una SOLA vez, antes de iterar)
     viajesFacturacion = new Map();
     viajesFactCargados = false;
     unActivas.forEach(un => {
-      if (factPorUn[un]) procesarRespuestaFacturacion(factPorUn[un]);
+      if (factPorUn[un]) {
+        const antesSize = viajesFacturacion.size;
+        procesarRespuestaFacturacion(factPorUn[un]);
+        const agregados = viajesFacturacion.size - antesSize;
+        console.log(`   · Fact ${un}: +${agregados} operadores (total ${viajesFacturacion.size})`);
+      }
     });
   });
   Promise.all(promesasPlant).then(() => {
@@ -9169,66 +9844,70 @@ async function cargarDesdeGoogleSheet(opts = {}) {
     Promise.all([pInputs, ...promesasBau]).then(() => {
       try {
         // ============================================================
-        // Combinar BAUs de todas las UNs activas en un solo conjunto de
-        // filas tagueando cada fila con su UN origen (columna extra "__UN").
+        // NUEVO: procesar cada UN por SEPARADO con su propia hoja y
+        // acumular en operadores global. Así cada UN mantiene su propio
+        // orden de columnas, sus propias semanas, y no se contaminan entre sí.
         // ============================================================
-        let headerCombinado = null;
-        let filasCombinadas = [];
-        const resumenPorUn = {};
-        let formatoDetectado = null;  // 'tour' | 'csv'
+        filasRawPorUn = {};  // {Garcia: {filas, header, cSemana, esTour}, ...}
 
         for (const un of unActivas) {
           const data = bauPorUn[un];
-          if (!data || !data.table) { resumenPorUn[un] = 0; continue; }
-          if (data.status === 'error') { resumenPorUn[un] = 0; continue; }
+          if (!data || !data.table || data.status === 'error') continue;
           const parsed = gvizDataAFilas(data);
-          if (!parsed) { resumenPorUn[un] = 0; continue; }
-          const { filas, header } = parsed;
-          if (filas.length < 2) { resumenPorUn[un] = 0; continue; }
+          if (!parsed || parsed.filas.length < 2) continue;
 
-          // Determinar formato
-          const esTour = header.includes('Task Type') && header.includes('Deadhead');
-          const formatoEste = esTour ? 'tour' : 'csv';
-          if (formatoDetectado && formatoDetectado !== formatoEste) {
-            console.warn(`⚠ UN ${un} tiene formato distinto (${formatoEste}) a las otras (${formatoDetectado}). Se omite.`);
-            resumenPorUn[un] = 0;
-            continue;
-          }
-          formatoDetectado = formatoEste;
+          const esTour = parsed.header.includes('Task Type') && parsed.header.includes('Deadhead');
 
-          // Inicializar header combinado con "__UN" agregado
-          if (!headerCombinado) {
-            headerCombinado = [...header, '__UN'];
-          }
-          // Agregar filas de este UN con su etiqueta
-          for (let i = 1; i < filas.length; i++) {
-            const fila = filas[i];
-            // Normalizar longitud por si el header tiene columnas extra
-            const filaExt = new Array(header.length).fill('');
-            for (let j = 0; j < Math.min(fila.length, header.length); j++) filaExt[j] = fila[j];
-            filaExt.push(un);  // columna __UN
-            filasCombinadas.push(filaExt);
-          }
-          resumenPorUn[un] = filas.length - 1;
+          // Localizar columna "Semana" DENTRO del header de esta UN
+          const idxTemp = {};
+          parsed.header.forEach((h, i) => { idxTemp[String(h).trim()] = i; });
+          const cSemana = idxTemp['Semana'] ?? idxTemp['SEMANA'] ?? idxTemp['Week'] ?? idxTemp['WEEK']
+                       ?? idxTemp['Sem'] ?? idxTemp['SEM'] ?? idxTemp['NoSemana'] ?? idxTemp['Nº Semana']
+                       ?? idxTemp['No Semana'] ?? idxTemp['# Semana'];
+
+          filasRawPorUn[un] = { filas: parsed.filas, header: parsed.header, cSemana, esTour };
         }
 
-        if (!headerCombinado || !filasCombinadas.length) {
+        if (!Object.keys(filasRawPorUn).length) {
           throw new Error('Ninguna UN activa tiene datos en su hoja BAU');
         }
 
-        console.log('📊 Filas BAU cargadas por UN:', resumenPorUn, `→ total ${filasCombinadas.length}`);
-
-        const filasFinal = [headerCombinado, ...filasCombinadas];
-
-        if (formatoDetectado === 'tour') {
-          procesarTourDetails(filasFinal, headerCombinado);
-        } else {
-          const csvText = filasFinal.map(f =>
-            f.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')
-          ).join('\n');
-          actualizarLoader('Procesando datos...', `${filasFinal.length - 1} filas combinadas`);
-          procesarCSV(csvText);
+        // Reunir TODAS las semanas de TODAS las UNs activas
+        const semanasSet = new Set();
+        for (const un of Object.keys(filasRawPorUn)) {
+          const { filas, cSemana } = filasRawPorUn[un];
+          if (cSemana === undefined) continue;
+          for (let i = 1; i < filas.length; i++) {
+            const v = filas[i]?.[cSemana];
+            if (v != null && String(v).trim() !== '') semanasSet.add(String(v).trim());
+          }
         }
+        semanasDisponibles = [...semanasSet].sort((a, b) => {
+          const na = parseFloat(a), nb = parseFloat(b);
+          if (!isNaN(na) && !isNaN(nb)) return nb - na;
+          return b.localeCompare(a);
+        });
+
+        // Auto-seleccionar la más reciente si no hay ninguna activa
+        if (!semanaSeleccionada && semanasDisponibles.length) {
+          semanaSeleccionada = semanasDisponibles[0];
+        }
+
+        // Poblar el dropdown de semana
+        const selSem = document.getElementById('semanaFilter');
+        const wrapSem = document.getElementById('semanaFilterWrap');
+        if (selSem && wrapSem) {
+          if (semanasDisponibles.length) {
+            selSem.innerHTML = '<option value="">Todas las semanas</option>' +
+              semanasDisponibles.map(s => `<option value="${s}"${s === semanaSeleccionada ? ' selected' : ''}>Semana ${s}</option>`).join('');
+            wrapSem.style.display = 'block';
+          } else {
+            wrapSem.style.display = 'none';
+          }
+        }
+
+        // Procesar cada UN por separado y acumular
+        reprocesarTodasLasUn();
 
         if (btn) { btn.textContent = '✓ Cargado'; setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 2000); }
         ocultarLoader();
@@ -9370,6 +10049,7 @@ function procesarRespuestaInputs(data) {
     JEFES_POR_PLANTA = {};
     GERENTES_POR_JEFE = {};
     COORDINADOR_PLANTA = {};
+    PLANTA_UN = {};
     let filasOK = 0;
 
     // Detectar subdivisión al final del nombre: "-F1", "-N2", "-J1", etc.
@@ -9423,6 +10103,15 @@ function procesarRespuestaInputs(data) {
       }
       // Gerente: por jefe
       if (ger && jefe) GERENTES_POR_JEFE[jefe] = ger;
+
+      // UN de la planta (lo MÁS importante): determina a qué unidad pertenece
+      // cada operador según su planta. Se guarda incluso si no hay jefe/gerente
+      // (caso Settepi Monterrey).
+      if (un) {
+        PLANTA_UN[plantaBase] = un;
+        if (plantaRaw !== plantaBase) PLANTA_UN[plantaRaw] = un;
+        if (subdiv) PLANTA_UN[`${plantaBase}|${subdiv}`] = un;
+      }
 
       if (muestras.length < 3) muestras.push({ plantaRaw, plantaBase, subdiv, coord, jefe, ger });
       filasOK++;
@@ -9695,11 +10384,16 @@ async function cargarPlantillaOperadores() {
 function poblarCuadrantesDesdeSheet() {
   if (!operadores.length && !operadoresPlantilla.length) return;
 
+  // `operadores` ya viene filtrado por UN_ACTIVAS. Filtramos la plantilla
+  // por la misma selección para que los "sin servicio" también respeten
+  // qué UN está activa en el sidebar.
+  const plantillaFiltrada = operadoresPlantilla.filter(p => UN_ACTIVAS.has(p.un || 'Garcia'));
+
   // Formato esperado por el tab Cuadrantes: {nombre, id, lat, lng}
   // 1. Primero convertir los operadores del CSV (con servicio)
   const idsCsv = new Set(operadores.map(o => String(o.id)));
   // Mapa rápido para buscar ultimoDia de la plantilla por id
-  const plantillaById = new Map(operadoresPlantilla.map(p => [String(p.id), p]));
+  const plantillaById = new Map(plantillaFiltrada.map(p => [String(p.id), p]));
   const opsCsvCuad = operadores.map(o => {
     const p = plantillaById.get(String(o.id));
     return {
@@ -9713,7 +10407,7 @@ function poblarCuadrantesDesdeSheet() {
 
   // 2. Agregar los operadores de la plantilla que NO están en el CSV
   //    (los que no manejan ruta ese día — "sin servicio")
-  const extrasCuad = operadoresPlantilla
+  const extrasCuad = plantillaFiltrada
     .filter(o => !idsCsv.has(String(o.id)))
     .map(o => ({
       nombre: o.nombre,
@@ -9724,7 +10418,7 @@ function poblarCuadrantesDesdeSheet() {
       ultimoDia: o.ultimoDia || null
     }));
 
-  console.log(`✓ Cuadrantes poblado: ${opsCsvCuad.length} con servicio + ${extrasCuad.length} sin servicio = ${opsCsvCuad.length + extrasCuad.length} total`);
+  console.log(`✓ Cuadrantes poblado (UN ${[...UN_ACTIVAS].join('+')}): ${opsCsvCuad.length} con servicio + ${extrasCuad.length} sin servicio = ${opsCsvCuad.length + extrasCuad.length} total`);
 
   // Setear como override
   operadoresCuadOverride = opsCsvCuad.concat(extrasCuad);
@@ -9771,7 +10465,9 @@ function procesarRespuestaFacturacion(data) {
       return;
     }
 
-    viajesFacturacion = new Map();
+    // NO reseteamos viajesFacturacion aquí porque esta función se llama 1x por
+    // cada UN (Garcia, Monterrey, Lipu) y queremos APILAR los viajes de todas.
+    // El reset lo hace el caller (cargarDesdeGoogleSheet) una sola vez antes de iterar.
     rows.forEach(r => {
       const c = r.c;
       const nomina = String(c[iNomina]?.v ?? c[iNomina]?.f ?? '').replace('.0', '').trim();
@@ -9813,21 +10509,28 @@ function procesarRespuestaFacturacion(data) {
 async function cargarFacturacion() {
   try {
     const data = await fetchGVizSheet(GOOGLE_SHEET_NAME_FACT, { timeoutMs: 25000 });
+    viajesFacturacion = new Map();  // reset manual porque este path es standalone
     procesarRespuestaFacturacion(data);
   } catch (e) {
     console.warn('No se pudo cargar Facturación:', e.message);
   }
 }
 
-// Filtro de semana - al cambiar, re-procesa desde el raw
+// Filtro de semana - al cambiar, re-procesa cada UN por separado
 document.getElementById('semanaFilter').addEventListener('change', (e) => {
   semanaSeleccionada = e.target.value;
-  const idxTemp = {};
-  headerRawTour.forEach((h, i) => { idxTemp[String(h).trim()] = i; });
-  const cSemana = idxTemp['Semana'] ?? idxTemp['SEMANA'] ?? idxTemp['Week'] ?? idxTemp['WEEK']
-                ?? idxTemp['Sem'] ?? idxTemp['SEM'] ?? idxTemp['NoSemana'] ?? idxTemp['Nº Semana']
-                ?? idxTemp['No Semana'] ?? idxTemp['# Semana'];
-  procesarFilasFiltradasPorSemana(cSemana);
+  // Si tenemos datos raw multi-UN, usar el orquestador
+  if (filasRawPorUn && Object.keys(filasRawPorUn).length) {
+    reprocesarTodasLasUn();
+  } else {
+    // Fallback al método viejo (una sola UN o CSV upload)
+    const idxTemp = {};
+    headerRawTour.forEach((h, i) => { idxTemp[String(h).trim()] = i; });
+    const cSemana = idxTemp['Semana'] ?? idxTemp['SEMANA'] ?? idxTemp['Week'] ?? idxTemp['WEEK']
+                  ?? idxTemp['Sem'] ?? idxTemp['SEM'] ?? idxTemp['NoSemana'] ?? idxTemp['Nº Semana']
+                  ?? idxTemp['No Semana'] ?? idxTemp['# Semana'];
+    procesarFilasFiltradasPorSemana(cSemana);
+  }
 });
 
 document.getElementById('csvInput').addEventListener('change', async e => {
@@ -10434,6 +11137,9 @@ function gerenciaDeOperadorCuad(o) {
   return cs ? cs.gerente : null;
 }
 
+// Estado del filtro de rutas afectadas en Cuadrantes
+let filtroRutasAfectadas = 'todas';  // 'todas' | 'mayor15' | 'diez15' | 'afectadas'
+
 function filtrarPorGerencia() {
   const ger = document.getElementById('cuadGerencia').value;
   const pla = document.getElementById('cuadPlanta').value;
@@ -10450,8 +11156,44 @@ function filtrarPorGerencia() {
     });
     ins = ins.filter(r => r.planta === pla);
   }
+
+  // === FILTRO RUTAS AFECTADAS ===
+  // Solo afecta a `ins` (banderitas de rutas). Los operadores (casas) no se tocan.
+  if (filtroRutasAfectadas !== 'todas') {
+    // Construir mapa planta|ruta → kmVacio del operador que la hace
+    const kmPorRuta = new Map();
+    operadores.forEach(o => {
+      const k = `${o.planta}|${o.ruta}`;
+      const actual = kmPorRuta.get(k);
+      // Si varios ops, quedarse con el de mayor km vacío (el más afectado)
+      if (actual === undefined || o.kmVacio > actual) kmPorRuta.set(k, o.kmVacio);
+    });
+    ins = ins.filter(r => {
+      const km = kmPorRuta.get(`${r.planta}|${r.ruta}`);
+      if (km === undefined) return false;  // sin operador asignado → no es "afectada"
+      if (filtroRutasAfectadas === 'mayor15') return km > 15;
+      if (filtroRutasAfectadas === 'diez15') return km >= 10 && km <= 15;
+      if (filtroRutasAfectadas === 'afectadas') return km >= 10;
+      return true;
+    });
+  }
+
   return { ops, ins };
 }
+
+// Hook de los pills de filtro afectadas
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('#cuadAfectadasPills .cuad-af-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      filtroRutasAfectadas = btn.dataset.filtro;
+      document.querySelectorAll('#cuadAfectadasPills .cuad-af-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (operadoresCuad.length && inicioCuad.length && typeof renderCuadrantes === 'function') {
+        renderCuadrantes();
+      }
+    });
+  });
+});
 
 function poblarFiltroPlanta() {
   const sel = document.getElementById('cuadPlanta');
@@ -10585,42 +11327,44 @@ function renderCuadrantes() {
       badgeBg = '#fee2e2'; badgeFg = '#991b1b'; badgeTxt = '🔴 NO ENCONTRADO EN NINGUNA HOJA';
     }
 
-    cm.bindPopup(`
-      <div style="min-width:280px; max-width:340px">
-        <div style="background:${badgeBg}; color:${badgeFg}; padding:2px 8px; border-radius:4px; font-size:10px; font-weight:700; display:inline-block">
-          ${badgeTxt}
-        </div>
+    // Content compacto para el panel flotante
+    const contenidoPanel = `
+      <div>
+        <span class="badge-top" style="background:${badgeBg}; color:${badgeFg}">${badgeTxt}</span>
         ${estatBadge}
-        <div style="font-weight:700; margin-top:6px; font-size:14px">${o.nombre}</div>
-        <div style="font-size:11px; color:#6b7280">Nóm <b>${o.id}</b></div>
-        <div style="font-size:11px; color:#6b7280">Cuadrante: ${nombreCuadrante(asignarCuadrante(o.lat, o.lng))}</div>
-        ${o.ultimoDia ? `
-          <div style="font-size:11px; color:#475569; margin-top:4px; padding:4px 8px; background:#f8fafc; border-radius:4px; border-left:3px solid ${estat.color}">
-            📅 <b>Último día trabajado:</b> ${formatFechaCorta(o.ultimoDia)}
-            ${estat.diasVencidos != null ? `<br><span style="font-size:10px; color:${estat.color}; font-weight:700">
-              ${estat.diasVencidos === 0 ? 'Hoy' : estat.diasVencidos === 1 ? 'Ayer' : `Hace ${estat.diasVencidos} días`}
-            </span>` : ''}
-          </div>
-        ` : ''}
-        ${cs ? `
-          <hr style="margin:6px 0; border:none; border-top:1px solid #e5e7eb">
-          <div style="font-size:12px; line-height:1.6">
-            <div><b>Planta:</b> ${cs.planta}</div>
-            <div><b>Ruta actual:</b> ${cs.ruta}</div>
-            <div><b>KM Vacío:</b> <span class="${colorKm(cs.kmVacio)}" style="font-weight:700">${cs.kmVacio.toFixed(2)} km</span></div>
-            <div><b>Jefe:</b> ${cs.jefe}</div>
-            <div><b>Gerencia:</b> ${cs.gerente}</div>
-            <div><b>Horario:</b> ${cs.horario}</div>
-          </div>
-          <button onclick='seleccionarDesdeCuadrantes("${cs.id}")' style="margin-top:8px; padding:5px 10px; background:#2563eb; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:11px; width:100%; font-weight:600">Ver recorrido en KM Vacío</button>
-        ` : `
-          <div style="font-size:11px; color:#991b1b; margin-top:6px; background:#fef2f2; padding:6px 8px; border-radius:4px; border-left:3px solid #dc2626">
-            ⚠ Este operador está en tu listado maestro pero <b>no aparece asignado a ninguna ruta</b> en el CSV de kilometraje vacío.
-          </div>
-        `}
-        ${renderViajesFactPopup(o.id, o.nombre)}
       </div>
-    `);
+      <div class="nombre">${o.nombre}</div>
+      <div class="sub">Nóm <b>${o.id}</b> · ${nombreCuadrante(asignarCuadrante(o.lat, o.lng))}</div>
+      ${o.ultimoDia ? `
+        <div class="info-card" style="border-left-color:${estat.color}">
+          📅 <b>Últ. día:</b> ${formatFechaCorta(o.ultimoDia)}
+          ${estat.diasVencidos != null ? `· <span style="color:${estat.color}; font-weight:700">
+            ${estat.diasVencidos === 0 ? 'Hoy' : estat.diasVencidos === 1 ? 'Ayer' : `Hace ${estat.diasVencidos}d`}
+          </span>` : ''}
+        </div>
+      ` : ''}
+      ${cs ? `
+        <div class="info-card" style="border-left-color:#2563eb">
+          <div class="info-row"><span class="k">Planta</span><span class="v">${cs.planta}</span></div>
+          <div class="info-row"><span class="k">Ruta</span><span class="v">${cs.ruta}</span></div>
+          <div class="info-row"><span class="k">KM Vacío</span><span class="v ${colorKm(cs.kmVacio)}">${cs.kmVacio.toFixed(2)}</span></div>
+          <div class="info-row"><span class="k">Jefe</span><span class="v">${cs.jefe}</span></div>
+          <div class="info-row"><span class="k">Gerencia</span><span class="v">${cs.gerente}</span></div>
+          <div class="info-row"><span class="k">Horario</span><span class="v">${cs.horario}</span></div>
+        </div>
+        <button onclick='seleccionarDesdeCuadrantes("${cs.id}")' style="background:#2563eb; color:#fff; border:none; border-radius:4px; cursor:pointer">Ver en KM Vacío</button>
+      ` : `
+        <div class="info-card" style="border-left-color:#dc2626; background:#fef2f2; color:#991b1b">
+          ⚠ No aparece asignado a ninguna ruta en el BAU.
+        </div>
+      `}
+      ${renderViajesFactPopup(o.id, o.nombre)}
+    `;
+
+    // Click en marker abre el panel flotante en lugar de popup fijo
+    cm.on('click', () => {
+      abrirOpFloatPanel(o.nombre, contenidoPanel);
+    });
     cm.addTo(cuadrantesMap);
     cuadrantesLayers.push(cm);
   });
@@ -12299,38 +13043,82 @@ window.abrirModalFacturacion = abrirModalFacturacion;
 // ============================================================
 // Selector de Unidad de Negocio (chips multiselección en sidebar)
 // ============================================================
+// FLUJO:
+//   - Los clicks en los chips SOLO marcan la selección pendiente
+//     (actualiza UN_PENDIENTES, visual del chip).
+//   - El botón "Aplicar" aparece si UN_PENDIENTES != UN_ACTIVAS,
+//     y al presionarlo copia la selección y dispara el re-render UNA sola vez.
+let UN_PENDIENTES = new Set(UN_ACTIVAS);
+
+function setsIguales(a, b) {
+  if (a.size !== b.size) return false;
+  for (const v of a) if (!b.has(v)) return false;
+  return true;
+}
+
 function renderUnChips() {
   const cont = document.getElementById('unChips');
   if (!cont) return;
   cont.innerHTML = UN_LISTA.map(un => {
     const cfg = UN_CONFIG[un];
+    const pending = UN_PENDIENTES.has(un);
     const activa = UN_ACTIVAS.has(un);
+    // Chip "pendiente" (selección que aún no se aplica) tiene borde punteado
+    const esPendiente = pending !== activa;
     return `
-      <div class="un-chip ${activa ? 'active' : ''}" data-un="${un}" style="--un-color:${cfg.color}">
+      <div class="un-chip ${pending ? 'active' : ''} ${esPendiente ? 'pending-change' : ''}" data-un="${un}" style="--un-color:${cfg.color}">
         <span class="un-chip-dot"></span>
         <span>${cfg.label}</span>
-        <span class="un-chip-check">✓</span>
+        <span class="un-chip-check">${pending ? '✓' : ''}</span>
       </div>
     `;
-  }).join('');
+  }).join('') + `
+    <button id="btnAplicarUn" class="un-apply-btn" style="display:none">
+      <span class="un-apply-icon">▶</span>
+      <span class="un-apply-text">Aplicar selección</span>
+      <span class="un-apply-sub" id="unApplySub"></span>
+    </button>
+  `;
+
   cont.querySelectorAll('.un-chip').forEach(el => {
     el.addEventListener('click', () => {
       const un = el.dataset.un;
-      if (UN_ACTIVAS.has(un)) {
-        if (UN_ACTIVAS.size === 1) return;  // mínimo 1 UN activa
-        UN_ACTIVAS.delete(un);
+      if (UN_PENDIENTES.has(un)) {
+        if (UN_PENDIENTES.size === 1) return;  // mínimo 1 UN
+        UN_PENDIENTES.delete(un);
       } else {
-        UN_ACTIVAS.add(un);
+        UN_PENDIENTES.add(un);
       }
-      guardarUnActivas();
-      renderUnChips();
-      // Reset personalización del filtro de Cambios porque cambió el universo
-      unsSwapPersonalizadas = false;
-      renderSwapUnPills();
-      // Recargar datos con la nueva selección
-      cargarDesdeGoogleSheet({ forceRefresh: false });
+      renderUnChips();  // re-pinta chips + ajusta botón; NO aplica aún
     });
   });
+
+  const btn = document.getElementById('btnAplicarUn');
+  const sub = document.getElementById('unApplySub');
+  const hayCambio = !setsIguales(UN_PENDIENTES, UN_ACTIVAS);
+  if (btn) {
+    btn.style.display = hayCambio ? 'flex' : 'none';
+    if (hayCambio && sub) {
+      const nombres = [...UN_PENDIENTES].map(u => UN_CONFIG[u]?.label.replace('SETTEPI ', '').replace('LIPU ', 'LIPU ') || u).join(' + ');
+      sub.textContent = nombres;
+    }
+    btn.onclick = aplicarSeleccionUn;
+  }
+}
+
+function aplicarSeleccionUn() {
+  UN_ACTIVAS = new Set(UN_PENDIENTES);
+  guardarUnActivas();
+  // Reset personalización del filtro de Cambios porque cambió el universo
+  unsSwapPersonalizadas = false;
+  renderSwapUnPills();
+  renderUnChips();  // redibuja para esconder el botón "Aplicar"
+  // Si ya tenemos la maestra en memoria, solo re-filtramos; si no, recarga normal
+  if (operadoresTodosMaster.length > 0) {
+    aplicarFiltroUnMemoria();
+  } else {
+    cargarDesdeGoogleSheet({ forceRefresh: false });
+  }
 }
 
 // ============================================================
@@ -12405,6 +13193,97 @@ function renderSwapUnPills() {
     }
   }
 }
+
+// ============================================================
+// Panel flotante movible para info de operador en Cuadrantes
+// ============================================================
+function abrirOpFloatPanel(titulo, html) {
+  const panel = document.getElementById('opFloatPanel');
+  const titleEl = document.getElementById('opFloatTitle');
+  const bodyEl = document.getElementById('opFloatBody');
+  if (!panel || !bodyEl) return;
+  titleEl.textContent = titulo || 'Operador';
+  bodyEl.innerHTML = html;
+  // Scroll al principio
+  bodyEl.scrollTop = 0;
+  panel.style.display = 'flex';
+  // Si está fuera de la vista (por drag anterior), recentrar
+  const rect = panel.getBoundingClientRect();
+  if (rect.left < 0 || rect.top < 0 || rect.right > window.innerWidth || rect.bottom > window.innerHeight) {
+    panel.style.left = '50%';
+    panel.style.top = '120px';
+    panel.style.transform = 'translateX(-50%)';
+  }
+}
+
+function cerrarOpFloatPanel() {
+  const panel = document.getElementById('opFloatPanel');
+  if (panel) panel.style.display = 'none';
+}
+window.cerrarOpFloatPanel = cerrarOpFloatPanel;
+
+function cerrarRaModal(ev) {
+  if (ev && ev.target && ev.target.id !== 'raModalOverlay') return;
+  const overlay = document.getElementById('raModalOverlay');
+  if (overlay) overlay.style.display = 'none';
+}
+window.cerrarRaModal = cerrarRaModal;
+
+// Hacer el panel arrastrable por su header
+(function setupOpPanelDrag() {
+  const panel = document.getElementById('opFloatPanel');
+  const header = document.getElementById('opFloatHeader');
+  if (!panel || !header) return;
+  let drag = false, offX = 0, offY = 0;
+
+  header.addEventListener('mousedown', (e) => {
+    if (e.target.classList.contains('op-float-close')) return;
+    drag = true;
+    const rect = panel.getBoundingClientRect();
+    offX = e.clientX - rect.left;
+    offY = e.clientY - rect.top;
+    // Cuando empiezas a arrastrar, quitar el transform centrador
+    panel.style.transform = 'none';
+    panel.style.left = rect.left + 'px';
+    panel.style.top = rect.top + 'px';
+    e.preventDefault();
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!drag) return;
+    const nx = e.clientX - offX;
+    const ny = e.clientY - offY;
+    // Limitar dentro de la ventana
+    const maxX = window.innerWidth - 100;
+    const maxY = window.innerHeight - 50;
+    panel.style.left = Math.max(-50, Math.min(nx, maxX)) + 'px';
+    panel.style.top = Math.max(0, Math.min(ny, maxY)) + 'px';
+  });
+
+  document.addEventListener('mouseup', () => { drag = false; });
+
+  // Touch support
+  header.addEventListener('touchstart', (e) => {
+    if (e.target.classList.contains('op-float-close')) return;
+    const t = e.touches[0];
+    drag = true;
+    const rect = panel.getBoundingClientRect();
+    offX = t.clientX - rect.left;
+    offY = t.clientY - rect.top;
+    panel.style.transform = 'none';
+    panel.style.left = rect.left + 'px';
+    panel.style.top = rect.top + 'px';
+  });
+  document.addEventListener('touchmove', (e) => {
+    if (!drag) return;
+    const t = e.touches[0];
+    const nx = t.clientX - offX;
+    const ny = t.clientY - offY;
+    panel.style.left = Math.max(-50, Math.min(nx, window.innerWidth - 100)) + 'px';
+    panel.style.top = Math.max(0, Math.min(ny, window.innerHeight - 50)) + 'px';
+  });
+  document.addEventListener('touchend', () => { drag = false; });
+})();
 
 window.addEventListener('load', () => {
   renderUnChips();
