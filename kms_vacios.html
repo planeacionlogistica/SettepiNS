@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard KM Vacío</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -4144,7 +4144,7 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
   <div class="sidebar-brand">
     <div class="brand-title">KM VACÍO</div>
     <div class="brand-sub">TRAXIÓN · Flota BAU</div>
-    <div class="brand-version">v22 · 17-Dic-2026</div>
+    <div class="brand-version">v23 · 17-Dic-2026</div>
   </div>
 
   <input type="file" id="csvInput" accept=".csv,.xlsx,.xls" style="display:none"/>
@@ -4907,8 +4907,8 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
   </div>
 </div>
 
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 
 // =========================================================
@@ -5781,7 +5781,9 @@ function aplicarFiltroUnMemoria() {
   renderTopPlantas();
   calcularDistribucion();
   renderTabla();
-  calcularSwaps();
+  // Cambios (el cálculo más pesado) va justo después de pintar, no antes
+  clearTimeout(window.__kmSwapsT);
+  window.__kmSwapsT = setTimeout(() => { if (operadores.length) calcularSwaps(); }, 30);
   if (typeof actualizarTituloUN === 'function') actualizarTituloUN();
   // Si tenemos plantilla operadores → poblar con ella (incluye sin servicio)
   if (operadoresPlantilla.length > 0) {
@@ -10336,6 +10338,9 @@ let KM_IDX = {};       // { un: [{raw, w, n}] }  semanas que existen en la hoja
 let KM_SEMANAS = {};   // { un: Map(semana -> filas[]) }  semanas ya en memoria
 let __kmToken = 0;
 let __kmErrores = {};  // { un: 'mensaje' } para el panel
+// Acomodo de columnas conocido del Tour Details. Se usa de inicio para no gastar
+// una consulta; si la hoja cambió, se detecta al recibir datos y se corrige solo.
+const KM_META_CONOCIDA = {"Bau Garcia": {"sel": "C,E,F,G,H,I,J,N,O,P,Q,R,S,U,V,W,AV", "header": ["Task Type", "Tour Driver Roster ID", "Seg Day", "St Lat", "St Long", "End Lat", "End Long", "Arrival Time", "Distance KM", "Service Name", "Tour Service Client", "Tour Driver Name", "BAU Driver", "Tour Unit ID", "Route", "Service ID", "Semana"], "semL": "AV", "semName": "Semana", "taskL": "C", "ok": true}, "Bau Monterrey": {"sel": "C,E,F,G,H,I,J,N,O,P,Q,R,S,U,V,W,AV", "header": ["Task Type", "Tour Driver Roster ID", "Seg Day", "St Lat", "St Long", "End Lat", "End Long", "Arrival Time", "Distance KM", "Service Name", "Tour Service Client", "Tour Driver Name", "BAU Driver", "Tour Unit ID", "Route", "Service ID", "SEMANA"], "semL": "AV", "semName": "SEMANA", "taskL": "C", "ok": true}, "Bau Lipu": {"sel": "C,E,F,G,H,I,J,N,O,P,Q,R,S,U,V,W,AV", "header": ["Task Type", "Tour Driver Roster ID", "Seg Day", "St Lat", "St Long", "End Lat", "End Long", "Arrival Time", "Distance KM", "Service Name", "Tour Service Client", "Tour Driver Name", "BAU Driver", "Tour Unit ID", "Route", "Service ID", "Semana"], "semL": "AV", "semName": "Semana", "taskL": "C", "ok": true}};
 
 function kmColLetra(i) { let s = '', n = i + 1; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
 function kmMetaKey(sheet) { return `km_bau_meta_v1_${GOOGLE_SHEET_ID}_${sheet}`; }
@@ -10358,6 +10363,7 @@ async function obtenerMetaBau(sheet, force) {
   if (!force) {
     try { const o = JSON.parse(localStorage.getItem(kmMetaKey(sheet)) || 'null'); if (o && o.ok && o.sel) return o; } catch (e) {}
   }
+  if (!force && KM_META_CONOCIDA[sheet]) return Object.assign({ sheet, supuesta: true }, KM_META_CONOCIDA[sheet]);
   const d = await gvizTablaQuery(sheet, 'SELECT * LIMIT 1', { timeoutMs: 60000 });
   const meta = construirMetaBau(sheet, d.h);
   if (meta.ok) { try { localStorage.setItem(kmMetaKey(sheet), JSON.stringify(meta)); } catch (e) {} }
@@ -10429,6 +10435,7 @@ async function kmCargarSemanaUn(un, w, { force = false, soloRed = false } = {}) 
     d = await descargarSemanaBau(KM_META[un], wk);
   }
   KM_SEMANAS[un].set(w, d.r);
+  if (KM_META[un].supuesta) { delete KM_META[un].supuesta; try { localStorage.setItem(kmMetaKey(KM_META[un].sheet), JSON.stringify(KM_META[un])); } catch (e) {} }
   kmIdbPut(`${GOOGLE_SHEET_ID}|${KM_META[un].sheet}|${w}`, { h: KM_META[un].header, r: d.r, ts: Date.now() });
   return 'red';
 }
@@ -10510,7 +10517,11 @@ function kmCargarSecundarias(force) {
   Promise.all(pF).then(() => {
     viajesFacturacion = new Map();
     viajesFactCargados = false;
-    UN_LISTA.forEach(un => { if (factPorUn[un]) procesarRespuestaFacturacion(factPorUn[un]); });
+    window.__kmFactSilencio = true;
+    try { UN_LISTA.forEach(un => { if (factPorUn[un]) procesarRespuestaFacturacion(factPorUn[un]); }); }
+    finally { window.__kmFactSilencio = false; }
+    if (operadores.length && typeof renderTabla === 'function') renderTabla();
+    if (typeof renderSwaps === 'function') renderSwaps();
   });
 }
 
@@ -10565,7 +10576,15 @@ async function cargarDesdeGoogleSheet(opts = {}) {
       if (!KM_META[un].ok) throw new Error(`"${sheet}" no tiene columna de Semana o Task Type`);
       let idx = force ? null : indiceSemanasCache(KM_META[un]);
       if (idx) idxDeCache = true;
-      else idx = await kmReintentar(() => obtenerIndiceSemanas(KM_META[un]));
+      else {
+        try { idx = await kmReintentar(() => obtenerIndiceSemanas(KM_META[un]), KM_META[un].supuesta ? 1 : 3); }
+        catch (e) { if (!KM_META[un].supuesta) throw e; idx = []; }
+        if (!idx.length && KM_META[un].supuesta) {   // las columnas no están donde se esperaba
+          KM_META[un] = await kmReintentar(() => obtenerMetaBau(sheet, true));
+          if (!KM_META[un].ok) throw new Error(`"${sheet}" no tiene columna de Semana o Task Type`);
+          idx = await kmReintentar(() => obtenerIndiceSemanas(KM_META[un]));
+        }
+      }
       KM_IDX[un] = idx || [];
     } catch (e) {
       console.warn(`BAU ${un}:`, e.message);
@@ -11301,6 +11320,7 @@ function procesarRespuestaFacturacion(data) {
     const totalViajes = [...viajesFacturacion.values()].reduce((s, arr) => s + arr.length, 0);
     console.log(`✓ Facturación cargada: ${totalOps} operadores, ${totalViajes} viajes`);
 
+    if (window.__kmFactSilencio) return;  // la carga por lotes dibuja una sola vez al final
     if (operadores.length && typeof renderTabla === 'function') renderTabla();
     if (typeof renderSwaps === 'function') renderSwaps();
   } catch (e) {
@@ -14092,13 +14112,16 @@ window.cerrarRaModal = cerrarRaModal;
   document.addEventListener('touchend', () => { drag = false; });
 })();
 
-window.addEventListener('load', () => {
+// Arranca en cuanto existe la página (no espera fuentes, mapas ni imágenes)
+function __kmArranque() {
+  if (__kmArranque.hecho) return; __kmArranque.hecho = true;
   renderUnChips();
   renderSwapUnPills();
   renderSwapObjetivoPills();
-  // GViz funciona desde file:// (no usa fetch), así que siempre intentamos cargar
-  setTimeout(() => cargarDesdeGoogleSheet(), 500);
-});
+  cargarDesdeGoogleSheet();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(__kmArranque, 0));
+else setTimeout(__kmArranque, 0);
 
 </script>
 </body>
