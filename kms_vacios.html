@@ -64,6 +64,16 @@ h1, h2, h3, .num, .card h2, .ger-stat .num, .rango-card .num, .ideal-kpi .num,
   font-weight:600;
   text-transform:uppercase;
 }
+.brand-version {
+  display:inline-block;
+  margin-top:8px;
+  font-size:9px; font-weight:800;
+  color:#a3e635;
+  background:rgba(163,230,53,0.1);
+  border:1px solid rgba(163,230,53,0.3);
+  padding:2px 8px; border-radius:10px;
+  letter-spacing:0.5px;
+}
 
 /* ========== NAV ITEMS ========== */
 .side-nav {
@@ -302,6 +312,57 @@ h1, h2, h3, .num, .card h2, .ger-stat .num, .rango-card .num, .ideal-kpi .num,
 .side-reload-btn:hover {
   background:rgba(163,230,53,0.18);
   border-color:rgba(163,230,53,0.5);
+}
+.side-file-btn {
+  margin:0 12px 12px;
+  padding:9px 12px;
+  background:rgba(59,130,246,0.14);
+  border:1px solid rgba(59,130,246,0.45);
+  border-radius:8px;
+  color:#93c5fd;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:0.3px;
+  cursor:pointer;
+  width:calc(100% - 24px);
+  transition: all 0.15s;
+}
+.side-file-btn:hover {
+  background:rgba(59,130,246,0.26);
+  border-color:rgba(59,130,246,0.7);
+}
+/* Panel "Estado de carga por unidad" */
+.panel-carga-un {
+  margin:0 12px 12px;
+  padding:8px 10px;
+  background:rgba(15,23,42,0.5);
+  border:1px solid rgba(148,163,184,0.18);
+  border-radius:8px;
+}
+.panel-carga-un .pcu-title {
+  font-size:10px; font-weight:800; letter-spacing:0.4px;
+  text-transform:uppercase; color:#94a3b8; margin-bottom:6px;
+}
+.panel-carga-un .pcu-row {
+  display:grid;
+  grid-template-columns:10px 1fr auto;
+  grid-template-areas:"dot un estado" ". det det";
+  align-items:center; gap:3px 6px;
+  padding:5px 0; border-top:1px solid rgba(148,163,184,0.1);
+}
+.panel-carga-un .pcu-row:first-of-type { border-top:none; }
+.panel-carga-un .pcu-dot { grid-area:dot; width:8px; height:8px; border-radius:50%; }
+.panel-carga-un .pcu-un { grid-area:un; font-size:11px; font-weight:700; color:#e2e8f0; }
+.panel-carga-un .pcu-estado { grid-area:estado; font-size:11px; font-weight:800; }
+.panel-carga-un .pcu-det { grid-area:det; font-size:9.5px; line-height:1.35; color:#94a3b8; }
+.panel-carga-un .pcu-row.ok   .pcu-estado { color:#4ade80; }
+.panel-carga-un .pcu-row.warn .pcu-estado { color:#fbbf24; }
+.panel-carga-un .pcu-row.warn .pcu-det    { color:#fbbf24; }
+.panel-carga-un .pcu-row.err  .pcu-estado { color:#f87171; }
+.panel-carga-un .pcu-row.err  .pcu-det    { color:#fca5a5; }
+.panel-carga-un .pcu-inputs {
+  margin-top:6px; padding-top:6px; border-top:1px solid rgba(148,163,184,0.15);
+  font-size:9.5px; color:#94a3b8; letter-spacing:0.2px;
 }
 .side-reload-btn:active { transform: translateY(1px); }
 .side-status-dot {
@@ -2986,6 +3047,17 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
 }
 
 /* ============ PANEL FLOTANTE OPERADOR ============ */
+/* Banner de diagnóstico de carga por UN */
+.banner-carga {
+  background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #f59e0b;
+  border-radius:10px; padding:12px 16px; margin-bottom:14px;
+  font-size:13px; color:#92400e; line-height:1.5;
+}
+.banner-carga b { color:#78350f; }
+.banner-carga .bc-title { font-weight:800; font-size:13px; margin-bottom:4px; display:block; }
+.banner-carga ul { margin:6px 0 0 18px; }
+.banner-carga .bc-sem { background:#fef3c7; padding:1px 6px; border-radius:4px; font-weight:700; }
+
 /* Modal genérico reutilizable */
 .ra-modal-overlay {
   position:fixed; top:0; left:0; right:0; bottom:0;
@@ -4072,6 +4144,7 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
   <div class="sidebar-brand">
     <div class="brand-title">KM VACÍO</div>
     <div class="brand-sub">TRAXIÓN · Flota BAU</div>
+    <div class="brand-version">v22 · 17-Dic-2026</div>
   </div>
 
   <input type="file" id="csvInput" accept=".csv,.xlsx,.xls" style="display:none"/>
@@ -4127,9 +4200,17 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
     <span class="side-status-dot"></span>
     <span class="side-status-text">Conectando...</span>
   </div>
-  <button class="side-reload-btn" onclick="limpiarCacheGViz(); cargarDesdeGoogleSheet({forceRefresh:true});" title="Limpia el cache local y vuelve a descargar todo desde Google Sheets">
-    ↻ Forzar recarga
+
+  <!-- Cargar desde archivo Excel local (fuente determinística, sin cache ni timeouts) -->
+  <input type="file" id="archivoExcelInput" accept=".xlsx,.xls" style="display:none"
+         onchange="if(this.files[0]) cargarDesdeArchivoExcel(this.files[0]);" />
+  <button class="side-file-btn" onclick="document.getElementById('archivoExcelInput').click();"
+          title="Lee los datos directo de un archivo Excel guardado en tu computadora. Sin internet, sin cache, sin errores de descarga.">
+    📁 Cargar Excel local
   </button>
+
+  <!-- Panel "Estado de carga por unidad" — siempre visible, no deja fallos silenciosos -->
+  <div id="panelCargaUN" class="panel-carga-un" style="display:none"></div>
 
   <!-- Motor de rutas eliminado del sidebar (se mantienen inputs ocultos para no romper el código) -->
   <span id="orsBadge" style="display:none">OSRM</span>
@@ -4170,6 +4251,9 @@ tr.selected .nom-chip { background:#bfdbfe; color:#1e40af; }
 
   <!-- TAB: KILOMETRAJE VACÍO -->
   <section id="tab-km" class="tab active">
+
+    <!-- Banner de diagnóstico de carga por UN -->
+    <div id="bannerCargaUN" class="banner-carga" style="display:none"></div>
 
     <!-- KPIs superiores ocultos (se siguen calculando internamente) -->
     <div class="kpis" style="display:none">
@@ -4894,6 +4978,17 @@ function normalizarPlanta(txt) {
   return String(txt || '').trim().toUpperCase();
 }
 
+// Clave canónica: sin acentos, sin puntuación/espacios, solo A-Z0-9.
+// Se usa IGUAL al construir los mapas y al buscar, por eso no genera
+// matches equivocados: solo colapsa diferencias de acento/espacio/guión
+// del MISMO nombre (ej. "CELESTICA ÁGUA-FRÍA" == "CELESTICA AGUA FRIA").
+function claveCanonica(txt) {
+  return String(txt || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')  // quita acentos
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');  // solo alfanumérico
+}
+
 // Devuelve variantes posibles de un nombre de planta para hacer lookup fuzzy.
 // Ej: "TMY-TECHINT_MTY" prueba también "TECHINT_MTY" (sin el prefijo de 3 letras)
 // y "TECHINT" (sin sufijos _MTY). Esto es por si BAU y Inputs no coinciden al 100%.
@@ -4909,7 +5004,11 @@ function variantesPlanta(nombre) {
   if (sinSufijo && sinSufijo !== base) vars.add(sinSufijo);
   const sinAmbos = sinPrefijo.replace(/[\s_]*(MTY|MONTERREY|GARCIA|APODACA)\s*$/i, '').trim();
   if (sinAmbos && !vars.has(sinAmbos)) vars.add(sinAmbos);
-  return [...vars];
+  // Añadir forma canónica (prefijo "##" para no colisionar con nombres reales).
+  // Se busca en los mapas, que también guardan estas llaves "##...".
+  const canon = new Set();
+  for (const v of vars) { const ck = claveCanonica(v); if (ck) canon.add('##' + ck); }
+  return [...vars, ...canon];
 }
 
 const jefeDe = p => {
@@ -4918,6 +5017,27 @@ const jefeDe = p => {
   }
   return 'SIN ASIGNAR';
 };
+let JEFES_POR_PLANTA_UN = {};  // { Garcia:{PLANTA:jefe}, Lipu:{...}, '':{filas sin unidad} }
+// Jefe buscado SOLO dentro de la unidad del operador (no se cruzan unidades).
+function jefeDeUN(planta, un) {
+  if (!Object.keys(JEFES_POR_PLANTA_UN).length) return jefeDe(planta);  // Inputs sin columna UNIDAD
+  const T = JEFES_POR_PLANTA_UN[un];
+  const tablas = [T, JEFES_POR_PLANTA_UN['']].filter(Boolean);
+  const vars = variantesPlanta(planta);
+  for (const tb of tablas) for (const v of vars) if (tb[v]) return tb[v];
+  if (!T) return 'SIN ASIGNAR';  // unidad sin jefes (ej. Settepi Monterrey)
+  // Parecido dentro de la misma unidad: un nombre contenido en el otro (mín. 5 letras)
+  const cands = vars.filter(v => v.startsWith('##')).map(v => v.slice(2)).filter(c => c.length >= 5);
+  let mejor = null, largo = 0;
+  for (const k of Object.keys(T)) {
+    if (!k.startsWith('##')) continue;
+    const ck = k.slice(2); if (ck.length < 5) continue;
+    for (const c of cands) {
+      if (c.includes(ck) || ck.includes(c)) { const L = Math.min(ck.length, c.length); if (L > largo) { largo = L; mejor = T[k]; } }
+    }
+  }
+  return mejor || 'SIN ASIGNAR';
+}
 const gerenteDe = j => {
   const key = normalizarPlanta(j);
   if (!key || key === 'SIN ASIGNAR') return 'SIN ASIGNAR';
@@ -4970,6 +5090,10 @@ function plantaUNde(planta, ruta) {
 let operadores = [];
 let operadoresTodosMaster = [];  // copia maestra de TODAS las UN; `operadores` es la vista filtrada
 let filasRawPorUn = {};  // {Garcia: {filas, header, cSemana, esTour}, ...} para re-filtrar por semana
+let __fallosBauUltimaCarga = [];  // UNs cuya hoja BAU no descargó (para el banner)
+let __diagCarga = {};  // {Garcia:{bajo,filasTotal,esTour,filasSemana,motivo}, ...} para panel visible
+let __diagInputs = { porUn: {}, jefesPorUn: {}, totalJefes: 0 };  // diagnóstico de la hoja Inputs
+let __fuenteDatos = 'google';  // 'google' | 'archivo' — de dónde se cargaron los datos
 let rutasCsv = [];  // Todas las rutas únicas del CSV (para tab Cuadrantes)
 let rutasVacantes = [];  // Rutas cuyo operador registrado es VACANTE / "C." (plazas abiertas)
 
@@ -4984,6 +5108,56 @@ function setStatus(text, tipo) {
   const textEl = el.querySelector('.side-status-text');
   if (textEl) textEl.textContent = text;
   else el.textContent = text;  // fallback
+}
+
+// ============================================================
+// PANEL "Estado de carga por unidad" — siempre visible.
+// Hace IMPOSIBLE un "0" silencioso: muestra exactamente qué pasó
+// en cada etapa (descarga → formato → semana → operadores).
+// ============================================================
+function renderPanelCarga() {
+  const cont = document.getElementById('panelCargaUN');
+  if (!cont) return;
+  const sem = semanaSeleccionada || '?';
+  const inp = __diagInputs || { porUn: {}, jefesPorUn: {} };
+  const filas = UN_LISTA.map(un => {
+    const d = __diagCarga[un] || {};
+    const cfg = UN_CONFIG[un] || {};
+    const label = (cfg.label || un).replace('SETTEPI ', '').replace('LIPU MONTERREY', 'LIPU');
+    const jefesInputs = (inp.jefesPorUn && inp.jefesPorUn[un]) || 0;  // plantas con jefe en Inputs
+    let estado, cls, detalle;
+    if (!d.bajo) {
+      estado = '✗ no cargó'; cls = 'err';
+      detalle = d.motivo || 'la hoja BAU no se descargó';
+    } else if (!d.esTour) {
+      estado = '✗ formato'; cls = 'err';
+      detalle = d.motivo || 'faltan columnas del Tour Details';
+    } else if (d.operadores === 0) {
+      estado = '⚠ 0 ops'; cls = 'warn';
+      detalle = d.motivo || `descargó ${d.filasTotal} filas, pero 0 operadores para la Semana ${sem}`;
+    } else {
+      estado = '✓ ' + d.operadores; cls = 'ok';
+      const cj = d.conJefe || 0;
+      // Si Inputs TIENE jefes para esta UN pero NINGÚN operador los encontró → mismatch de nombres
+      if (jefesInputs > 0 && cj === 0) {
+        cls = 'warn';
+        detalle = `${d.operadores} ops · ⚠ 0 con jefe (Inputs tiene ${jefesInputs} plantas con jefe → no coinciden los nombres)`;
+      } else {
+        detalle = `${d.filasTotal} filas · ${cj}/${d.operadores} con jefe`;
+      }
+    }
+    const dot = cfg.color || '#64748b';
+    return `<div class="pcu-row ${cls}">
+      <span class="pcu-dot" style="background:${dot}"></span>
+      <span class="pcu-un">${label}</span>
+      <span class="pcu-estado">${estado}</span>
+      <div class="pcu-det">${detalle}</div>
+    </div>`;
+  }).join('');
+  const pu = inp.porUn || {};
+  const inpLine = `<div class="pcu-inputs">Inputs · Gar ${pu.Garcia||0} · Mty ${pu.Monterrey||0} · Lipu ${pu.Lipu||0} plantas</div>`;
+  cont.innerHTML = `<div class="pcu-title">Estado de carga · Sem ${sem}</div>${filas}${inpLine}`;
+  cont.style.display = 'block';
 }
 
 // Helpers del loader centrado con logo
@@ -5010,6 +5184,14 @@ let filasRawTour = [];       // Filas crudas del archivo Tour Details
 let headerRawTour = [];
 let semanasDisponibles = [];
 let semanaSeleccionada = '';
+// Normaliza el valor de semana: "50", "50.00", 50 → "50". Texto no numérico se deja igual.
+// Así una misma semana guardada en distinto formato entre hojas sí cuadra.
+function normSemana(v) {
+  const s = String(v ?? '').trim();
+  if (s === '') return '';
+  const n = Number(s);
+  return isNaN(n) ? s : String(n);
+}
 // Viajes facturación (datos reales por operador, indexado por nómina)
 let viajesFacturacion = new Map();  // Map<nomina, [{ruta, planta, unidad, fecha, hora_inicio, hora_fin, ...}]>
 let viajesFactCargados = false;
@@ -5205,10 +5387,11 @@ function procesarFilasFiltradasPorSemana(cSemana) {
   if (!filas.length) return;
 
   let filasProcesar = filas;
-  if (semanaSeleccionada && cSemana !== undefined) {
+  const semSelNorm = normSemana(semanaSeleccionada);
+  if (semSelNorm && cSemana !== undefined) {
     filasProcesar = [filas[0]];  // header
     for (let i = 1; i < filas.length; i++) {
-      if (String(filas[i]?.[cSemana] || '').trim() === semanaSeleccionada) {
+      if (normSemana(filas[i]?.[cSemana]) === semSelNorm) {
         filasProcesar.push(filas[i]);
       }
     }
@@ -5228,37 +5411,84 @@ function reprocesarTodasLasUn() {
   const accumRutas = [];
   const accumVacantes = [];
   const resumen = {};
+  const problemas = [];  // para el banner visible: { un, motivo, semanasDisp }
+
+  // Reset diagnóstico visible. Por defecto cada UN se marca como "no descargó";
+  // abajo se actualiza a la verdad de lo que pasó en cada etapa.
+  __diagCarga = {};
+  UN_LISTA.forEach(u => {
+    __diagCarga[u] = { bajo: false, filasTotal: 0, esTour: false, filasSemana: 0, operadores: 0, motivo: 'no descargó' };
+  });
 
   __suppressRenderEnTourInterno = true;  // evitar que procesarFilasTourInterno llame renders 3x
 
   try {
     for (const un of Object.keys(filasRawPorUn)) {
       const { filas, header, cSemana, esTour } = filasRawPorUn[un];
-      if (!esTour) { resumen[un] = 0; continue; }
+      const labelUN = UN_CONFIG[un]?.label || un;
+      // Esta UN SÍ descargó y parseó (está en filasRawPorUn)
+      if (__diagCarga[un]) {
+        __diagCarga[un].bajo = true;
+        __diagCarga[un].filasTotal = Math.max(0, filas.length - 1);
+        __diagCarga[un].esTour = !!esTour;
+        __diagCarga[un].motivo = '';
+      }
+      if (!esTour) {
+        if (__diagCarga[un]) __diagCarga[un].motivo = 'formato incorrecto (faltan columnas Tour)';
+        console.warn(`⚠ Bau ${un}: NO tiene formato Tour Details.`);
+        resumen[un] = 0;
+        problemas.push({ un: labelUN, motivo: `La hoja <b>Bau ${un}</b> no tiene el formato correcto (le faltan columnas Task Type / Deadhead). Debe tener las mismas columnas que Bau García.` });
+        continue;
+      }
 
-      // Filtrar por semana
+      // Semanas que SÍ tiene esta UN (para el aviso)
+      const semanasDeEstaUN = new Set();
+      if (cSemana !== undefined) {
+        for (let i = 1; i < filas.length; i++) {
+          const v = normSemana(filas[i]?.[cSemana]);
+          if (v !== '') semanasDeEstaUN.add(v);
+        }
+      }
+
+      // Filtrar por semana (comparación normalizada: 50 = 50.00 = "50")
       let filasFiltradas = filas;
-      if (semanaSeleccionada && cSemana !== undefined) {
+      const semSelNorm = normSemana(semanaSeleccionada);
+      if (semSelNorm && cSemana !== undefined) {
         filasFiltradas = [filas[0]];
         for (let i = 1; i < filas.length; i++) {
-          if (String(filas[i]?.[cSemana] || '').trim() === semanaSeleccionada) {
+          if (normSemana(filas[i]?.[cSemana]) === semSelNorm) {
             filasFiltradas.push(filas[i]);
           }
         }
       }
 
-      if (filasFiltradas.length < 2) { resumen[un] = 0; continue; }
+      if (__diagCarga[un]) __diagCarga[un].filasSemana = Math.max(0, filasFiltradas.length - 1);
+
+      if (filasFiltradas.length < 2) {
+        console.warn(`⚠ Bau ${un}: 0 filas para semana ${semanaSeleccionada}. Total: ${filas.length - 1}.`);
+        if (__diagCarga[un]) __diagCarga[un].motivo = `descargó ${filas.length - 1} filas pero ninguna es de la Semana ${semanaSeleccionada}`;
+        resumen[un] = 0;
+        const sems = [...semanasDeEstaUN].sort((a,b)=>parseFloat(b)-parseFloat(a));
+        problemas.push({
+          un: labelUN,
+          motivo: sems.length
+            ? `<b>Bau ${un}</b> no tiene datos de la <span class="bc-sem">Semana ${semanaSeleccionada}</span>. Sus semanas disponibles son: <span class="bc-sem">${sems.slice(0,8).join(', ')}</span>. Cambia el selector de SEMANA a una que sí tenga, o agrega la Semana ${semanaSeleccionada} a esa hoja.`
+            : `<b>Bau ${un}</b> está vacía o no tiene columna de Semana.`
+        });
+        continue;
+      }
 
       try {
         procesarFilasTourInterno(filasFiltradas, header);
-        // Taguear cada operador por la UN de SU PLANTA (según Inputs), NO por la
-        // hoja de donde vino. Si la planta no está en Inputs, usamos la hoja como fallback.
-        operadores.forEach(o => {
-          o.un = plantaUNde(o.planta, o.ruta) || un;
-          accumOps.push(o);
-        });
-        rutasCsv.forEach(r => { r.un = plantaUNde(r.planta, r.ruta) || un; accumRutas.push(r); });
-        rutasVacantes.forEach(v => { v.un = plantaUNde(v.planta, v.ruta) || un; accumVacantes.push(v); });
+        // Taguear cada operador por la UN de SU PLANTA (según Inputs). Si la
+        // planta no está en Inputs, se usa la hoja de origen como fallback.
+        // Esto hace al sistema a prueba de hojas BAU que tengan plantas mezcladas.
+        // La UNIDAD es la de la HOJA de donde viene (Bau Lipu → Lipu, etc.).
+        // Inputs solo se usa para jefe/gerente, buscando DENTRO de esa unidad.
+        const asignar = x => { x.un = un; x.jefe = jefeDeUN(x.planta, un); x.gerente = gerenteDe(x.jefe); };
+        operadores.forEach(o => { asignar(o); accumOps.push(o); });
+        rutasCsv.forEach(r => { asignar(r); accumRutas.push(r); });
+        rutasVacantes.forEach(v => { asignar(v); accumVacantes.push(v); });
         resumen[un + ' (hoja)'] = operadores.length;
       } catch (e) {
         console.warn(`Error procesando BAU ${un}:`, e.message);
@@ -5269,11 +5499,13 @@ function reprocesarTodasLasUn() {
     __suppressRenderEnTourInterno = false;
   }
 
-  // DEDUP por nómina: un mismo operador puede venir en varias hojas BAU.
-  // Nos quedamos con la primera aparición (ya quedó tagueada por su planta).
+  // DEDUP por nómina + UNIDAD: un mismo operador (misma nómina) puede aparecer
+  // en varias hojas BAU (ej. los 385 que están en Bau Monterrey y Bau Lipu).
+  // Dedup por id+un permite que cada unidad conserve a sus operadores sin que
+  // una le robe los operadores a la otra.
   const vistos = new Set();
   operadores = accumOps.filter(o => {
-    const k = String(o.id);
+    const k = String(o.id) + '|' + (o.un || '');
     if (vistos.has(k)) return false;
     vistos.add(k);
     return true;
@@ -5292,6 +5524,16 @@ function reprocesarTodasLasUn() {
   operadores.forEach(o => { const u = o.un || 'VACIO'; conteoUnReal[u] = (conteoUnReal[u] || 0) + 1; });
   console.log(`📊 Semana ${semanaSeleccionada || '(todas)'} — operadores por UN (tagueados por planta):`, conteoUnReal, `→ total ${operadores.length}`);
 
+  // Operadores FINALES por UN (etiquetados por planta) → al panel de diagnóstico
+  // y cuántos de esos SÍ encontraron jefe (clave para detectar mismatch de nombres)
+  const conJefePorUn = {};
+  operadores.forEach(o => {
+    if (o.jefe && o.jefe !== 'SIN ASIGNAR') { const u = o.un || 'VACIO'; conJefePorUn[u] = (conJefePorUn[u] || 0) + 1; }
+  });
+  UN_LISTA.forEach(u => {
+    if (__diagCarga[u]) { __diagCarga[u].operadores = conteoUnReal[u] || 0; __diagCarga[u].conJefe = conJefePorUn[u] || 0; }
+  });
+
   // Diagnóstico: plantas que no encontraron jefe en Inputs (útil para detectar mismatches de nombre)
   const plantasSinMatch = new Set();
   const plantasConMatch = new Set();
@@ -5304,6 +5546,52 @@ function reprocesarTodasLasUn() {
                  [...plantasSinMatch].slice(0, 20), plantasSinMatch.size > 20 ? '...' : '');
   }
   console.log(`✓ ${plantasConMatch.size} plantas con jefe asignado desde Inputs`);
+
+  // Hojas que NO descargaron del todo (timeout / error de red)
+  (__fallosBauUltimaCarga || []).forEach(un => {
+    const labelUN = UN_CONFIG[un]?.label || un;
+    if (__diagCarga[un]) { __diagCarga[un].bajo = false; __diagCarga[un].motivo = ((typeof __kmErrores !== 'undefined' && __kmErrores[un]) || 'no descargó (timeout o red)') + ' — recarga la página (F5)'; }
+    problemas.unshift({
+      un: labelUN,
+      motivo: `<b>Bau ${un}</b> no se pudo descargar de Google Sheets (probablemente es muy grande y se agotó el tiempo). Ya se reintentó automáticamente; recarga la página (F5). Si persiste, revisa tu internet.`
+    });
+  });
+
+  // Pintar panel visible "Estado de carga por unidad"
+  try { renderPanelCarga(); } catch (e) { console.warn('renderPanelCarga:', e); }
+
+  // Resumen de carga por UN (siempre, aunque no haya problemas) — para diagnóstico
+  const resumenCargaTxt = Object.keys(filasRawPorUn).length
+    ? Object.keys(filasRawPorUn).map(un => {
+        const cnt = operadores.filter(o => o.un === un).length;
+        const totFilas = (filasRawPorUn[un]?.filas?.length || 1) - 1;
+        return `${UN_CONFIG[un]?.label || un}: ${cnt} operadores (de ${totFilas} filas en la hoja)`;
+      }).join('\n')
+    : '(ninguna hoja BAU se descargó)';
+
+  // === Banner visible de problemas de carga por UN ===
+  const banner = document.getElementById('bannerCargaUN');
+  if (banner) {
+    if (problemas.length) {
+      banner.innerHTML = `
+        <span class="bc-title">⚠ Aviso de carga:</span>
+        <ul>${problemas.map(p => `<li>${p.motivo}</li>`).join('')}</ul>
+      `;
+      banner.style.display = 'block';
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
+  // === Ventana emergente de diagnóstico (solo si hay problemas) ===
+  // Imposible de perder; el usuario puede capturarla para diagnosticar.
+  if (problemas.length) {
+    const texto = problemas.map(p => '• ' + p.motivo.replace(/<[^>]+>/g, '')).join('\n\n');
+    setTimeout(() => {
+      alert('⚠ DIAGNÓSTICO DE CARGA (Semana ' + (semanaSeleccionada || '?') + ')\n\n' +
+            texto + '\n\n──────────\nResumen de lo que SÍ cargó:\n' + resumenCargaTxt);
+    }, 300);
+  }
 
   // Guardar master y aplicar filtro de UN
   operadoresTodosMaster = [...operadores];
@@ -5480,7 +5768,12 @@ function procesarFilasTourInterno(filas, header) {
 function aplicarFiltroUnMemoria() {
   if (!operadoresTodosMaster.length) return;
   operadores = operadoresTodosMaster.filter(o => UN_ACTIVAS.has(o.un || 'Garcia'));
-  setStatus(`${operadores.length} operadores visibles de ${operadoresTodosMaster.length} totales`, 'ok');
+
+  // Conteo por UN (de TODA la base) para mostrarlo visible en el sidebar
+  const conteoUN = {};
+  operadoresTodosMaster.forEach(o => { const u = o.un || 'Garcia'; conteoUN[u] = (conteoUN[u] || 0) + 1; });
+  const resumenUN = UN_LISTA.map(un => `${UN_CONFIG[un].label.replace('SETTEPI ','').replace('LIPU ','LIPU ')}: ${conteoUN[un] || 0}`).join('  ·  ');
+  setStatus(`${operadores.length} de ${operadoresTodosMaster.length} · ${resumenUN}`, conteoUN['Monterrey'] ? 'ok' : 'loading');
 
   llenarFiltros();
   renderKPIs();
@@ -9637,101 +9930,192 @@ document.getElementById('btnDescargarExcel').addEventListener('click', descargar
 document.getElementById('btnDescargarCuadrantes')?.addEventListener('click', descargarOperadoresCuad);
 
 // =========================================================
-// CARGAR DESDE GOOGLE SHEET usando GViz (funciona desde file://)
+// DESCARGAS SEGURAS Y EN PARALELO (v21)
+// ANTES: una sola petición a la vez y UN callback global compartido.
+//   Si una hoja grande tardaba, su respuesta "tardía" se la quedaba la
+//   SIGUIENTE hoja (ej. Bau Lipu recibía los datos de Bau Monterrey).
+// AHORA: cada petición tiene SU PROPIO callback + reqId → imposible que
+//   una respuesta caiga en la hoja equivocada. Y van en paralelo.
 // =========================================================
-// La técnica: Google Sheets responde con `google.visualization.Query.setResponse(...)`
-// Interceptamos esa función global y capturamos los datos.
-// Los <script> tags NO tienen restricción de CORS, por eso funciona con doble-click.
-// =========================================================
-// HELPER: fetchGVizSheet
-// Descarga UNA hoja del Google Sheet usando un callback global ÚNICO
-// (responseHandler) para que varias cargas en paralelo NO se pisen entre sí.
-// Opcionalmente usa cache en localStorage con TTL para respuestas casi instantáneas.
-// =========================================================
-// Cola secuencial: solo UNA petición GViz en vuelo a la vez.
-// Así usamos el callback global `google.visualization.Query.setResponse` sin
-// que varias peticiones se pisen entre sí (bug del paralelo original).
-let __gvizQueue = Promise.resolve();
+let __gvizSeq = 0;
 
-async function fetchGVizSheet(sheetName, { timeoutMs = 20000, cacheTTL = 5 * 60 * 1000, useCache = true, headers = null } = {}) {
-  // Cache key diferenciado si se fuerzan headers (para no mezclar respuestas vieja/nueva)
-  const cacheKey = `__gviz_cache_${GOOGLE_SHEET_ID}_${sheetName}${headers ? `_h${headers}` : ''}`;
-
-  // 1) Cache en localStorage: si hay respuesta < TTL, devolverla de inmediato
-  if (useCache) {
-    try {
-      const raw = localStorage.getItem(cacheKey);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.ts && (Date.now() - parsed.ts) < cacheTTL && parsed.data) {
-          console.log(`✓ Cache hit "${sheetName}" (edad ${Math.round((Date.now() - parsed.ts)/1000)}s)`);
-          return parsed.data;
-        }
-      }
-    } catch (e) { /* cache corrupto, ignorar */ }
-  }
-
-  // 2) Encolar la petición: espera a que termine cualquier petición previa.
-  // CRÍTICO: cada llamada retorna SU PROPIA promesa, NO la global __gvizQueue
-  // (que muta y haría que todas reciban el último resultado — bug de race condition).
-  const prev = __gvizQueue;
-  const miPromesa = prev
-    .catch(() => null)
-    .then(() => _gvizRequestOnce(sheetName, cacheKey, useCache, timeoutMs, headers));
-
-  __gvizQueue = miPromesa.catch(() => null);
-  return miPromesa;
-}
-
-// Una sola petición GViz (debe llamarse dentro de la queue, nunca en paralelo)
-function _gvizRequestOnce(sheetName, cacheKey, useCache, timeoutMs, headers = null) {
+function gvizJsonp(sheetName, { tq = null, headers = null, timeoutMs = 60000 } = {}) {
   return new Promise((resolve, reject) => {
-    window.google = window.google || {};
-    window.google.visualization = window.google.visualization || {};
-    window.google.visualization.Query = window.google.visualization.Query || {};
-
-    let respondido = false;
+    const id = ++__gvizSeq;
+    const cbName = `__kmGviz_${id}_${Date.now()}`;
+    let done = false;
     let script = null;
+    const quitarScript = () => { if (script && script.parentNode) script.parentNode.removeChild(script); };
 
-    const cleanup = () => {
-      if (script && script.parentNode) script.parentNode.removeChild(script);
-    };
-
-    const timeout = setTimeout(() => {
-      if (respondido) return;
-      respondido = true;
-      cleanup();
-      reject(new Error(`Timeout (${timeoutMs}ms) descargando "${sheetName}"`));
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      window[cbName] = function () {};  // si la respuesta llega tarde, se ignora
+      quitarScript();
+      reject(new Error(`Timeout (${Math.round(timeoutMs / 1000)}s) descargando "${sheetName}"`));
     }, timeoutMs);
 
-    // Callback global clásico — ahora seguro porque la queue garantiza que
-    // no haya 2 peticiones en vuelo simultáneas.
-    window.google.visualization.Query.setResponse = function(data) {
-      if (respondido) return;
-      respondido = true;
-      clearTimeout(timeout);
-      cleanup();
-
-      if (useCache && data) {
-        try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data })); }
-        catch (e) { /* storage lleno o bloqueado, ignorar */ }
+    window[cbName] = function (data) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      quitarScript();
+      setTimeout(() => { try { delete window[cbName]; } catch (e) { window[cbName] = undefined; } }, 0);
+      if (data && data.reqId != null && String(data.reqId) !== String(id)) {
+        reject(new Error(`Respuesta cruzada en "${sheetName}"`));
+        return;
+      }
+      if (!data || data.status === 'error') {
+        const er = data && data.errors && data.errors[0];
+        reject(new Error(`"${sheetName}": ${(er && (er.detailed_message || er.message)) || 'error de Google Sheets'}`));
+        return;
       }
       resolve(data);
     };
 
     script = document.createElement('script');
-    // Si pasan headers=N, se lo decimos explícitamente a GViz para evitar
-    // que su auto-detector confunda la fila 1 (útil cuando TODA la hoja es texto).
-    const headerParam = headers ? `&headers=${headers}` : '';
-    script.src = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}${headerParam}&t=${Date.now()}`;
+    script.src = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:json;reqId:${id};responseHandler:${cbName}` +
+      `&sheet=${encodeURIComponent(sheetName)}` +
+      (headers ? `&headers=${headers}` : '') +
+      (tq ? `&tq=${encodeURIComponent(tq)}` : '') +
+      `&t=${Date.now()}`;
     script.onerror = () => {
-      if (respondido) return;
-      respondido = true;
-      clearTimeout(timeout);
-      cleanup();
-      reject(new Error(`Error de red cargando "${sheetName}"`));
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      window[cbName] = function () {};
+      quitarScript();
+      reject(new Error(`Error de red descargando "${sheetName}"`));
     };
     document.head.appendChild(script);
+  });
+}
+
+// Compatibilidad: misma firma de siempre, pero ahora en paralelo y seguro.
+async function fetchGVizSheet(sheetName, { timeoutMs = 20000, cacheTTL = 5 * 60 * 1000, useCache = true, headers = null } = {}) {
+  const cacheKey = `__gviz_cache_${GOOGLE_SHEET_ID}_${sheetName}${headers ? `_h${headers}` : ''}`;
+  if (useCache) {
+    try {
+      const raw = localStorage.getItem(cacheKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.ts && (Date.now() - parsed.ts) < cacheTTL && parsed.data) return parsed.data;
+      }
+    } catch (e) { /* cache corrupto */ }
+  }
+  const data = await gvizJsonp(sheetName, { headers, timeoutMs });
+  if (useCache && data) {
+    try {
+      const s = JSON.stringify({ ts: Date.now(), data });
+      if (s.length < 1500000) localStorage.setItem(cacheKey, s);  // solo hojas chicas
+    } catch (e) { /* storage lleno */ }
+  }
+  return data;
+}
+
+// ---------------------------------------------------------
+// CSV ligero + consultas filtradas EN GOOGLE (como el dashboard NS)
+// ---------------------------------------------------------
+let __csvNoDisponible = false;
+
+function parseCsvTexto(text) {
+  const filas = [];
+  let fila = [], campo = '', enComillas = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (enComillas) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { campo += '"'; i++; }
+        else enComillas = false;
+      } else campo += ch;
+    } else if (ch === '"') enComillas = true;
+    else if (ch === ',') { fila.push(campo); campo = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      fila.push(campo); filas.push(fila); fila = []; campo = '';
+    } else campo += ch;
+  }
+  if (campo !== '' || fila.length) { fila.push(campo); filas.push(fila); }
+  return filas;
+}
+
+// Ejecuta una consulta (SELECT ... WHERE ...) sobre una pestaña.
+// Intenta CSV por fetch (ligero); si el navegador lo bloquea, usa JSONP seguro.
+async function gvizTablaQuery(sheetName, tq, { timeoutMs = 90000 } = {}) {
+  if (!__csvNoDisponible && typeof fetch === 'function') {
+    const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const url = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:csv&headers=1` +
+        `&sheet=${encodeURIComponent(sheetName)}` + (tq ? `&tq=${encodeURIComponent(tq)}` : '') + `&t=${Date.now()}`;
+      const r = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      const txt = await r.text();
+      if (r.ok && !/^\s*</.test(txt)) {
+        const aoa = parseCsvTexto(txt);
+        const h = (aoa[0] || []).map(x => String(x).trim());
+        const n = h.length;
+        const rows = [];
+        for (let i = 1; i < aoa.length; i++) {
+          const a = aoa[i];
+          if (!a || !a.some(v => v !== '')) continue;
+          if (a.length < n) for (let j = a.length; j < n; j++) a[j] = '';
+          rows.push(a);
+        }
+        return { h, r: rows };
+      }
+      // Respuesta no válida (consulta con error): JSONP dará el mensaje exacto
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw new Error(`Timeout (${Math.round(timeoutMs / 1000)}s) descargando "${sheetName}"`);
+      __csvNoDisponible = true;  // CORS / red: de aquí en adelante, JSONP
+      console.warn('CSV directo no disponible, uso JSONP:', e && e.message);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+  const data = await gvizJsonp(sheetName, { tq, headers: 1, timeoutMs });
+  const parsed = gvizDataAFilas(data);
+  if (!parsed) return { h: [], r: [] };
+  const h = parsed.header.map(x => String(x).trim());
+  return { h, r: parsed.filas.slice(1) };
+}
+
+// ---------------------------------------------------------
+// Caché por semana en el navegador (IndexedDB)
+// ---------------------------------------------------------
+const KM_IDB = 'KmVacioSemanas_v1', KM_STORE = 'w';
+let __kmIdb = null;
+function kmIdbOpen() {
+  if (__kmIdb !== null) return Promise.resolve(__kmIdb);
+  return new Promise(res => {
+    try {
+      if (!self.indexedDB) { __kmIdb = false; res(false); return; }
+      const q = indexedDB.open(KM_IDB, 1);
+      q.onupgradeneeded = e => { const db = e.target.result; if (!db.objectStoreNames.contains(KM_STORE)) db.createObjectStore(KM_STORE); };
+      q.onsuccess = () => { __kmIdb = q.result; res(__kmIdb); };
+      q.onerror = () => { __kmIdb = false; res(false); };
+      q.onblocked = () => { __kmIdb = false; res(false); };
+    } catch (e) { __kmIdb = false; res(false); }
+  });
+}
+async function kmIdbGet(k) {
+  const db = await kmIdbOpen(); if (!db) return null;
+  return new Promise(res => {
+    try { const r = db.transaction(KM_STORE, 'readonly').objectStore(KM_STORE).get(k); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }
+    catch (e) { res(null); }
+  });
+}
+async function kmIdbPut(k, v) {
+  const db = await kmIdbOpen(); if (!db) return false;
+  return new Promise(res => {
+    try { const tx = db.transaction(KM_STORE, 'readwrite'); tx.objectStore(KM_STORE).put(v, k); tx.oncomplete = () => res(true); tx.onerror = () => res(false); tx.onabort = () => res(false); }
+    catch (e) { res(false); }
+  });
+}
+async function kmIdbClear() {
+  const db = await kmIdbOpen(); if (!db) return;
+  return new Promise(res => {
+    try { const tx = db.transaction(KM_STORE, 'readwrite'); tx.objectStore(KM_STORE).clear(); tx.oncomplete = () => res(); tx.onerror = () => res(); }
+    catch (e) { res(); }
   });
 }
 
@@ -9768,166 +10152,565 @@ function gvizDataAFilas(data) {
   return { filas, header };
 }
 
-async function cargarDesdeGoogleSheet(opts = {}) {
-  const btn = document.getElementById('btnCargarSheet');  // Puede ser null (ya no existe)
-  const origText = btn ? btn.textContent : '';
-  if (btn) { btn.textContent = '⏳ Cargando desde Sheet...'; btn.disabled = true; }
-  setStatus('Descargando datos remotos...', 'loading');
-  const unNames = [...UN_ACTIVAS].map(u => UN_CONFIG[u].label).join(' · ');
-  mostrarLoader('Cargando datos...', `UN activas: ${unNames}`);
+// ============================================================
+// HELPER COMPARTIDO: ensambla las hojas BAU (vengan de Google Sheets
+// o de un archivo Excel local) → filasRawPorUn → semanas → reprocesa.
+// Mismo código para ambas fuentes, así nunca divergen.
+// ============================================================
+function ensamblarBauYProcesar(bauPorUn, fallosBau, unActivas) {
+  __fallosBauUltimaCarga = [...(fallosBau || [])];
+  filasRawPorUn = {};
 
-  const forceRefresh = opts.forceRefresh === true;
+  for (const un of (unActivas || UN_LISTA)) {
+    const data = bauPorUn[un];
+    if (!data || !data.table || data.status === 'error') continue;
+    const parsed = gvizDataAFilas(data);
+    if (!parsed || parsed.filas.length < 2) continue;
 
-  // Actualizar título principal según UNs activas
-  actualizarTituloUN();
-  // Re-sincronizar pills de swaps con la selección del sidebar
-  if (typeof renderSwapUnPills === 'function') renderSwapUnPills();
+    // esTour ROBUSTO: solo las columnas que procesarFilasTourInterno REALMENTE usa.
+    const _H = parsed.header.map(h => String(h).trim());
+    const _tiene = n => _H.includes(n);
+    const esTour = _tiene('Task Type')
+                && (_tiene('Service Name') || _tiene('Route'))
+                && _tiene('Distance KM')
+                && _tiene('St Lat') && _tiene('End Lat');
 
-  // 1) PRIMERO cargar Inputs (compartido entre todas las UNs)
-  //    Forzamos headers=1 porque la hoja Inputs es 100% texto y GViz a veces
-  //    no detecta sola la fila de encabezado (devuelve labels vacíos).
-  const pInputs = fetchGVizSheet(GOOGLE_SHEET_NAME_INPUTS, { timeoutMs: 15000, useCache: !forceRefresh, headers: 1 })
-    .then(data => { procesarRespuestaInputs(data); return data; })
-    .catch(e => { console.warn('✗ Inputs:', e.message); return null; });
+    const idxTemp = {};
+    parsed.header.forEach((h, i) => { idxTemp[String(h).trim()] = i; });
+    const cSemana = idxTemp['Semana'] ?? idxTemp['SEMANA'] ?? idxTemp['Week'] ?? idxTemp['WEEK']
+                 ?? idxTemp['Sem'] ?? idxTemp['SEM'] ?? idxTemp['NoSemana'] ?? idxTemp['Nº Semana']
+                 ?? idxTemp['No Semana'] ?? idxTemp['# Semana'];
 
-  // 2) Zonas (compartido)
-  const pZonas = fetchGVizSheet(GOOGLE_SHEET_NAME_RUTAS, { timeoutMs: 15000, useCache: !forceRefresh }).catch(e => { console.warn('Zonas:', e.message); return null; });
-  pZonas.then(data => { if (data) procesarRespuestaZonas(data); });
+    filasRawPorUn[un] = { filas: parsed.filas, header: parsed.header, cSemana, esTour };
+  }
 
-  // 3) Cargar TODAS las UN (no solo las activas) → el filtro de UN_ACTIVAS
-  //    se aplica después en pantalla sin re-descargar. Así alternar UNs es
-  //    instantáneo, sin esperas.
-  const unActivas = [...UN_LISTA];  // SIEMPRE las 3
-  const bauPorUn   = {};   // { un: data }
-  const factPorUn  = {};
-  const plantPorUn = {};
+  if (!Object.keys(filasRawPorUn).length) {
+    throw new Error('Ninguna hoja BAU tiene datos (revisa los nombres de las pestañas)');
+  }
 
-  const promesasBau = unActivas.map(un => {
-    return fetchGVizSheet(sheetDeUn(un, 'bau'), { timeoutMs: 15000, useCache: !forceRefresh })
-      .then(data => { bauPorUn[un] = data; })
-      .catch(e => { console.warn(`BAU ${un}:`, e.message); bauPorUn[un] = null; });
+  // Reunir TODAS las semanas de TODAS las UNs (normalizadas: 50 = 50.00)
+  const semanasSet = new Set();
+  for (const un of Object.keys(filasRawPorUn)) {
+    const { filas, cSemana } = filasRawPorUn[un];
+    if (cSemana === undefined) continue;
+    for (let i = 1; i < filas.length; i++) {
+      const v = normSemana(filas[i]?.[cSemana]);
+      if (v !== '') semanasSet.add(v);
+    }
+  }
+  semanasDisponibles = [...semanasSet].sort((a, b) => {
+    const na = parseFloat(a), nb = parseFloat(b);
+    if (!isNaN(na) && !isNaN(nb)) return nb - na;
+    return b.localeCompare(a);
   });
-  const promesasFact = unActivas.map(un => {
-    return fetchGVizSheet(sheetDeUn(un, 'fact'), { timeoutMs: 20000, useCache: !forceRefresh })
-      .then(data => { factPorUn[un] = data; })
-      .catch(e => { console.warn(`Facturación ${un}:`, e.message); factPorUn[un] = null; });
-  });
-  const promesasPlant = unActivas.map(un => {
-    return fetchGVizSheet(sheetDeUn(un, 'plantilla'), { timeoutMs: 15000, useCache: !forceRefresh })
-      .then(data => { plantPorUn[un] = data; })
-      .catch(e => { console.warn(`Plantilla ${un}:`, e.message); plantPorUn[un] = null; });
-  });
 
-  // Procesar fact y plantilla (apilan en sus estructuras globales)
-  Promise.all(promesasFact).then(() => {
-    // Reset facturación antes de re-cargar (una SOLA vez, antes de iterar)
+  if (!semanaSeleccionada && semanasDisponibles.length) {
+    semanaSeleccionada = semanasDisponibles[0];
+  }
+
+  const selSem = document.getElementById('semanaFilter');
+  const wrapSem = document.getElementById('semanaFilterWrap');
+  if (selSem && wrapSem) {
+    if (semanasDisponibles.length) {
+      selSem.innerHTML = '<option value="">Todas las semanas</option>' +
+        semanasDisponibles.map(s => `<option value="${s}"${s === semanaSeleccionada ? ' selected' : ''}>Semana ${s}</option>`).join('');
+      wrapSem.style.display = 'block';
+    } else {
+      wrapSem.style.display = 'none';
+    }
+  }
+
+  reprocesarTodasLasUn();
+}
+
+// ============================================================
+// Convierte una matriz [[header...],[fila...]] (sheet_to_json header:1)
+// al formato GViz {table:{cols,rows}} que consumen los procesadores.
+// Así TODO el pipeline se reutiliza tal cual con un archivo local.
+// ============================================================
+function aoaAGViz(aoa) {
+  if (!aoa || !aoa.length) return { table: { cols: [], rows: [] }, status: 'ok' };
+  const header = (aoa[0] || []).map(h => String(h ?? ''));
+  const cols = header.map(h => ({ label: h, id: h, type: 'string' }));
+  const rows = [];
+  for (let i = 1; i < aoa.length; i++) {
+    const r = aoa[i] || [];
+    rows.push({ c: header.map((_, j) => ({ v: (r[j] === '' ? null : r[j]) })) });
+  }
+  return { table: { cols, rows }, status: 'ok' };
+}
+
+// ============================================================
+// CARGA DESDE ARCHIVO EXCEL LOCAL (bypass total de Google Sheets).
+// Lee todas las pestañas del .xlsx y las mete al MISMO pipeline.
+// Determinístico: sin cache, sin timeouts, sin truncados.
+// ============================================================
+async function cargarDesdeArchivoExcel(file) {
+  if (!file) return;
+  if (typeof __kmToken !== 'undefined') __kmToken++;  // detener carga de Google en segundo plano
+  if (typeof kmProgreso === 'function') kmProgreso(null);
+  try {
+    setStatus('Leyendo archivo Excel...', 'loading');
+    mostrarLoader('Leyendo archivo local...', file.name);
+
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+
+    // Buscar pestaña por nombre (exacto, o ignorando mayúsculas/espacios)
+    const nombreReal = (objetivo) => {
+      const t = String(objetivo).trim().toLowerCase();
+      return wb.SheetNames.find(n => String(n).trim().toLowerCase() === t) || null;
+    };
+    const leerHoja = (objetivo, opts = {}) => {
+      const real = nombreReal(objetivo);
+      if (!real) return null;
+      const aoa = XLSX.utils.sheet_to_json(wb.Sheets[real], { header: 1, defval: '', raw: opts.raw !== false });
+      if (!aoa || aoa.length < 1) return null;
+      return aoaAGViz(aoa);
+    };
+
+    // 1) Inputs (asignaciones) y Zonas
+    const dInputs = leerHoja(GOOGLE_SHEET_NAME_INPUTS, { raw: false });
+    if (dInputs) procesarRespuestaInputs(dInputs);
+    else console.warn('✗ No encontré la pestaña "Inputs" en el archivo');
+    const dZonas = leerHoja(GOOGLE_SHEET_NAME_RUTAS, { raw: false });
+    if (dZonas) procesarRespuestaZonas(dZonas);
+
+    // 2) Facturación + Plantilla por UN
     viajesFacturacion = new Map();
     viajesFactCargados = false;
-    unActivas.forEach(un => {
-      if (factPorUn[un]) {
-        const antesSize = viajesFacturacion.size;
-        procesarRespuestaFacturacion(factPorUn[un]);
-        const agregados = viajesFacturacion.size - antesSize;
-        console.log(`   · Fact ${un}: +${agregados} operadores (total ${viajesFacturacion.size})`);
-      }
-    });
-  });
-  Promise.all(promesasPlant).then(() => {
-    // Reset plantilla antes de re-cargar
     operadoresPlantilla = [];
-    unActivas.forEach(un => {
-      if (plantPorUn[un]) procesarRespuestaPlantilla(plantPorUn[un], un);
+    UN_LISTA.forEach(un => {
+      const df = leerHoja(UN_CONFIG[un].fact, { raw: false });
+      if (df) procesarRespuestaFacturacion(df);
+      const dp = leerHoja(UN_CONFIG[un].plantilla, { raw: false });
+      if (dp) procesarRespuestaPlantilla(dp, un);
     });
+
+    // 3) BAU por UN
+    const bauPorUn = {};
+    const fallosBau = [];
+    const faltantes = [];
+    UN_LISTA.forEach(un => {
+      const db = leerHoja(UN_CONFIG[un].bau);
+      if (!db) { bauPorUn[un] = null; fallosBau.push(un); faltantes.push(UN_CONFIG[un].bau); }
+      else bauPorUn[un] = db;
+    });
+
+    // 4) Ensamblar con el MISMO helper que Google Sheets
+    ensamblarBauYProcesar(bauPorUn, fallosBau, UN_LISTA);
+
+    ocultarLoader();
+    __fuenteDatos = 'archivo';
+    try { localStorage.setItem('fuente_datos', 'archivo'); localStorage.setItem('archivo_nombre', file.name); } catch (e) {}
+    const falt = faltantes.length ? ` · faltaron: ${faltantes.join(', ')}` : '';
+    console.log(`✓ Cargado desde archivo "${file.name}"${falt}`);
+    if (faltantes.length) {
+      alert('Archivo cargado, pero NO encontré estas pestañas:\n\n' + faltantes.join('\n') +
+            '\n\nVerifica que el Excel tenga esas pestañas con esos nombres exactos.');
+    }
+  } catch (e) {
+    ocultarLoader();
+    setStatus('Error al leer archivo', 'error');
+    console.error(e);
+    alert('Error leyendo el archivo Excel:\n\n' + e.message);
+  }
+}
+
+// ============================================================
+// CARGA RÁPIDA POR SEMANA (v21, buenas prácticas del dashboard NS)
+//  1) Google filtra: solo la semana más reciente y solo filas DH-BS,
+//     solo las columnas que se usan. (Antes: las 3 hojas BAU completas.)
+//  2) Las 3 unidades se piden en paralelo.
+//  3) Se pinta en cuanto llega esa semana.
+//  4) Tras bambalinas: el resto de semanas, con barra de progreso.
+//  5) Cada semana se guarda en el navegador: la próxima apertura es inmediata.
+// ============================================================
+const KM_COLS_NECESARIAS = ['Seg Day', 'St Lat', 'St Long', 'End Lat', 'End Long', 'Arrival Time', 'Distance KM',
+  'Service Name', 'Route', 'Tour Service Client', 'Tour Driver Name', 'BAU Driver', 'Tour Driver Roster ID',
+  'Tour Unit ID', 'Task Type', 'Service ID'];
+const KM_SEM_NOMBRES = ['semana', 'week', 'sem', 'nosemana', 'nº semana', 'no semana', '# semana'];
+
+let KM_META = {};      // { un: {sheet, sel, header, semL, semName, taskL, ok} }
+let KM_IDX = {};       // { un: [{raw, w, n}] }  semanas que existen en la hoja
+let KM_SEMANAS = {};   // { un: Map(semana -> filas[]) }  semanas ya en memoria
+let __kmToken = 0;
+let __kmErrores = {};  // { un: 'mensaje' } para el panel
+
+function kmColLetra(i) { let s = '', n = i + 1; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+function kmMetaKey(sheet) { return `km_bau_meta_v1_${GOOGLE_SHEET_ID}_${sheet}`; }
+function kmIdxKey(sheet) { return `km_semidx_v1_${GOOGLE_SHEET_ID}_${sheet}`; }
+
+function construirMetaBau(sheet, headerCompleto) {
+  const H = (headerCompleto || []).map(h => String(h ?? '').trim());
+  const want = new Set(KM_COLS_NECESARIAS);
+  const letras = [], nombres = [];
+  let semL = '', semName = '', taskL = '';
+  H.forEach((h, i) => {
+    const L = kmColLetra(i);
+    if (!semL && KM_SEM_NOMBRES.includes(h.toLowerCase())) { semL = L; semName = h; letras.push(L); nombres.push(h); return; }
+    if (want.has(h)) { letras.push(L); nombres.push(h); if (h === 'Task Type') taskL = L; }
   });
+  return { sheet, sel: letras.join(','), header: nombres, semL, semName, taskL, ok: !!(semL && taskL && letras.length >= 8) };
+}
 
-  return new Promise((resolve, reject) => {
-    Promise.all([pInputs, ...promesasBau]).then(() => {
-      try {
-        // ============================================================
-        // NUEVO: procesar cada UN por SEPARADO con su propia hoja y
-        // acumular en operadores global. Así cada UN mantiene su propio
-        // orden de columnas, sus propias semanas, y no se contaminan entre sí.
-        // ============================================================
-        filasRawPorUn = {};  // {Garcia: {filas, header, cSemana, esTour}, ...}
+async function obtenerMetaBau(sheet, force) {
+  if (!force) {
+    try { const o = JSON.parse(localStorage.getItem(kmMetaKey(sheet)) || 'null'); if (o && o.ok && o.sel) return o; } catch (e) {}
+  }
+  const d = await gvizTablaQuery(sheet, 'SELECT * LIMIT 1', { timeoutMs: 60000 });
+  const meta = construirMetaBau(sheet, d.h);
+  if (meta.ok) { try { localStorage.setItem(kmMetaKey(sheet), JSON.stringify(meta)); } catch (e) {} }
+  return meta;
+}
 
-        for (const un of unActivas) {
-          const data = bauPorUn[un];
-          if (!data || !data.table || data.status === 'error') continue;
-          const parsed = gvizDataAFilas(data);
-          if (!parsed || parsed.filas.length < 2) continue;
+function indiceSemanasCache(meta) {
+  try { const o = JSON.parse(localStorage.getItem(kmIdxKey(meta.sheet)) || 'null'); if (o && Array.isArray(o.idx) && o.idx.length) return o.idx; } catch (e) {}
+  return null;
+}
+async function obtenerIndiceSemanas(meta) {
+  const q = `SELECT ${meta.semL}, COUNT(${meta.taskL}) WHERE ${meta.taskL} = 'DH-BS' GROUP BY ${meta.semL}`;
+  const d = await gvizTablaQuery(meta.sheet, q, { timeoutMs: 60000 });
+  const out = [];
+  d.r.forEach(a => {
+    const raw = String(a[0] ?? '').trim();
+    const w = normSemana(raw);
+    const n = parseInt(String(a[1] ?? '').replace(/[^\d]/g, ''), 10) || 0;
+    if (w !== '' && n > 0) out.push({ raw, w, n });
+  });
+  if (out.length) { try { localStorage.setItem(kmIdxKey(meta.sheet), JSON.stringify({ ts: Date.now(), idx: out })); } catch (e) {} }
+  return out;
+}
 
-          const esTour = parsed.header.includes('Task Type') && parsed.header.includes('Deadhead');
+async function descargarSemanaBau(meta, wk) {
+  const esNum = /^-?\d+(\.\d+)?$/.test(wk.raw);
+  const qNum = `SELECT ${meta.sel} WHERE ${meta.semL} = ${esNum ? Number(wk.raw) : 0} AND ${meta.taskL} = 'DH-BS'`;
+  const qTxt = `SELECT ${meta.sel} WHERE ${meta.semL} = '${String(wk.raw).replace(/'/g, "''")}' AND ${meta.taskL} = 'DH-BS'`;
+  let d = null, err = null;
+  if (esNum) { try { d = await gvizTablaQuery(meta.sheet, qNum, { timeoutMs: 90000 }); } catch (e) { err = e; } }
+  if (!d || !d.r.length) {
+    try { const d2 = await gvizTablaQuery(meta.sheet, qTxt, { timeoutMs: 90000 }); if (d2.r.length || !d) d = d2; }
+    catch (e) { if (!d) throw (err || e); }
+  }
+  // Si alguien movió columnas en la hoja, la "foto" de columnas ya no sirve
+  if (d.h.join('|') !== meta.header.join('|')) { const e = new Error('Las columnas de la hoja cambiaron'); e.code = 'HEADER_CAMBIO'; throw e; }
+  return d;
+}
 
-          // Localizar columna "Semana" DENTRO del header de esta UN
-          const idxTemp = {};
-          parsed.header.forEach((h, i) => { idxTemp[String(h).trim()] = i; });
-          const cSemana = idxTemp['Semana'] ?? idxTemp['SEMANA'] ?? idxTemp['Week'] ?? idxTemp['WEEK']
-                       ?? idxTemp['Sem'] ?? idxTemp['SEM'] ?? idxTemp['NoSemana'] ?? idxTemp['Nº Semana']
-                       ?? idxTemp['No Semana'] ?? idxTemp['# Semana'];
+function kmFirma(rows) {
+  let h = 5381;
+  const s = JSON.stringify(rows || []);
+  for (let i = 0; i < s.length; i += 7) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return (rows ? rows.length : 0) + ':' + h;
+}
 
-          filasRawPorUn[un] = { filas: parsed.filas, header: parsed.header, cSemana, esTour };
+// Carga UNA semana de UNA unidad: primero caché del navegador, si no, Google.
+async function kmCargarSemanaUn(un, w, { force = false, soloRed = false } = {}) {
+  const meta = KM_META[un];
+  if (!meta || !meta.ok) return false;
+  const wk = (KM_IDX[un] || []).find(x => x.w === w);
+  if (!wk) return false;
+  const key = `${GOOGLE_SHEET_ID}|${meta.sheet}|${w}`;
+  if (!force && !soloRed) {
+    const c = await kmIdbGet(key);
+    const viejo = c && c.ts && (Date.now() - c.ts) > 24 * 3600 * 1000 && w !== kmSemanasOrdenadas()[0];
+    if (c && !viejo && Array.isArray(c.r) && c.h && c.h.join('|') === meta.header.join('|')) {
+      KM_SEMANAS[un].set(w, c.r);
+      return 'cache';
+    }
+  }
+  let d;
+  try {
+    d = await descargarSemanaBau(meta, wk);
+  } catch (e) {
+    if (e.code !== 'HEADER_CAMBIO') throw e;
+    KM_META[un] = await obtenerMetaBau(meta.sheet, true);
+    KM_SEMANAS[un] = new Map();  // las semanas viejas tienen otro orden de columnas
+    d = await descargarSemanaBau(KM_META[un], wk);
+  }
+  KM_SEMANAS[un].set(w, d.r);
+  kmIdbPut(`${GOOGLE_SHEET_ID}|${KM_META[un].sheet}|${w}`, { h: KM_META[un].header, r: d.r, ts: Date.now() });
+  return 'red';
+}
+
+// Arma filasRawPorUn (lo que consume todo el dashboard) con las semanas en memoria
+function kmReconstruirFilasRaw() {
+  filasRawPorUn = {};
+  UN_LISTA.forEach(un => {
+    const meta = KM_META[un], m = KM_SEMANAS[un];
+    if (!meta || !meta.ok || !m || !m.size) return;
+    const filas = [meta.header.slice()];
+    [...m.keys()].sort((a, b) => parseFloat(b) - parseFloat(a)).forEach(w => {
+      const rows = m.get(w);
+      for (let i = 0; i < rows.length; i++) filas.push(rows[i]);
+    });
+    const H = meta.header, t = n => H.includes(n);
+    const cSem = H.indexOf(meta.semName);
+    filasRawPorUn[un] = {
+      filas, header: H.slice(), cSemana: cSem >= 0 ? cSem : undefined,
+      esTour: t('Task Type') && (t('Service Name') || t('Route')) && t('Distance KM') && t('St Lat') && t('End Lat')
+    };
+  });
+}
+
+function kmSemanasOrdenadas() {
+  const set = new Set();
+  UN_LISTA.forEach(un => {
+    (KM_IDX[un] || []).forEach(x => set.add(x.w));
+    const m = KM_SEMANAS[un]; if (m) m.forEach((_, w) => set.add(w));
+  });
+  return [...set].sort((a, b) => {
+    const na = parseFloat(a), nb = parseFloat(b);
+    if (!isNaN(na) && !isNaN(nb)) return nb - na;
+    return String(b).localeCompare(String(a));
+  });
+}
+
+function kmPoblarSemanas() {
+  semanasDisponibles = kmSemanasOrdenadas();
+  const selSem = document.getElementById('semanaFilter');
+  const wrapSem = document.getElementById('semanaFilterWrap');
+  if (!selSem || !wrapSem) return;
+  if (!semanasDisponibles.length) { wrapSem.style.display = 'none'; return; }
+  const sel = normSemana(semanaSeleccionada);
+  selSem.innerHTML = '<option value="">Todas las semanas</option>' +
+    semanasDisponibles.map(s => `<option value="${s}"${s === sel ? ' selected' : ''}>Semana ${s}</option>`).join('');
+  wrapSem.style.display = 'block';
+}
+
+// Barrita flotante de progreso (carga en segundo plano)
+function kmProgreso(pct, label) {
+  let el = document.getElementById('kmBgProgress');
+  if (pct === null) { if (el) el.style.display = 'none'; return; }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'kmBgProgress';
+    el.style.cssText = 'position:fixed;top:12px;right:14px;z-index:9999;background:#0f172a;color:#e2e8f0;padding:8px 14px;border-radius:10px;font:600 11.5px Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);min-width:220px;border:1px solid rgba(148,163,184,.25)';
+    el.innerHTML = '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span id="kmBgLbl" style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><span id="kmBgPct" style="color:#a3e635"></span></div><div style="height:4px;background:#334155;border-radius:3px;overflow:hidden"><div id="kmBgBar" style="height:100%;width:0;background:#a3e635;transition:width .3s"></div></div>';
+    document.body.appendChild(el);
+  }
+  el.style.display = 'block';
+  const p = Math.max(0, Math.min(100, Math.round(pct)));
+  document.getElementById('kmBgBar').style.width = p + '%';
+  document.getElementById('kmBgPct').textContent = p + '%';
+  if (label) document.getElementById('kmBgLbl').textContent = label;
+}
+
+// Facturación y Plantilla: van DESPUÉS de pintar (no bloquean la pantalla)
+function kmCargarSecundarias(force) {
+  const factPorUn = {}, plantPorUn = {};
+  const pF = UN_LISTA.map(un => fetchGVizSheet(sheetDeUn(un, 'fact'), { timeoutMs: 90000, useCache: !force })
+    .then(d => { factPorUn[un] = d; }).catch(e => console.warn(`Facturación ${un}:`, e.message)));
+  const pP = UN_LISTA.map(un => fetchGVizSheet(sheetDeUn(un, 'plantilla'), { timeoutMs: 60000, useCache: !force })
+    .then(d => { plantPorUn[un] = d; }).catch(e => console.warn(`Plantilla ${un}:`, e.message)));
+  Promise.all(pP).then(() => {
+    operadoresPlantilla = [];
+    UN_LISTA.forEach(un => { if (plantPorUn[un]) procesarRespuestaPlantilla(plantPorUn[un], un); });
+  });
+  Promise.all(pF).then(() => {
+    viajesFacturacion = new Map();
+    viajesFactCargados = false;
+    UN_LISTA.forEach(un => { if (factPorUn[un]) procesarRespuestaFacturacion(factPorUn[un]); });
+  });
+}
+
+// Reintenta una descarga que falló (red lenta, Google ocupado) antes de rendirse
+async function kmReintentar(fn, intentos = 3) {
+  let ultimo;
+  for (let i = 0; i < intentos; i++) {
+    try { return await fn(); }
+    catch (e) { ultimo = e; if (i < intentos - 1) await new Promise(r => setTimeout(r, 1500 * (i + 1))); }
+  }
+  throw ultimo;
+}
+
+async function cargarDesdeGoogleSheet(opts = {}) {
+  const force = opts.forceRefresh === true;
+  const token = ++__kmToken;
+  const mio = () => token === __kmToken;
+  __fuenteDatos = 'google';
+  __kmErrores = {};
+  kmProgreso(null);
+
+  setStatus('Cargando semana más reciente...', 'loading');
+  mostrarLoader('Cargando semana más reciente…', 'Las semanas anteriores se cargan después, en segundo plano');
+  actualizarTituloUN();
+  if (typeof renderSwapUnPills === 'function') renderSwapUnPills();
+
+  if (force) {
+    await kmIdbClear();
+    try {
+      const del = [];
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k.startsWith('km_bau_meta_') || k.startsWith('km_semidx_'))) del.push(k); }
+      del.forEach(k => localStorage.removeItem(k));
+    } catch (e) {}
+  }
+
+  // Inputs y Rutas son chicas: van en paralelo con todo lo demás
+  const pInputs = kmReintentar(() => fetchGVizSheet(GOOGLE_SHEET_NAME_INPUTS, { timeoutMs: 30000, useCache: !force, headers: 1 }))
+    .then(d => procesarRespuestaInputs(d)).catch(e => console.warn('✗ Inputs:', e.message));
+  const pZonas = kmReintentar(() => fetchGVizSheet(GOOGLE_SHEET_NAME_RUTAS, { timeoutMs: 30000, useCache: !force }))
+    .then(d => { if (d) procesarRespuestaZonas(d); }).catch(e => console.warn('Zonas:', e.message));
+
+  KM_SEMANAS = {};
+  UN_LISTA.forEach(un => { KM_SEMANAS[un] = new Map(); });
+  const fallos = new Set();
+
+  // 1) Columnas + índice de semanas de cada unidad (en paralelo)
+  let idxDeCache = false;
+  await Promise.all(UN_LISTA.map(async un => {
+    const sheet = UN_CONFIG[un].bau;
+    try {
+      KM_META[un] = await kmReintentar(() => obtenerMetaBau(sheet, force));
+      if (!KM_META[un].ok) throw new Error(`"${sheet}" no tiene columna de Semana o Task Type`);
+      let idx = force ? null : indiceSemanasCache(KM_META[un]);
+      if (idx) idxDeCache = true;
+      else idx = await kmReintentar(() => obtenerIndiceSemanas(KM_META[un]));
+      KM_IDX[un] = idx || [];
+    } catch (e) {
+      console.warn(`BAU ${un}:`, e.message);
+      KM_IDX[un] = [];
+      fallos.add(un);
+      __kmErrores[un] = e.message;
+    }
+  }));
+  if (!mio()) return;
+
+  const todas = kmSemanasOrdenadas();
+  if (!todas.length) {
+    ocultarLoader();
+    setStatus('No se pudo descargar', 'error');
+    alert('No se pudo leer ninguna hoja BAU de Google Sheets.\n\n' +
+      Object.entries(__kmErrores).map(([u, m]) => `• ${u}: ${m}`).join('\n') +
+      '\n\nRevisa tu internet y que el Sheet esté compartido como "Cualquier persona con el enlace".');
+    return;
+  }
+
+  // 2) Semana objetivo: la más reciente (o la que ya estaba elegida)
+  const previa = normSemana(semanaSeleccionada);
+  const objetivo = (previa && todas.includes(previa)) ? previa : todas[0];
+  mostrarLoader(`Cargando Semana ${objetivo}…`, 'Solo esta semana; las demás se cargan en segundo plano');
+
+  // 3) Esa semana en las 3 unidades, en paralelo
+  const fuentes = {};
+  await Promise.all(UN_LISTA.map(async un => {
+    if (fallos.has(un)) return;
+    try { fuentes[un] = await kmReintentar(() => kmCargarSemanaUn(un, objetivo, { force })); }
+    catch (e) { console.warn(`BAU ${un} semana ${objetivo}:`, e.message); fallos.add(un); __kmErrores[un] = e.message; }
+  }));
+  await Promise.all([pInputs, pZonas]);  // jefes/gerentes y zonas
+  if (!mio()) return;
+
+  semanaSeleccionada = objetivo;
+  kmPoblarSemanas();
+  kmReconstruirFilasRaw();
+  __fallosBauUltimaCarga = [...fallos];
+  try {
+    if (!Object.keys(filasRawPorUn).length) throw new Error('Ninguna hoja BAU tiene datos de la Semana ' + objetivo);
+    reprocesarTodasLasUn();
+  } catch (e) {
+    ocultarLoader();
+    setStatus('Error al procesar', 'error');
+    console.error(e);
+    alert('Error procesando BAU:\n\n' + e.message);
+    return;
+  }
+  ocultarLoader();
+
+  // 4) Facturación y Plantilla, sin bloquear
+  kmCargarSecundarias(force);
+
+  // 5) Tras bambalinas: revalidar y traer el resto de semanas
+  kmSegundoPlano(token, objetivo, fuentes, idxDeCache, force);
+}
+
+async function kmSegundoPlano(token, objetivo, fuentes, idxDeCache, force) {
+  const mio = () => token === __kmToken;
+  try {
+    // a) Si el índice salió del navegador, pedir el fresco (¿hay semana nueva?)
+    if (idxDeCache) {
+      await Promise.all(UN_LISTA.map(async un => {
+        const meta = KM_META[un]; if (!meta || !meta.ok) return;
+        try { const fresh = await obtenerIndiceSemanas(meta); if (fresh.length) KM_IDX[un] = fresh; } catch (e) {}
+      }));
+      if (!mio()) return;
+      kmPoblarSemanas();
+      const nueva = semanasDisponibles[0];
+      if (nueva && nueva !== objetivo && parseFloat(nueva) > parseFloat(objetivo) && normSemana(semanaSeleccionada) === objetivo) {
+        kmProgreso(15, `Llegó la Semana ${nueva}…`);
+        await Promise.all(UN_LISTA.map(un => kmCargarSemanaUn(un, nueva).catch(e => console.warn(e.message))));
+        if (!mio()) return;
+        if (normSemana(semanaSeleccionada) === objetivo) {
+          objetivo = nueva;
+          semanaSeleccionada = nueva;
+          kmPoblarSemanas();
+          kmReconstruirFilasRaw();
+          reprocesarTodasLasUn();
         }
-
-        if (!Object.keys(filasRawPorUn).length) {
-          throw new Error('Ninguna UN activa tiene datos en su hoja BAU');
-        }
-
-        // Reunir TODAS las semanas de TODAS las UNs activas
-        const semanasSet = new Set();
-        for (const un of Object.keys(filasRawPorUn)) {
-          const { filas, cSemana } = filasRawPorUn[un];
-          if (cSemana === undefined) continue;
-          for (let i = 1; i < filas.length; i++) {
-            const v = filas[i]?.[cSemana];
-            if (v != null && String(v).trim() !== '') semanasSet.add(String(v).trim());
-          }
-        }
-        semanasDisponibles = [...semanasSet].sort((a, b) => {
-          const na = parseFloat(a), nb = parseFloat(b);
-          if (!isNaN(na) && !isNaN(nb)) return nb - na;
-          return b.localeCompare(a);
-        });
-
-        // Auto-seleccionar la más reciente si no hay ninguna activa
-        if (!semanaSeleccionada && semanasDisponibles.length) {
-          semanaSeleccionada = semanasDisponibles[0];
-        }
-
-        // Poblar el dropdown de semana
-        const selSem = document.getElementById('semanaFilter');
-        const wrapSem = document.getElementById('semanaFilterWrap');
-        if (selSem && wrapSem) {
-          if (semanasDisponibles.length) {
-            selSem.innerHTML = '<option value="">Todas las semanas</option>' +
-              semanasDisponibles.map(s => `<option value="${s}"${s === semanaSeleccionada ? ' selected' : ''}>Semana ${s}</option>`).join('');
-            wrapSem.style.display = 'block';
-          } else {
-            wrapSem.style.display = 'none';
-          }
-        }
-
-        // Procesar cada UN por separado y acumular
-        reprocesarTodasLasUn();
-
-        if (btn) { btn.textContent = '✓ Cargado'; setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 2000); }
-        ocultarLoader();
-        resolve();
-      } catch (e) {
-        if (btn) { btn.textContent = '❌ Error'; setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 2500); }
-        setStatus('Error al procesar', 'error');
-        ocultarLoader();
-        console.error(e);
-        alert('Error procesando BAU:\n\n' + e.message);
-        reject(e);
       }
-    }).catch(e => {
-      if (btn) { btn.textContent = '❌ Error'; setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 2500); }
-      setStatus('No se pudo descargar', 'error');
-      ocultarLoader();
-      console.error(e);
-      reject(e);
-    });
+    }
+
+    // b) La semana en pantalla salió del navegador → confirmar contra Google
+    const deCache = UN_LISTA.filter(un => fuentes[un] === 'cache');
+    if (deCache.length && objetivo === semanasDisponibles[0]) {
+      kmProgreso(30, 'Revisando cambios de la semana…');
+      let cambio = false;
+      await Promise.all(deCache.map(async un => {
+        const antes = kmFirma(KM_SEMANAS[un].get(objetivo));
+        try { await kmCargarSemanaUn(un, objetivo, { soloRed: true }); } catch (e) { return; }
+        if (kmFirma(KM_SEMANAS[un].get(objetivo)) !== antes) cambio = true;
+      }));
+      if (!mio()) return;
+      if (cambio && normSemana(semanaSeleccionada) === objetivo) { kmReconstruirFilasRaw(); reprocesarTodasLasUn(); }
+    }
+
+    // c) El resto de semanas, de la más nueva a la más vieja (3 a la vez)
+    const tareas = [];
+    UN_LISTA.forEach(un => (KM_IDX[un] || []).forEach(x => { if (KM_SEMANAS[un] && !KM_SEMANAS[un].has(x.w)) tareas.push([un, x.w]); }));
+    tareas.sort((a, b) => parseFloat(b[1]) - parseFloat(a[1]));
+    if (tareas.length) {
+      let hechas = 0, cursor = 0;
+      kmProgreso(0, 'Cargando semanas anteriores…');
+      const trabajador = async () => {
+        while (cursor < tareas.length) {
+          if (!mio()) return;
+          const [un, w] = tareas[cursor++];
+          try { await kmReintentar(() => kmCargarSemanaUn(un, w, { force })); } catch (e) { console.warn(`Semana ${w} ${un}:`, e.message); }
+          hechas++;
+          kmProgreso(hechas / tareas.length * 100, `Cargando semanas anteriores (${hechas}/${tareas.length})…`);
+        }
+      };
+      await Promise.all([trabajador(), trabajador(), trabajador()]);
+      if (!mio()) return;
+      kmReconstruirFilasRaw();
+      if (!normSemana(semanaSeleccionada)) reprocesarTodasLasUn();  // "Todas" necesita todo
+    }
+    kmProgreso(100, 'Todas las semanas listas');
+    setTimeout(() => { if (mio()) kmProgreso(null); }, 1400);
+  } catch (e) {
+    console.warn('Carga en segundo plano:', e);
+    kmProgreso(null);
+  }
+}
+
+// Cambio de semana: si esa semana aún no llega, se pide YA (solo esa)
+async function kmCambiarSemana(val) {
+  semanaSeleccionada = val;
+  const w = normSemana(val);
+  const faltan = [];
+  UN_LISTA.forEach(un => {
+    const meta = KM_META[un]; if (!meta || !meta.ok || !KM_SEMANAS[un]) return;
+    const lista = w ? [w] : (KM_IDX[un] || []).map(x => x.w);
+    lista.forEach(s => { if ((KM_IDX[un] || []).some(x => x.w === s) && !KM_SEMANAS[un].has(s)) faltan.push([un, s]); });
   });
+  if (faltan.length) {
+    mostrarLoader(w ? `Cargando Semana ${w}…` : 'Cargando todas las semanas…', '');
+    await Promise.all(faltan.map(([un, s]) => kmReintentar(() => kmCargarSemanaUn(un, s)).catch(e => console.warn(`Semana ${s} ${un}:`, e.message))));
+    ocultarLoader();
+  }
+  if (semanaSeleccionada !== val) return;  // el usuario cambió otra vez mientras cargaba
+  kmReconstruirFilasRaw();
+  reprocesarTodasLasUn();
 }
 
 // Actualiza el título del bloque KPI según UNs activas
@@ -10047,6 +10830,7 @@ function procesarRespuestaInputs(data) {
 
     // Resetear mapas
     JEFES_POR_PLANTA = {};
+    JEFES_POR_PLANTA_UN = {};
     GERENTES_POR_JEFE = {};
     COORDINADOR_PLANTA = {};
     PLANTA_UN = {};
@@ -10060,6 +10844,7 @@ function procesarRespuestaInputs(data) {
 
     const muestras = [];
     const porUn = {};  // conteo por UN para log
+    const jefesPorUnInputs = {};  // plantas con jefe por UN (diagnóstico)
 
     rows.forEach(r => {
       const c = r.c;
@@ -10070,13 +10855,17 @@ function procesarRespuestaInputs(data) {
       // la UI luego filtra por UNs activas al desplegar.
       let un = iUN !== undefined ? normalizarPlanta(c[iUN]?.v ?? c[iUN]?.f) : '';
       // Normalizar sinónimos comunes para que casen con nuestras llaves canonicas
-      if (un === 'MONTERREY' || un === 'MTY' || un === 'STP MONTERREY' || un === 'SETTEPI MONTERREY') un = 'Monterrey';
-      else if (un === 'LIPU' || un === 'LIPU MONTERREY' || un === 'LIPU MTY') un = 'Lipu';
-      else if (un === 'GARCIA' || un === 'STP GARCIA' || un === 'SETTEPI GARCIA') un = 'Garcia';
+      {
+        const U = String(un || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+        if (U.includes('LIPU')) un = 'Lipu';                     // "LIPU", "LIPU MTY", "Lipu Monterrey"...
+        else if (U.includes('GARC')) un = 'Garcia';
+        else if (U.includes('MONT') || U.includes('MTY') || U.includes('APOD')) un = 'Monterrey';
+      }
       if (un) porUn[un] = (porUn[un] || 0) + 1;
 
       const coord = iCoord !== undefined ? normalizarPlanta(c[iCoord]?.v ?? c[iCoord]?.f) : '';
       const jefe  = iJefe  !== undefined ? normalizarPlanta(c[iJefe]?.v  ?? c[iJefe]?.f)  : '';
+      if (un && jefe) jefesPorUnInputs[un] = (jefesPorUnInputs[un] || 0) + 1;
       const ger   = iGer   !== undefined ? normalizarPlanta(c[iGer]?.v   ?? c[iGer]?.f)   : '';
 
       // Detectar si tiene subdivisión
@@ -10095,11 +10884,19 @@ function procesarRespuestaInputs(data) {
         } else {
           COORDINADOR_PLANTA[plantaBase] = coord;
         }
+        const ckB = claveCanonica(plantaBase); if (ckB) COORDINADOR_PLANTA['##' + ckB] = coord;
+        const ckR = claveCanonica(plantaRaw);  if (ckR) COORDINADOR_PLANTA['##' + ckR] = coord;
       }
       // Jefe: tanto por plantaBase como por plantaRaw (si son distintas)
       if (jefe) {
         JEFES_POR_PLANTA[plantaBase] = jefe;
         if (plantaRaw !== plantaBase) JEFES_POR_PLANTA[plantaRaw] = jefe;
+        const ckB = claveCanonica(plantaBase); if (ckB) JEFES_POR_PLANTA['##' + ckB] = jefe;
+        const ckR = claveCanonica(plantaRaw);  if (ckR) JEFES_POR_PLANTA['##' + ckR] = jefe;
+        const T = (JEFES_POR_PLANTA_UN[un || ''] = JEFES_POR_PLANTA_UN[un || ''] || {});
+        T[plantaBase] = jefe; T[plantaRaw] = jefe;
+        if (ckB) T['##' + ckB] = jefe;
+        if (ckR) T['##' + ckR] = jefe;
       }
       // Gerente: por jefe
       if (ger && jefe) GERENTES_POR_JEFE[jefe] = ger;
@@ -10111,6 +10908,8 @@ function procesarRespuestaInputs(data) {
         PLANTA_UN[plantaBase] = un;
         if (plantaRaw !== plantaBase) PLANTA_UN[plantaRaw] = un;
         if (subdiv) PLANTA_UN[`${plantaBase}|${subdiv}`] = un;
+        const ckB = claveCanonica(plantaBase); if (ckB) PLANTA_UN['##' + ckB] = un;
+        const ckR = claveCanonica(plantaRaw);  if (ckR) PLANTA_UN['##' + ckR] = un;
       }
 
       if (muestras.length < 3) muestras.push({ plantaRaw, plantaBase, subdiv, coord, jefe, ger });
@@ -10118,6 +10917,8 @@ function procesarRespuestaInputs(data) {
     });
 
     INPUTS_CARGADOS = true;
+    __diagInputs = { porUn: { ...porUn }, jefesPorUn: { ...jefesPorUnInputs }, totalJefes: Object.keys(JEFES_POR_PLANTA).length };
+    try { renderPanelCarga(); } catch (e) {}
     console.log(`✓ Inputs cargado: ${filasOK} asignaciones (todas las UN)`);
     console.log(`   · Distribución por UN:`, porUn);
     console.log(`   · ${Object.keys(JEFES_POR_PLANTA).length} plantas con jefe`);
@@ -10126,11 +10927,12 @@ function procesarRespuestaInputs(data) {
     console.log(`   · Primeras 3 filas parseadas:`, muestras);
 
     // Si ya hay operadores cargados, re-aplicar asignaciones Y diagnosticar matches
-    if (operadores.length) {
+    if (operadores.length || operadoresTodosMaster.length) {
       let sinJefe = 0, conJefe = 0;
       const ejemplosSin = [];
-      operadores.forEach(o => {
-        o.jefe = jefeDe(o.planta);
+      const todos = new Set([...operadoresTodosMaster, ...operadores]);
+      todos.forEach(o => {
+        o.jefe = o.un ? jefeDeUN(o.planta, o.un) : jefeDe(o.planta);
         o.gerente = gerenteDe(o.jefe);
         o.coordinador = coordinadorDe(o.planta, o.ruta);
         if (o.jefe === 'SIN ASIGNAR') {
@@ -10519,6 +11321,11 @@ async function cargarFacturacion() {
 // Filtro de semana - al cambiar, re-procesa cada UN por separado
 document.getElementById('semanaFilter').addEventListener('change', (e) => {
   semanaSeleccionada = e.target.value;
+  // Carga rápida por semana (Google): si esa semana no ha llegado, se pide ya
+  if (__fuenteDatos === 'google' && Object.keys(KM_META).length) {
+    kmCambiarSemana(e.target.value);
+    return;
+  }
   // Si tenemos datos raw multi-UN, usar el orquestador
   if (filasRawPorUn && Object.keys(filasRawPorUn).length) {
     reprocesarTodasLasUn();
