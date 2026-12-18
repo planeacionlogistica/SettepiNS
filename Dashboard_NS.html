@@ -193,6 +193,29 @@ th.sort-asc,th.sort-desc{background:#2c3a55 !important;}
 .filter-active-badge{display:inline-block;background:var(--green);color:var(--navy);font-size:.58rem;font-weight:700;padding:.1rem .35rem;border-radius:8px;margin-left:.3rem;vertical-align:middle;}
 .td-pct-late{color:var(--red);font-weight:700;font-size:.8rem;}
 
+/* ── Filtro de rutas con casillas ── */
+.rk-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.3rem;background:var(--bg);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:.28rem .4rem;font-size:.72rem;font-family:"Inter",sans-serif;cursor:pointer;text-align:left;}
+.rk-head:focus-visible{outline:none;border-color:var(--green);box-shadow:0 0 0 2px rgba(126,211,33,.15);}
+.rk-head.partial{border-color:var(--green);background:rgba(126,211,33,.12);font-weight:700;}
+.rk-arrow{font-size:.52rem;color:var(--muted);transition:transform .15s;}
+.rk-head[aria-expanded="true"] .rk-arrow{transform:rotate(180deg);}
+.rk-panel{border:1px solid var(--border);border-radius:6px;padding:.3rem;background:var(--white);}
+.rk-search{padding-right:.4rem;}
+.rk-actions{display:flex;gap:.25rem;margin:.3rem 0;}
+.rk-actions button{flex:1;background:var(--white);border:1px solid var(--border);border-radius:5px;color:var(--navy);font-size:.64rem;font-weight:600;font-family:"Inter",sans-serif;padding:.22rem 0;cursor:pointer;}
+.rk-actions button:hover{border-color:var(--green2);}
+.rk-list{max-height:230px;overflow-y:auto;}
+.rk-row{position:relative;display:flex;align-items:flex-start;gap:.2rem;border-radius:4px;padding:.2rem .15rem;}
+.rk-row:hover{background:#f0f4ff;}
+.fg .rk-row label{flex:1;min-width:0;display:flex;align-items:flex-start;gap:.35rem;font-size:.68rem;font-weight:500;line-height:1.3;color:var(--text);letter-spacing:0;text-transform:none;cursor:pointer;}
+.rk-row label span{min-width:0;overflow-wrap:anywhere;}
+.rk-row input{flex-shrink:0;width:13px;height:13px;margin:1px 0 0;accent-color:var(--green2);cursor:pointer;}
+.rk-row input:not(:checked)+span{color:var(--muted);}
+.rk-only{position:absolute;right:2px;top:2px;background:#f0f4ff;border:none;color:var(--muted);font-size:.62rem;font-family:"Inter",sans-serif;text-decoration:underline;cursor:pointer;padding:.05rem .1rem;opacity:0;}
+.rk-row:hover .rk-only,.rk-only:focus-visible{opacity:1;}
+@media(hover:none){.rk-only{position:static;flex-shrink:0;background:none;opacity:1;}}
+.rk-empty{font-size:.68rem;color:var(--muted);padding:.4rem .2rem;}
+
 /* ════════════ MOBILE ════════════ */
 @media(max-width:768px){
   nav{padding:10px 16px;gap:10px;}
@@ -204,6 +227,7 @@ th.sort-asc,th.sort-desc{background:#2c3a55 !important;}
            border-bottom:1px solid var(--border);padding:.75rem 1rem;gap:.5rem;overflow:visible;}
   .filter-toggle-btn{display:flex;}
   .sidebar-filters{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;}
+  .sidebar-filters .rk-fg,
   .sidebar-filters .fg:nth-last-child(1),
   .sidebar-filters .fg:nth-last-child(2),
   .sidebar-filters .btn-reset{grid-column:1/-1;}
@@ -432,6 +456,22 @@ th.sort-asc,th.sort-desc{background:#2c3a55 !important;}
         </div>
       </div>
 
+      <!-- Rutas con casillas: solo lo palomeado entra al NS -->
+      <div class="fg rk-fg">
+        <label id="rkLbl">Rutas</label>
+        <button type="button" class="rk-head" id="rkHead" onclick="rkToggleOpen()" aria-expanded="false" aria-controls="rkPanel" aria-labelledby="rkLbl rkSum">
+          <span id="rkSum">Todas</span><span class="rk-arrow">▼</span>
+        </button>
+        <div class="rk-panel" id="rkPanel" hidden>
+          <input class="sc-input rk-search" type="text" id="rkSearch" placeholder="Buscar ruta…" aria-label="Buscar ruta" autocomplete="off" oninput="rkRender()">
+          <div class="rk-actions">
+            <button type="button" onclick="rkAll(true)">Todas</button>
+            <button type="button" onclick="rkAll(false)">Ninguna</button>
+          </div>
+          <div class="rk-list" id="rkList"></div>
+        </div>
+      </div>
+
       <div class="fg">
         <label>Gerente</label>
         <div class="sc-wrap" id="sc-ger">
@@ -469,16 +509,6 @@ th.sort-asc,th.sort-desc{background:#2c3a55 !important;}
             id="sc-turno-input" oninput="scFilter('turno')" onfocus="scOpen('turno')" onkeydown="scKey(event,'turno')">
           <span class="sc-arrow">▼</span>
           <div class="sc-dropdown" id="sc-turno-dd"></div>
-        </div>
-      </div>
-
-      <div class="fg">
-        <label>Ruta</label>
-        <div class="sc-wrap" id="sc-ruta">
-          <input class="sc-input" type="text" placeholder="Todas" autocomplete="off"
-            id="sc-ruta-input" oninput="scFilter('ruta')" onfocus="scOpen('ruta')" onkeydown="scKey(event,'ruta')">
-          <span class="sc-arrow">▼</span>
-          <div class="sc-dropdown" id="sc-ruta-dd"></div>
         </div>
       </div>
 
@@ -1318,11 +1348,77 @@ async function loadUbicaciones(){
 }
 
 // ── Searchable selects ────────────────────────────────────────────
-const SC_KEYS  = ['udn','mes','sem','cli','ger','jef','coord','turno','ruta','ope','car'];
+const SC_KEYS  = ['udn','mes','sem','cli','ger','jef','coord','turno','ope','car'];   // 'ruta' usa casillas (ver RUTAS CON CASILLAS)
 const SC_VALS  = Object.fromEntries(SC_KEYS.map(k=>[k,[]]));
 const SC_SEL   = Object.fromEntries(SC_KEYS.map(k=>[k,'']));
 const SC_FOCUS = Object.fromEntries(SC_KEYS.map(k=>[k,-1]));
 const kpiFilter = { ini:'', lle:'' };
+
+// ── RUTAS CON CASILLAS ────────────────────────────────────────────
+// todas=true  → entra todo menos lo que está en set (rutas que quitaste)
+// todas=false → entra solo lo que está en set (después de "Ninguna" o "solo")
+const RK={todas:true,set:new Set(),opts:[],open:false,sig:null,timer:null};
+const rkKey   =r=>(r[C.ruta]||'').trim();
+const rkName  =k=>k||'Sin ruta';
+const rkOn    =k=>RK.todas?!RK.set.has(k):RK.set.has(k);
+const rkActive=()=>!RK.todas||RK.set.size>0;
+const rkEsc   =s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function rkSet(k,on){ if(RK.todas===on) RK.set.delete(k); else RK.set.add(k); }
+function rkReset(){
+  RK.todas=true; RK.set.clear(); RK.sig=null;
+  const q=document.getElementById('rkSearch'); if(q) q.value='';
+}
+function rkVisible(){
+  const q=normStr(document.getElementById('rkSearch').value);
+  return RK.opts.filter(k=>normStr(rkName(k)).includes(q));
+}
+function rkLabel(){
+  const on=RK.opts.filter(rkOn);
+  if(!rkActive()||(RK.opts.length&&on.length===RK.opts.length)) return '';
+  return on.length===1?'Ruta: '+rkName(on[0]):'Rutas: '+on.length+' de '+RK.opts.length;
+}
+function rkSummary(){
+  const on=RK.opts.filter(rkOn).length, partial=!!rkLabel();
+  document.getElementById('rkSum').textContent=partial?on+' de '+RK.opts.length:'Todas'+(RK.opts.length?' ('+RK.opts.length+')':'');
+  document.getElementById('rkHead').classList.toggle('partial',partial);
+}
+const rkSig=vis=>JSON.stringify(vis.map(k=>[RK.opts.indexOf(k),k,rkOn(k)]));
+function rkRender(){
+  rkSummary();
+  if(!RK.open) return;
+  const vis=rkVisible(), list=document.getElementById('rkList');
+  const sig=rkSig(vis);
+  if(sig===RK.sig) return;      // nada cambió: no perder scroll ni foco
+  RK.sig=sig;
+  const top=list.scrollTop;
+  list.innerHTML=vis.length?vis.map(k=>{
+    const i=RK.opts.indexOf(k), n=rkEsc(rkName(k));
+    return `<div class="rk-row"><label title="${n}"><input type="checkbox" ${rkOn(k)?'checked':''} onchange="rkToggle(${i},this.checked)"><span>${n}</span></label><button type="button" class="rk-only" onclick="rkOnly(${i})" title="Dejar solo esta ruta" aria-label="Dejar solo ${n}">solo</button></div>`;
+  }).join(''):'<div class="rk-empty">Sin rutas</div>';
+  list.scrollTop=top;
+}
+// Redibuja con una pausa corta, para poder quitar varias rutas seguidas sin trabarse
+function rkApply(){ rkRender(); clearTimeout(RK.timer); RK.timer=setTimeout(draw,220); }
+function rkToggle(i,on){
+  rkSet(RK.opts[i],on);
+  if(!RK.todas&&RK.opts.every(rkOn)){ RK.todas=true; RK.set.clear(); }
+  RK.sig=rkSig(rkVisible());   // la casilla ya está al día
+  rkApply();
+}
+function rkOnly(i){ const k=RK.opts[i]; RK.todas=false; RK.set=new Set([k]); rkApply(); }
+function rkAll(on){
+  // Con texto en el buscador, solo afecta a las rutas que coinciden
+  if(document.getElementById('rkSearch').value.trim()) rkVisible().forEach(k=>rkSet(k,on));
+  else { RK.todas=on; RK.set.clear(); }
+  rkApply();
+}
+function rkSetOpen(v){
+  RK.open=v;
+  document.getElementById('rkPanel').hidden=!v;
+  document.getElementById('rkHead').setAttribute('aria-expanded',String(v));
+  if(v){ RK.sig=null; rkRender(); }
+}
+function rkToggleOpen(){ rkSetOpen(!RK.open); }
 
 // ── KPI filter ───────────────────────────────────────────────────
 function toggleKpiFilter(panel,val){
@@ -2556,7 +2652,7 @@ function scOpen(key){
   scRenderDD(key);
 }
 function scFilter(key){
-  if(SC_SEL[key]!==''){ SC_SEL[key]=''; cascadeSelects(); draw(); }
+  if(SC_SEL[key]!==''){ SC_SEL[key]=''; if(key==='cli') rkReset(); cascadeSelects(); draw(); }
   document.getElementById('sc-'+key).classList.add('open');
   scRenderDD(key);
 }
@@ -2571,6 +2667,8 @@ function scSelect(e,key){
     switchUdn(val);
     return;
   }
+  // Otro cliente = otras rutas: empezar con todas palomeadas y mostrar la lista
+  if(key==='cli'){ if(SC_SEL.cli!==val) rkReset(); rkSetOpen(val!==''); }
   scSetVal(key,val,lbl);
   document.getElementById('sc-'+key).classList.remove('open');
   // ── Mes: si ese mes aún no está en memoria, se baja solo ese mes ──
@@ -2606,6 +2704,7 @@ function switchUdn(udn){
     return;
   }
   if(!UDN_SHEETS[udn]) return;
+  rkReset();
   const cfg = UDN_SHEETS[udn];
   CURRENT_UDN = udn;
   try{ localStorage.setItem('ns_udn', udn); }catch(e){}
@@ -2699,7 +2798,6 @@ function fillAllSelects(){
   SC_VALS.mes   =[...new Set([...loadedMonths,...AVAIL_MONTHS])].sort((a,b)=>b.localeCompare(a));
   SC_VALS.sem   =uniq(DATA.map(r=>r[C.semana]||''));
   SC_VALS.turno =uniq(DATA.map(r=>(r[C.turno]||'').trim()));
-  SC_VALS.ruta  =uniq(DATA.map(r=>(r[C.ruta]||'').trim()));
   SC_VALS.ope   =uniq(DATA.map(r=>r[C.driver]||''));
   SC_VALS.car   =uniq(DATA.map(r=>r[C.car]||''));
   cascadeSelects();
@@ -2721,7 +2819,8 @@ function cascadeSelects(){
   const baseJef=f.jef?baseGer.filter(r=>r[C.jefe]===f.jef):baseGer;
   SC_VALS.coord=uniq(baseJef.map(r=>(r[C.coord]||'').trim()));
   const baseCoord=f.coord?baseJef.filter(r=>(r[C.coord]||'').trim()===f.coord):baseJef;
-  SC_VALS.ruta =uniq(baseCoord.map(r=>(r[C.ruta]||'').trim()));
+  RK.opts=uniq(baseCoord.map(rkKey));
+  if(baseCoord.some(r=>!rkKey(r))) RK.opts.push('');   // viajes sin ruta
   SC_VALS.turno=uniq(base.map(r=>(r[C.turno]||'').trim()));
   SC_VALS.ope  =uniq(base.map(r=>(r[C.driver]||'').trim()));
   SC_VALS.car  =uniq(base.map(r=>(r[C.car]||'').trim()));
@@ -2730,6 +2829,7 @@ function cascadeSelects(){
   // UDN siempre son los 3 libros disponibles; nunca filtra rows (eso cambia el SHEET_ID)
   SC_VALS.udn = UDN_LIST.slice();
   SC_SEL.udn  = '';
+  rkRender();
 }
 
 function onFilterChange(){ draw(); }
@@ -2744,7 +2844,6 @@ function getF(){
   return{
     mes:SC_SEL.mes, sem:SC_SEL.sem, udn:SC_SEL.udn, cli:SC_SEL.cli,
     ger:SC_SEL.ger, jef:SC_SEL.jef, coord:SC_SEL.coord, turno:SC_SEL.turno,
-    ruta:SC_SEL.ruta,
     ope:SC_SEL.ope, car:SC_SEL.car,
     fi:document.getElementById('fFi').value,
     ff:document.getElementById('fFf').value,
@@ -2760,6 +2859,7 @@ function resetFilters(){
   });
   document.getElementById('fFi').value='';
   document.getElementById('fFf').value='';
+  rkReset(); rkSetOpen(false);
   kpiFilter.ini=''; kpiFilter.lle='';
   updateKpiActive('ini'); updateKpiActive('lle');
   // Destruir charts para forzar recreación limpia
@@ -2773,6 +2873,7 @@ function filterRows(panelHint){
   const f=getF();
   const activePanel=panelHint||(document.getElementById('panel-llegadas').classList.contains('active')?'lle':'ini');
   const estado=kpiFilter[activePanel];
+  const porRuta=rkActive();
   return DATA.filter(r=>{
     if(f.mes   && rowMonth(r)!==f.mes)   return false;
     if(f.sem   && r[C.semana]!==f.sem)               return false;
@@ -2782,7 +2883,7 @@ function filterRows(panelHint){
     if(f.jef   && r[C.jefe]!==f.jef)                 return false;
     if(f.coord && (r[C.coord]||'').trim()!==f.coord)  return false;
     if(f.turno && (r[C.turno]||'').trim()!==f.turno)  return false;
-    if(f.ruta  && (r[C.ruta]||'').trim()!==f.ruta)    return false;
+    if(porRuta && !rkOn(rkKey(r)))                    return false;
     if(f.ope   && (r[C.driver]||'').trim()!==f.ope)   return false;
     if(f.car   && (r[C.car]||'').trim()!==f.car)      return false;
     if(estado==='ini_solo' && !(countLate(r[C.retardo])===1&&countLate(r[C.llegada])!==1)) return false;
@@ -3356,7 +3457,7 @@ function draw(){
   if(f.jef)   parts.push('Jefe: '+f.jef);
   if(f.coord) parts.push('Coord: '+f.coord);
   if(f.turno) parts.push('Turno: '+f.turno);
-  if(f.ruta)  parts.push('Ruta: '+f.ruta);
+  const rk=rkLabel(); if(rk) parts.push(rk);
   const sfx=parts.length?' – '+parts.join(' · '):'';
 
   const allBase=(()=>{
