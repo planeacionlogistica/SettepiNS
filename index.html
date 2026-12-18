@@ -634,7 +634,7 @@ body.trx-has-maximized .trx-hover-strip{display:block}
           <svg class="chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <div class="menu-category-body">
-          <a href="#" class="menu-item" data-trx-modal="Cobranza.html" data-trx-slug="Cobranza" data-trx-title="Cobranza">
+          <a href="#" class="menu-item" data-trx-modal="Cobranza.html" data-trx-slug="Cobranza" data-trx-title="Cobranza" style="display:none">
             <!-- Cobranza -->
             <svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h4a4 4 0 0 0 0-8H10a4 4 0 0 1 0-8h6"/></svg>
             Cobranza
@@ -719,6 +719,33 @@ const USERS_SHEET_ID   = '1A62ku_xhDK-_h1GaPfm7dhfwuK99W7GjXBgYhdLdzzI'; // Hoja
 const USERS_SHEET_NAME = 'Usuarios';
 const USERS_RANGE      = 'B2:F200';   // Nombre, User, Password, Tipo, Tableros
 const PERMS_RANGE      = 'H2:I50';    // Tipo (col H), Tableros (col I)
+
+/* ================================================================
+   TABLEROS RESTRINGIDOS: solo los ven las personas de la lista,
+   sin importar su Tipo, su lista personal, ni si tienen * o menu:...
+   Los nombres deben ser iguales a la columna Nombre de la hoja
+   (no importan acentos, mayusculas ni espacios de mas).
+   ================================================================ */
+const TRX_RESTRINGIDOS = {
+  'cobranza': [
+    'Ing. Alejandro gonzalez',
+    'Oscar Alegria',
+    'Luis Alvarez',
+    'Michelle Martinez',
+    'Juan Balam',
+    'Marcos Lopez'
+  ]
+};
+function trxNormNombre(s){
+  return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+}
+/* true / false si el tablero es restringido; null si no lo es */
+function trxAccesoRestringido(slug){
+  const lista = TRX_RESTRINGIDOS[String(slug||'').toLowerCase()];
+  if(!lista) return null;
+  if(!trxUserSession) return false;
+  return lista.map(trxNormNombre).includes(trxNormNombre(trxUserSession.nombre));
+}
 
 let trxUserSession = null;   // {nombre, user, tipo, tableros}
 let trxPermisos    = null;   // Map tipo(lowercase) -> Set(slugs) o '*'
@@ -837,7 +864,8 @@ function trxApplyPermisos(){
     let visibleItems = 0;
     cat.querySelectorAll('.menu-item').forEach(function(a){
       const slug = (a.getAttribute('data-trx-slug')||'').toLowerCase();
-      const ok = allowAll || menuAllowed || allowedSlugs.has(slug);
+      const restr = trxAccesoRestringido(slug);
+      const ok = (restr !== null) ? restr : (allowAll || menuAllowed || allowedSlugs.has(slug));
       a.style.display = ok ? '' : 'none';
       if(ok) visibleItems++;
     });
@@ -1565,6 +1593,7 @@ async function loadKpis(){
     const a = e.target.closest('[data-trx-modal]');
     if(!a) return;
     e.preventDefault();
+    if(trxAccesoRestringido(a.getAttribute('data-trx-slug')) === false) return; // tablero restringido
     const url = a.getAttribute('data-trx-modal');
     const tit = a.getAttribute('data-trx-title') || a.textContent.trim() || 'Dashboard';
 
