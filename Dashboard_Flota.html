@@ -378,7 +378,13 @@ nav{background:var(--navy);padding:0 26px;display:flex;align-items:center;height
           <div class="card-hdr-title">Clientes</div>
           <div class="card-hdr-sub">Clic en una fila para ver las unidades</div>
         </div>
-        <span class="card-count" id="cntClientes">–</span>
+        <div style="display:flex;align-items:center;gap:.65rem">
+          <button class="modal-export" id="btnExportFlota" onclick="exportFlotaToExcel()" title="Exporta a Excel las unidades según los filtros activos (gerente, jefe, cliente, estatus, clima). Sin filtros = toda la flota.">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span id="btnExportFlotaLbl">Exportar flota</span>
+          </button>
+          <span class="card-count" id="cntClientes">–</span>
+        </div>
       </div>
       <div class="tbl-scroll">
         <table class="data-table">
@@ -888,6 +894,7 @@ function draw(){
   drawAlertas(rows);
   drawKPIs(rows,t);
   drawClientes(rows);
+  updateExportBtn(rows.length);
   try{drawComposicion(rows);}catch(e){console.error('composición:',e);}
   try{drawClima(rows);}catch(e){console.error('clima:',e);}
   try{drawSinMovAyer(rows);}catch(e){console.error('sin mov ayer:',e);}
@@ -1310,6 +1317,53 @@ function exportModalToExcel(){
   const safeName=(exportTitle||'Datos').replace(/[\\\/:*?\[\]]/g,'').slice(0,28);
   XLSX.utils.book_append_sheet(wb,ws,safeName||'Datos');
   XLSX.writeFile(wb,`${safeName}_${new Date().toISOString().slice(0,10).replace(/-/g,'')}.xlsx`);
+}
+
+/* ── Exportar flota completa / selección filtrada a Excel ── */
+function exportFlotaToExcel(){
+  if(typeof XLSX==='undefined'){alert('Librería de Excel no disponible. Recarga la página.');return;}
+  const rows=filteredData();
+  if(!rows.length){alert('No hay unidades para exportar con los filtros actuales.');return;}
+  const defs=[
+    ['IDS',           r=>r[C.id]],
+    ['Cliente / Planta',r=>r[C.cliente]],
+    ['Tipo',          r=>r[C.tipo]],
+    ['Marca',         r=>r[C.marca]],
+    ['Modelo',        r=>r[C.modelo]],
+    ['Año',           r=>r[C.anio]],
+    ['Estatus',       r=>r[C.estatus]],
+    ['Motivo de falla',r=>C.motivoFalla?r[C.motivoFalla]:''],
+    ['Fecha de entrada',r=>C.fechaIngreso?r[C.fechaIngreso]:''],
+    ['Marca del clima',r=>C.clima?r[C.clima]:''],
+    ['Funciona clima',r=>C.funcClima?r[C.funcClima]:''],
+    ['Jefe',          r=>r[C.jefe]],
+    ['Gerente',       r=>r[C.gerente]],
+    ['Km hoy',        r=>C.kmHoy?r[C.kmHoy]:''],
+    ['Fecha ajuste velocidad',r=>getGobFecha(r[C.id])],
+    ['Orden Oddo',    r=>getOddoOrden(r[C.id]).label],
+    ['Días en taller',r=>{const x=calcDiasEnTaller(r);return(x===''||x==null)?'':x;}],
+    ['Días en corralón',r=>{const x=calcDiasEnCorralon(r);return(x===''||x==null)?'':x;}],
+  ];
+  const headers=defs.map(d=>d[0]),aoa=[headers];
+  rows.forEach(r=>aoa.push(defs.map(d=>{const v=d[1](r);if(v==null)return '';const s=String(v).trim();return(!s||s==='–')?'':s;})));
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols']=headers.map((h,i)=>{let m=h.length;for(let r=1;r<aoa.length;r++){const c=(aoa[r][i]||'').toString();if(c.length>m)m=c.length;}return {wch:Math.min(42,m+2)};});
+  const range=XLSX.utils.decode_range(ws['!ref']);
+  for(let c=range.s.c;c<=range.e.c;c++){const a=XLSX.utils.encode_cell({r:0,c});if(ws[a])ws[a].s={font:{bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'213456'}},alignment:{horizontal:'left',vertical:'center'}};}
+  const wb=XLSX.utils.book_new();
+  let tag='Flota';
+  if(SC_SEL.ger)tag='Gerente_'+SC_SEL.ger;
+  else if(SC_SEL.jef)tag='Jefe_'+SC_SEL.jef;
+  else if(SC_SEL.cli)tag='Cliente_'+SC_SEL.cli;
+  else if(SC_SEL.est)tag='Estatus_'+SC_SEL.est;
+  const safe=tag.replace(/[\\\/:*?\[\]]/g,'').replace(/\s+/g,'_').slice(0,40);
+  XLSX.utils.book_append_sheet(wb,ws,'Flota');
+  XLSX.writeFile(wb,`${safe}_${rows.length}u_${new Date().toISOString().slice(0,10).replace(/-/g,'')}.xlsx`);
+}
+function updateExportBtn(n){
+  const lbl=document.getElementById('btnExportFlotaLbl');if(!lbl)return;
+  const sel=SC_SEL.ger||SC_SEL.jef||SC_SEL.cli||SC_SEL.est||(SC_SEL.clm?('Clima '+SC_SEL.clm):'');
+  lbl.textContent=sel?`Exportar selección (${n})`:`Exportar flota (${n})`;
 }
 
 /* ── Export de UNA unidad: toda su información ── */
