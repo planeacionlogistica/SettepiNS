@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TRAXIÓN — Calidad MAE</title>
+<title>TRAXIÓN — Calidad MAE (ADMIN)</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -41,13 +41,14 @@
   }
   .exec-toolbar .status-badge {
     font-size: 12px; color: #64748b;
-    max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    display: inline-flex; align-items: center; gap: 6px;
+    max-width: 560px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .exec-toolbar .status-badge::before {
-    content: ''; width: 8px; height: 8px; border-radius: 50%;
+    content: ''; display: inline-block; margin: 0 8px 1px 4px; width: 8px; height: 8px; border-radius: 50%;
     background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.18);
   }
+  .exec-toolbar .status-badge.warn::before { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.18); }
+  .exec-toolbar .hbtn.attention { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
   .exec-toolbar .spacer { flex: 1; }
   .exec-toolbar .semana-select-wrap {
     display: flex; align-items: center; gap: 8px;
@@ -386,9 +387,14 @@
   .loading-bar-track { width: 100%; height: 5px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
   .loading-bar-fill {
     height: 100%; width: 0%; background: #22c55e; border-radius: 3px;
-    animation: ldLoadbar 15s ease-out forwards;
+    transition: width .3s;
   }
-  @keyframes ldLoadbar { 0%{width:0%} 40%{width:60%} 80%{width:85%} 100%{width:95%} }
+  .loading-busy, .connect-box { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+  .connect-box { max-width: 420px; }
+  .connect-box p { margin: 0; font-size: 13px; line-height: 1.5; color: #475569; }
+  .connect-box .cbtn { background: #22c55e; color: #0d1421; border: none; border-radius: 8px; padding: 10px 20px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .connect-box .cbtn:hover { background: #16a34a; color: white; }
+  .connect-box .clink { background: none; border: none; color: #475569; font-size: 12px; text-decoration: underline; cursor: pointer; }
   .loading-error {
     color: #b91c1c; font-size: 13px; margin-top: 8px; max-width: 500px; text-align: center;
     background: #fef2f2; padding: 12px 16px; border-radius: 8px;
@@ -429,7 +435,7 @@
   <div class="exec-toolbar">
     <div class="title-block">
       <div class="t-main">Calidad MAE</div>
-      <div class="t-sub">Rutas y Paradas</div>
+      <div class="t-sub">Administrador</div>
     </div>
     <div class="status-badge" id="statusBadge">Cargando…</div>
     <div class="spacer"></div>
@@ -437,7 +443,9 @@
       <label for="semanaFilter">Semana</label>
       <select id="semanaFilter"><option value="__ALL__">Todas</option></select>
     </div>
-    <button class="hbtn" id="refreshBtn" title="Recargar datos del Sheet">↻ Actualizar</button>
+    <button class="hbtn admin-only" id="folderBtn" title="Elegir la carpeta donde se guarda el Excel">📁 Carpeta Excel</button>
+    <button class="hbtn admin-only" id="outBtn" title="Carpeta compartida donde se crea o reemplaza Calidad_ruta.html para los demás">👥 Carpeta compartida</button>
+    <button class="hbtn" id="refreshBtn" title="Actualizar ahora">↻ Actualizar</button>
     <button class="hbtn primary" id="exportBtn" title="Descargar los datos que se están viendo en formato Excel">⬇ Excel</button>
   </div>
   <nav class="breadcrumb" id="breadcrumb"></nav>
@@ -456,22 +464,30 @@
   <div id="viewContainer"></div>
 </main>
 
+<input type="file" id="fileInput" accept=".xlsx,.xlsm" class="hidden">
 <div class="loading-overlay" id="loadingOverlay">
-  <img src="dash-logo.png" alt="Dash" class="loading-logo-img">
+  <img src="dash-logo.png" alt="Dash" class="loading-logo-img" onerror="this.remove()">
   <div class="loading-box">
-    <div class="spinner"></div>
-    <div class="loading-text" id="loadingText">Cargando…</div>
-    <div class="loading-bar-track"><div class="loading-bar-fill"></div></div>
+    <div class="loading-busy" id="loadingBusy">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loadingText">Cargando…</div>
+      <div class="loading-bar-track"><div class="loading-bar-fill" id="loadingBar"></div></div>
+    </div>
+    <div class="connect-box hidden" id="connectBox">
+      <div class="loading-text" id="connectTitle"></div>
+      <p>Elige la carpeta donde guardas el Excel (CALIDAD DE RUTA). El tablero se actualizará solo cada vez que lo guardes.</p>
+      <p id="noWatchMsg" class="hidden">Este navegador no permite vigilar carpetas. Abre el tablero en Edge o Chrome, o carga el archivo a mano.</p>
+      <div class="loading-error hidden" id="connectError"></div>
+      <button class="cbtn" id="connectBtn">Elegir carpeta</button>
+      <button class="clink" id="manualBtn">Cargar solo un archivo</button>
+    </div>
   </div>
 </div>
 
+<script type="text/plain" id="viewerTemplate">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</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-/* ===================== CONFIG ===================== */
-const SHEET_ID = "1pM6VXlIwDYfH-A-1C6KR0SZZ2EQ50oZ9tbHZIJOQ1Zs";
-const SHEET_GID = "0";
-
 /* ===================== STATE ===================== */
 let RECORDS_ALL = [];
 let RECORDS = [];
@@ -513,13 +529,6 @@ function avg(arr) {
   if (clean.length === 0) return null;
   return clean.reduce((a,b)=>a+b,0) / clean.length;
 }
-function parseNumOrNull(v) {
-  if (v == null) return null;
-  const s = String(v).trim();
-  if (s === '' || s.toUpperCase() === 'N/A') return null;
-  const n = parseFloat(s);
-  return isNaN(n) ? null : n;
-}
 function hexForScore(v) {
   if (v == null || isNaN(v)) return '#94a3b8';
   if (v >= 98) return '#22c55e';
@@ -531,15 +540,6 @@ function escapeHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 function escapeAttr(s) { return escapeHtml(s); }
-function pickField(row, candidates) {
-  const keys = Object.keys(row);
-  const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
-  for (const cand of candidates) {
-    const nc = norm(cand);
-    for (const k of keys) if (norm(k) === nc) return k;
-  }
-  return null;
-}
 function toast(msg, ms) {
   document.querySelectorAll('.toast').forEach(t => t.remove());
   const el = document.createElement('div');
@@ -549,239 +549,582 @@ function toast(msg, ms) {
   setTimeout(() => el.remove(), ms || 2500);
 }
 
-/* ===================== DATA LOAD (JSONP) ===================== */
-function gvizToRows(response) {
-  if (!response || !response.table) throw new Error('Respuesta gviz vacía');
-  const cols = response.table.cols.map(c => (c.label || c.id || '').trim());
-  return response.table.rows.map(r => {
-    const obj = {};
-    for (let i = 0; i < cols.length; i++) {
-      const cell = r.c ? r.c[i] : null;
-      if (cell == null) { obj[cols[i]] = ''; continue; }
-      if (cell.v == null) { obj[cols[i]] = cell.f || ''; continue; }
-      obj[cols[i]] = String(cell.v);
+/* ===================== LECTOR DE EXCEL (Web Worker) ===================== */
+/* La hoja pesa cientos de MB descomprimida. Se lee en flujo, en segundo plano,
+   tomando solo las columnas necesarias y solo filas "E", sin congelar la página. */
+function xlsxWorkerMain() {
+  const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+  const FIELDS = {
+    planta: ['Planta'],
+    tipo: ['Tip. Ser.', 'Tipo Servicio', 'Tip'],
+    desc_ruta: ['Desc Ruta', 'Descripcion Ruta', 'Descripción Ruta'],
+    id_ruta: ['ID Ruta'],
+    sec: ['Sec', 'Secuencia'],
+    pos: ['Pos.', 'Posicion', 'Posición'],
+    parada: ['Parada'],
+    lat: ['Lat', 'Latitud', 'Latitude'],
+    lng: ['Lng', 'Long', 'Longitud', 'Longitude'],
+    h1: ['H1', 'Hora'],
+    cal_rt: ['Cal Rt', 'Calif Ruta', 'Cal Ruta'],
+    cal_pd: ['Cal Pd', 'Calif Parada', 'Cal Parada'],
+    semana: ['Semana', 'Sem', 'Week'],
+  };
+  const NUMERIC = new Set(['lat', 'lng', 'cal_rt', 'cal_pd']);
+  const fatal = m => Object.assign(new Error(m), { fatal: true });
+
+  const unesc = s => s.indexOf('&') < 0 ? s : s
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  // Une los <t> de una celda (texto con formato) e ignora la fonética <rPh>
+  function textOf(xml) {
+    if (xml.indexOf('<rPh') >= 0) xml = xml.replace(/<rPh[\s\S]*?<\/rPh>/g, '');
+    let out = '';
+    for (const m of xml.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)) out += m[1];
+    return unesc(out);
+  }
+
+  async function zipEntries(file) {
+    const tailStart = Math.max(0, file.size - 65557);
+    const tail = new DataView(await file.slice(tailStart).arrayBuffer());
+    let e = tail.byteLength - 22;
+    while (e >= 0 && tail.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('El archivo está incompleto o no es un .xlsx válido.');
+    const n = tail.getUint16(e + 10, true), size = tail.getUint32(e + 12, true), off = tail.getUint32(e + 16, true);
+    const cd = new DataView(await file.slice(off, off + size).arrayBuffer());
+    const map = new Map(), td = new TextDecoder();
+    for (let i = 0, p = 0; i < n; i++) {
+      if (cd.getUint32(p, true) !== 0x02014b50) throw new Error('El archivo está incompleto.');
+      const nl = cd.getUint16(p + 28, true), xl = cd.getUint16(p + 30, true), cl = cd.getUint16(p + 32, true);
+      const name = td.decode(new Uint8Array(cd.buffer, p + 46, nl));
+      map.set(name, { method: cd.getUint16(p + 10, true), csize: cd.getUint32(p + 20, true), off: cd.getUint32(p + 42, true) });
+      p += 46 + nl + xl + cl;
     }
-    return obj;
+    return map;
+  }
+  async function entryStream(file, ent, onBytes) {
+    const h = new DataView(await file.slice(ent.off, ent.off + 30).arrayBuffer());
+    const start = ent.off + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+    let s = file.slice(start, start + ent.csize).stream();
+    if (onBytes) {
+      let done = 0;
+      s = s.pipeThrough(new TransformStream({ transform(c, ctl) { done += c.byteLength; onBytes(done / ent.csize); ctl.enqueue(c); } }));
+    }
+    return ent.method === 0 ? s : s.pipeThrough(new DecompressionStream('deflate-raw'));
+  }
+  const entryText = async (file, ent) => new Response(await entryStream(file, ent)).text();
+
+  function colOf(ref) {               // "AB12" -> 27
+    let c = 0;
+    for (let i = 0; i < ref.length; i++) {
+      const k = ref.charCodeAt(i);
+      if (k < 65 || k > 90) break;
+      c = c * 26 + k - 64;
+    }
+    return c - 1;
+  }
+  const RE_R = /\sr="([A-Z]+)/, RE_T = /\st="(\w+)"/;
+
+  /* Recorre las celdas de una fila; cb(col, valor, esNumero) devuelve true para cortar */
+  function eachCell(row, sst, cb) {
+    let p = row.indexOf('>') + 1, auto = -1;
+    while ((p = row.indexOf('<c', p)) >= 0) {
+      const nx = row.charCodeAt(p + 2);
+      if (nx !== 32 && nx !== 62) { p += 2; continue; }
+      const gt = row.indexOf('>', p);
+      const attrs = row.slice(p + 2, gt);
+      const rm = RE_R.exec(attrs);
+      const col = auto = rm ? colOf(rm[1]) : auto + 1;
+      if (row.charCodeAt(gt - 1) === 47) { p = gt + 1; continue; }   // celda vacía <c .../>
+      const end = row.indexOf('</c>', gt);
+      const tm = RE_T.exec(attrs), t = tm ? tm[1] : 'n';
+      let val = null, isNum = false;
+      if (t === 'inlineStr') val = textOf(row.slice(gt + 1, end));
+      else {
+        let a = row.indexOf('<v', gt);
+        if (a >= 0 && a < end) {
+          a = row.indexOf('>', a) + 1;
+          const raw = row.slice(a, row.indexOf('<', a));
+          if (t === 's') val = sst[+raw];
+          else if (t === 'e') val = null;                            // #N/A, #REF!, …
+          else if (t === 'n') { val = +raw; isNum = true; }
+          else val = unesc(raw);
+        }
+      }
+      p = end + 4;
+      if (val != null && cb(col, val, isNum)) return;
+    }
+  }
+  function toNum(v) {
+    if (typeof v === 'number') return v;
+    const n = parseFloat(String(v).trim());
+    return isNaN(n) ? null : n;
+  }
+  function toHour(v) {                // fracción de día de Excel -> HH:MM
+    const m = Math.round((v % 1) * 1440) % 1440;
+    return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  }
+
+  async function readSheet(file, ent, sst, onProgress) {
+    const reader = (await entryStream(file, ent, onProgress)).pipeThrough(new TextDecoderStream()).getReader();
+    const intern = new Map();
+    const str = v => { const s = String(v).trim(); const k = intern.get(s); if (k !== undefined) return k; intern.set(s, s); return s; };
+    const out = [];
+    let map = null, maxCol = 0, headerTries = 0, buf = '';
+
+    const onRow = row => {
+      if (!map) {
+        const heads = [];
+        eachCell(row, sst, (c, v) => { heads[c] = norm(v); });
+        const m = [];
+        for (const f in FIELDS) {
+          for (const cand of FIELDS[f]) {
+            const i = heads.indexOf(norm(cand));
+            if (i >= 0) { m[i] = f; break; }
+          }
+        }
+        if (m.includes('planta') && m.includes('tipo')) { map = m; maxCol = m.length - 1; }
+        else if (++headerTries >= 20) return false;
+        return true;
+      }
+      const r = { planta: '', desc_ruta: '', id_ruta: '', sec: '', pos: '', parada: '', lat: null, lng: null, h1: '', cal_rt: null, cal_pd: null, semana: '' };
+      let isE = false;
+      eachCell(row, sst, (c, v, isNum) => {
+        if (c > maxCol) return true;
+        const f = map[c];
+        if (!f) return false;
+        if (f === 'tipo') { isE = String(v).trim().toUpperCase() === 'E'; return !isE; }
+        if (NUMERIC.has(f)) r[f] = toNum(v);
+        else if (f === 'h1' && isNum) r.h1 = str(toHour(v));
+        else r[f] = str(v);
+        return false;
+      });
+      if (isE) out.push(r);
+      return true;
+    };
+
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += value;
+      let p = 0, end;
+      while ((end = buf.indexOf('</row>', p)) >= 0) {
+        const s = buf.indexOf('<row', p);
+        if (!onRow(buf.slice(s, end))) { reader.cancel(); return null; }
+        p = end + 6;
+      }
+      if (p) buf = buf.slice(p);
+    }
+    return map ? out : null;
+  }
+
+  async function parse(file) {
+    const zip = await zipEntries(file);
+    const wbEnt = zip.get('xl/workbook.xml'), relEnt = zip.get('xl/_rels/workbook.xml.rels');
+    if (!wbEnt || !relEnt) throw fatal('El archivo no es un libro de Excel (.xlsx).');
+    const rels = {};
+    for (const m of (await entryText(file, relEnt)).matchAll(/<Relationship\s[^>]*>/g)) {
+      const id = /\sId="([^"]+)"/.exec(m[0]), tg = /\sTarget="([^"]+)"/.exec(m[0]);
+      if (id && tg) rels[id[1]] = tg[1].startsWith('/') ? tg[1].slice(1) : 'xl/' + tg[1];
+    }
+    const sst = [];
+    const sEnt = zip.get('xl/sharedStrings.xml');
+    if (sEnt) for (const m of (await entryText(file, sEnt)).matchAll(/<si>([\s\S]*?)<\/si>|<si\/>/g)) sst.push(m[1] ? textOf(m[1]) : '');
+    for (const m of (await entryText(file, wbEnt)).matchAll(/<sheet\s[^>]*>/g)) {
+      const id = /\sr:id="([^"]+)"/.exec(m[0]);
+      const ent = id && zip.get(rels[id[1]]);
+      if (!ent) continue;
+      let last = 0;
+      const recs = await readSheet(file, ent, sst, f => {
+        if (f - last >= 0.01) { last = f; postMessage({ progress: f }); }
+      });
+      if (recs) return recs;
+    }
+    throw fatal('Ninguna hoja tiene las columnas requeridas (Planta / Tip. Ser.).');
+  }
+  onmessage = async e => {
+    try { postMessage({ records: await parse(e.data) }); }
+    catch (err) { postMessage({ error: err.message || String(err), fatal: !!err.fatal }); }
+  };
+}
+
+function parseXlsx(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(new Blob(['(' + xlsxWorkerMain + ')()'], { type: 'text/javascript' }));
+    const w = new Worker(url);
+    const end = () => { w.terminate(); URL.revokeObjectURL(url); };
+    w.onmessage = ({ data }) => {
+      if (data.progress != null) { onProgress && onProgress(data.progress); return; }
+      end();
+      if (data.records) resolve(data.records);
+      else reject(Object.assign(new Error(data.error), { fatal: data.fatal }));
+    };
+    w.onerror = e => { end(); reject(new Error(e.message || 'Error al leer el archivo')); };
+    w.postMessage(file);
   });
 }
 
-function processRows(rows, opts) {
-  if (rows.length === 0) throw new Error('El Sheet no devolvió filas');
-  const sample = rows[0];
-  const kPlanta   = pickField(sample, ['Planta']);
-  const kTipSer   = pickField(sample, ['Tip. Ser.', 'Tip Ser', 'TipSer', 'Tipo Servicio', 'TipoServicio', 'Tip']);
-  const kDescRuta = pickField(sample, ['Desc Ruta','DescRuta','Descripcion Ruta','Descripción Ruta']);
-  const kIdRuta   = pickField(sample, ['ID Ruta','IDRuta','Id Ruta','IdRuta']);
-  const kSec      = pickField(sample, ['Sec','Secuencia']);
-  const kPos      = pickField(sample, ['Pos.','Pos','Posicion','Posición']);
-  const kParada   = pickField(sample, ['Parada']);
-  const kLat      = pickField(sample, ['Lat','Latitud','Latitude']);
-  const kLng      = pickField(sample, ['Lng','Long','Longitud','Longitude']);
-  const kH1       = pickField(sample, ['H1','Hora']);
-  const kCalRt    = pickField(sample, ['Cal Rt','CalRt','Calif Ruta','Cal Ruta']);
-  const kCalPd    = pickField(sample, ['Cal Pd','CalPd','Calif Parada','Cal Parada']);
-  const kSemana   = pickField(sample, ['Semana','Sem','Week']);
+/* ===================== MEMORIA LOCAL (IndexedDB) ===================== */
+/* Recuerda la carpeta elegida y la última lectura buena, para abrir al instante. */
+function idb(mode, fn) {
+  return new Promise((resolve, reject) => {
+    const rq = indexedDB.open('maeCalidad', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
+    rq.onerror = () => reject(rq.error);
+    rq.onsuccess = () => {
+      const db = rq.result, tx = db.transaction('kv', mode), r = fn(tx.objectStore('kv'));
+      tx.oncomplete = () => { db.close(); resolve(r.result); };
+      tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+    };
+  });
+}
+const kvGet = k => idb('readonly', s => s.get(k)).catch(() => null);
+const kvSet = (k, v) => idb('readwrite', s => s.put(v, k)).catch(e => console.warn('No se pudo guardar', k, e));
 
-  if (!kPlanta || !kTipSer) throw new Error('El Sheet no contiene las columnas requeridas (Planta / Tip. Ser.)');
+/* ===================== CARPETA LOCAL ===================== */
+const POLL_MS = 3000;                 // cada cuánto se revisa si el Excel cambió
+const CAN_WATCH = 'showDirectoryPicker' in window;
+let DIR = null;                       // carpeta conectada
+let LOADED = null;                    // {name, sig, mtime} de lo que está en pantalla
+let CONN = 'none';                    // none | ok | prompt | missing | manual
+let BUSY = false, CHECKING = false;
+let PENDING_SIG = null;               // versión vista en la revisión anterior
+let BAD_SIG = null, FAILS = 0;
 
-  const filtered = rows.filter(r => (r[kTipSer]||'').trim().toUpperCase() === 'E');
-  RECORDS_ALL = filtered.map(r => ({
-    planta: (r[kPlanta] || '').trim(),
-    desc_ruta: (r[kDescRuta] || '').trim(),
-    id_ruta: (r[kIdRuta] || '').trim(),
-    sec: (r[kSec] || '').trim(),
-    pos: (r[kPos] || '').trim(),
-    parada: (r[kParada] || '').trim(),
-    lat: parseNumOrNull(r[kLat]),
-    lng: parseNumOrNull(r[kLng]),
-    h1: (r[kH1] || '').trim(),
-    cal_rt: parseNumOrNull(r[kCalRt]),
-    cal_pd: parseNumOrNull(r[kCalPd]),
-    semana: kSemana ? (r[kSemana] || '').trim() : '',
+const $id = id => document.getElementById(id);
+const sigOf = f => f.name + '|' + f.lastModified + '|' + f.size;
+function fmtWhen(ts) {
+  const d = new Date(ts), hm = d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
+  return d.toDateString() === new Date().toDateString() ? hm : d.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' }) + ' ' + hm;
+}
+
+function setStatus(progressTxt) {
+  const el = $id('statusBadge');
+  if (!ADMIN) {
+    el.textContent = 'Datos actualizados ' + fmtWhen(LOADED.mtime) + ' · ' + RECORDS_ALL.length.toLocaleString('es-MX') + ' paradas E';
+    return;
+  }
+  const parts = [];
+  if (progressTxt) parts.push(progressTxt);
+  else if (CONN === 'prompt') parts.push('Carpeta en pausa');
+  else if (CONN === 'missing') parts.push('No se encuentra el Excel en la carpeta');
+  else if (CONN === 'manual') parts.push('Carga manual');
+  if (LOADED) parts.push(LOADED.name, 'guardado ' + fmtWhen(LOADED.mtime), RECORDS_ALL.length.toLocaleString('es-MX') + ' paradas E', pubStatusText());
+  el.textContent = parts.join(' · ') || 'Sin carpeta conectada';
+  el.title = el.textContent;
+  el.classList.toggle('warn', !progressTxt && (CONN !== 'ok' || PUB_STATE !== 'ok'));
+  $id('folderBtn').textContent = CONN === 'prompt' ? '▶ Reanudar carpeta' : '📁 Carpeta Excel';
+  $id('folderBtn').classList.toggle('attention', CONN === 'prompt');
+  $id('outBtn').textContent = PUB_STATE === 'prompt' ? '▶ Reanudar publicación' : '👥 Carpeta compartida';
+  $id('outBtn').classList.toggle('attention', PUB_STATE === 'prompt' || !OUT);
+}
+
+function showConnect(title, errorMsg) {     // pantalla inicial: elegir carpeta
+  $id('loadingOverlay').classList.remove('hidden');
+  $id('loadingBusy').classList.add('hidden');
+  $id('connectBox').classList.remove('hidden');
+  $id('connectTitle').textContent = title;
+  $id('connectBtn').textContent = CONN === 'prompt' ? 'Reanudar carpeta' : 'Elegir carpeta';
+  $id('connectBtn').classList.toggle('hidden', !CAN_WATCH);
+  $id('noWatchMsg').classList.toggle('hidden', CAN_WATCH);
+  $id('connectError').textContent = errorMsg || '';
+  $id('connectError').classList.toggle('hidden', !errorMsg);
+}
+function showBusy(txt) {
+  $id('loadingOverlay').classList.remove('hidden');
+  $id('connectBox').classList.add('hidden');
+  $id('loadingBusy').classList.remove('hidden');
+  $id('loadingText').textContent = txt;
+  $id('loadingBar').style.width = '0%';
+}
+const hideOverlay = () => $id('loadingOverlay').classList.add('hidden');
+
+/** El Excel de la carpeta: el más reciente que se llame "calidad … ruta"; si no hay, el más reciente. */
+async function findExcel(dir) {
+  const all = [];
+  for await (const h of dir.values()) {
+    if (h.kind !== 'file' || !/\.xls[xm]$/i.test(h.name) || h.name.startsWith('~$') || h.name.startsWith('MAE_')) continue;
+    all.push(h);
+  }
+  const named = all.filter(h => /calidad.*ruta/i.test(h.name));
+  const files = await Promise.all((named.length ? named : all).map(h => h.getFile()));
+  return files.sort((a, b) => b.lastModified - a.lastModified)[0] || null;
+}
+
+async function loadFile(file) {
+  BUSY = true;
+  const blocking = !RECORDS_ALL.length;     // con datos en pantalla se actualiza sin tapar nada
+  if (blocking) showBusy('Leyendo ' + file.name + '…');
+  setStatus('Leyendo…');
+  try {
+    const records = await parseXlsx(file, f => {
+      const pct = Math.round(f * 100) + '%';
+      if (blocking) $id('loadingBar').style.width = pct;
+      setStatus('Leyendo ' + pct);
+    });
+    if (!records.length) throw Object.assign(new Error('El Excel no tiene filas con Tip. Ser. = E.'), { fatal: true });
+    const first = !LOADED;
+    LOADED = { name: file.name, sig: sigOf(file), mtime: file.lastModified };
+    setRecords(records);
+    hideOverlay();
+    if (!first) toast('Datos actualizados · guardado ' + fmtWhen(file.lastModified));
+    kvSet('cache', { loaded: LOADED, records });
+  } finally {
+    BUSY = false;
+    setStatus();
+  }
+}
+
+/** Revisa la carpeta; si el Excel cambió, lo vuelve a leer. */
+async function checkFolder(force) {
+  if (!DIR || BUSY || CHECKING || CONN === 'manual') return;
+  CHECKING = true;
+  let file = null;
+  try {
+    if (await DIR.queryPermission({ mode: 'read' }) !== 'granted') {
+      CONN = 'prompt'; setStatus();
+      if (!RECORDS_ALL.length) showConnect('Reanuda la carpeta "' + DIR.name + '"');
+      return;
+    }
+    file = await findExcel(DIR);
+    if (!file) {
+      CONN = 'missing'; setStatus();
+      if (!RECORDS_ALL.length) showConnect('Elige la carpeta del Excel', 'La carpeta "' + DIR.name + '" no tiene ningún archivo .xlsx.');
+      return;
+    }
+    if (CONN !== 'ok') { CONN = 'ok'; setStatus(); }
+    const sig = sigOf(file);
+    if (!force) {
+      if ((LOADED && LOADED.sig === sig) || BAD_SIG === sig) return;
+      // Espera a que el archivo quede quieto una revisión: evita leerlo a medio guardar
+      if (LOADED && PENDING_SIG !== sig) { PENDING_SIG = sig; return; }
+    }
+    await loadFile(file);
+    BAD_SIG = null; FAILS = 0;
+  } catch (err) {
+    console.warn('Lectura fallida:', err);
+    // Lo normal es que Excel u OneDrive lo tengan ocupado: se reintenta solo.
+    if (!err.fatal && ++FAILS < 5) return;
+    FAILS = 0;
+    if (file) BAD_SIG = sigOf(file);        // no insistir hasta que se guarde otra versión
+    const msg = 'No se pudo leer ' + (file ? file.name : 'la carpeta') + ': ' + err.message;
+    if (RECORDS_ALL.length) toast(msg + ' Se conservan los últimos datos.', 6000);
+    else showConnect('Elige la carpeta del Excel', msg);
+  } finally { CHECKING = false; }
+}
+
+async function pickFolder() {
+  if (!CAN_WATCH) { $id('fileInput').click(); return; }
+  let dir;
+  try { dir = await window.showDirectoryPicker({ id: 'maeCalidad', mode: 'read' }); }
+  catch (e) {
+    if (e.name !== 'AbortError') toast('No se pudo abrir la carpeta: ' + e.message, 5000);
+    return;
+  }
+  DIR = dir; CONN = 'ok'; BAD_SIG = null; FAILS = 0;
+  await kvSet('dir', dir);
+  checkFolder(true);
+}
+async function resumeFolder() {
+  if (await DIR.requestPermission({ mode: 'read' }) === 'granted') { CONN = 'ok'; setStatus(); checkFolder(); }
+}
+const folderAction = () => (DIR && CONN === 'prompt') ? resumeFolder() : pickFolder();
+
+async function manualFile(file) {
+  if (!file || BUSY) return;
+  CONN = 'manual';
+  try { await loadFile(file); }
+  catch (e) {
+    if (RECORDS_ALL.length) toast('No se pudo leer el archivo: ' + e.message, 5000);
+    else showConnect('Elige la carpeta del Excel', e.message);
+  }
+}
+
+async function init() {
+  const embedded = $id('embeddedData');
+  if (embedded) {
+    document.querySelectorAll('.admin-only').forEach(b => b.remove());
+    try { await initViewer(embedded); }
+    catch (e) { console.error(e); $id('loadingText').textContent = 'No se pudieron mostrar los datos. Actualiza tu navegador o vuelve a descargar el archivo.'; }
+    return;
+  }
+  [OUT, PUB] = await Promise.all([kvGet('out'), kvGet('pub')]);
+  const [cache, dir] = await Promise.all([kvGet('cache'), kvGet('dir')]);
+  if (cache && cache.records && cache.records.length) {
+    LOADED = cache.loaded;
+    setRecords(cache.records);
+    hideOverlay();
+  }
+  if (dir && CAN_WATCH) { DIR = dir; await checkFolder(); }
+  else if (!LOADED) showConnect('Conecta la carpeta del Excel');
+  setStatus();
+  maybePublish();
+  setInterval(async () => { await checkFolder(); maybePublish(); }, POLL_MS);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkFolder(); });
+}
+
+/* ===================== PUBLICACIÓN PARA LOS DEMÁS ===================== */
+/* ADMIN (tu archivo): lee el Excel y, en cada guardado, escribe en la carpeta compartida
+   un Calidad_ruta.html con los datos adentro. PÚBLICO: ese archivo; solo muestra datos. */
+const ADMIN = !!document.getElementById('viewerTemplate');
+const PUB_NAME = 'Calidad_ruta.html', VER_NAME = 'Calidad_ruta_version.js';
+let OUT = null;                       // carpeta compartida
+let PUB = null;                       // {key, ts} de lo último publicado
+let PUB_STATE = 'none';               // none | ok | prompt | busy | error
+let PUBLISHING = false, PUB_RETRY_AT = 0;
+
+const REC_FIELDS = ['planta', 'desc_ruta', 'id_ruta', 'sec', 'pos', 'parada', 'lat', 'lng', 'h1', 'cal_rt', 'cal_pd', 'semana'];
+async function packRecords(records) {
+  const dict = new Map(), values = [];
+  const cols = REC_FIELDS.map(f => records.map(r => {
+    const v = r[f];
+    let i = dict.get(v);
+    if (i === undefined) { i = values.length; dict.set(v, i); values.push(v); }
+    return i;
   }));
+  const gz = new Blob([JSON.stringify({ values, cols })]).stream().pipeThrough(new CompressionStream('gzip'));
+  const blob = await new Response(gz).blob();
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(fr.result.slice(fr.result.indexOf(',') + 1));
+    fr.onerror = () => rej(fr.error);
+    fr.readAsDataURL(blob);
+  });
+}
+async function gunzipText(b64) {
+  const bytes = Uint8Array.from(atob(b64.trim()), c => c.charCodeAt(0));
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+async function unpackRecords(b64) {
+  const { values, cols } = JSON.parse(await gunzipText(b64));
+  return cols[0].map((_, i) => {
+    const r = {};
+    for (let k = 0; k < REC_FIELDS.length; k++) r[REC_FIELDS[k]] = values[cols[k][i]];
+    return r;
+  });
+}
+async function writeFile(dir, name, text) {
+  const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
+  try { await w.write(text); await w.close(); }
+  catch (e) { try { await w.abort(); } catch (_) {} throw e; }
+}
 
-  const semanas = [...new Set(RECORDS_ALL.map(r => r.semana).filter(s => s !== ''))];
-  semanas.sort((a,b) => {
+/** Publica si lo que está en pantalla aún no se ha publicado. Se llama en cada revisión. */
+async function maybePublish(force) {
+  if (!OUT || !LOADED || !RECORDS_ALL.length || BUSY || PUBLISHING) return;
+  const tpl64 = $id('viewerTemplate').textContent.trim();
+  const key = LOADED.sig + '|' + tpl64.length;
+  if (!force && (Date.now() < PUB_RETRY_AT || (PUB_STATE === 'ok' && PUB && PUB.key === key))) return;
+  PUBLISHING = true;
+  try {
+    if (await OUT.queryPermission({ mode: 'readwrite' }) !== 'granted') { PUB_STATE = 'prompt'; return; }
+    if (!force && PUB && PUB.key === key) { PUB_STATE = 'ok'; return; }
+    PUB_STATE = 'busy'; setStatus();
+    const loaded = LOADED, id = String(Date.now());
+    const [tpl, data] = await Promise.all([gunzipText(tpl64), packRecords(RECORDS_ALL)]);
+    const tag = '<script type="text/plain" id="embeddedData" data-id="' + id + '" data-mtime="' + loaded.mtime + '">' + data + '<\/script>';
+    await writeFile(OUT, PUB_NAME, tpl.replace('<' + '!--MAE_DATA-->', () => tag));
+    await writeFile(OUT, VER_NAME, 'window.__maeVersion && __maeVersion("' + id + '");');   // al final: avisa que ya está listo
+    PUB = { key, ts: Date.now() }; PUB_STATE = 'ok';
+    kvSet('pub', PUB);
+    toast('Publicado para todos en "' + OUT.name + '"');
+  } catch (e) {
+    console.warn('No se pudo publicar:', e);
+    PUB_STATE = 'error'; PUB_RETRY_AT = Date.now() + 15000;      // p. ej. OneDrive lo tiene ocupado
+  } finally { PUBLISHING = false; setStatus(); }
+}
+async function pickOut() {
+  if (!CAN_WATCH) { toast('Para publicar abre este archivo en Edge o Chrome.', 5000); return; }
+  let dir;
+  try { dir = await window.showDirectoryPicker({ id: 'maePublica', mode: 'readwrite' }); }
+  catch (e) {
+    if (e.name !== 'AbortError') toast('No se pudo abrir la carpeta: ' + e.message, 5000);
+    return;
+  }
+  OUT = dir; PUB = null; PUB_STATE = 'none'; PUB_RETRY_AT = 0;
+  await kvSet('out', dir);
+  maybePublish(true);
+}
+async function resumeOut() {
+  if (await OUT.requestPermission({ mode: 'readwrite' }) === 'granted') { PUB_STATE = 'none'; await maybePublish(); setStatus(); }
+}
+function pubStatusText() {
+  return { none: 'sin publicar', prompt: 'publicación en pausa', busy: 'publicando…', error: 'no se pudo publicar, reintentando' }[PUB_STATE]
+    || 'publicado ' + fmtWhen(PUB.ts);
+}
+
+/* ---- Archivo público ---- */
+const VIEW_KEY = 'maeCalidadVista';
+function reloadKeepingView(id) {
+  try {
+    const map = STATE.view === 'stops' && mapInstance ? { center: mapInstance.getCenter(), zoom: mapInstance.getZoom() } : null;
+    sessionStorage.setItem(VIEW_KEY, JSON.stringify({ state: STATE, map, y: scrollY, tried: id || null, at: Date.now() }));
+  } catch (e) { if (id) return; }        // sin memoria de sesión no se recarga solo
+  location.reload();
+}
+async function initViewer(el) {
+  showBusy('Cargando datos…');
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(VIEW_KEY)); } catch (e) {}
+  const records = await unpackRecords(el.textContent);
+  el.remove();
+  LOADED = { name: '', sig: el.dataset.id, mtime: +el.dataset.mtime };
+  const recent = saved && Date.now() - saved.at < 60000;
+  if (recent) { Object.assign(STATE, saved.state); $id('searchInput').value = STATE.search; }
+  setRecords(records);
+  if (recent) {
+    if (saved.map && STATE.view === 'stops') KEEP_MAP_VIEW = saved.map;
+    scrollTo(0, saved.y);
+  }
+  setStatus(); hideOverlay();
+
+  window.__maeVersion = id => {
+    if (+id <= +LOADED.sig) return;
+    // La carpeta puede sincronizar el aviso antes que el HTML: no insistir más de una vez por minuto
+    if (saved && saved.tried === id && Date.now() - saved.at < 60000) return;
+    reloadKeepingView(id);
+  };
+  const check = () => {
+    if (document.hidden) return;
+    const s = document.createElement('script');
+    s.src = VER_NAME + '?t=' + Date.now();
+    s.onload = s.onerror = () => s.remove();
+    document.head.appendChild(s);
+  };
+  setInterval(check, 20000);
+  document.addEventListener('visibilitychange', check);
+  check();
+}
+
+/* ===================== DATOS -> PANTALLA ===================== */
+function setRecords(records) {
+  const stopsKey = () => STATE.view === 'stops' ? JSON.stringify(stopsForRoute(STATE.planta, STATE.ruta)) : '';
+  const before = stopsKey();
+  RECORDS_ALL = records;
+
+  const semanas = [...new Set(records.map(r => r.semana).filter(s => s !== ''))];
+  semanas.sort((a, b) => {
     const na = parseFloat(a), nb = parseFloat(b);
     if (!isNaN(na) && !isNaN(nb)) return na - nb;
     return a.localeCompare(b);
   });
-  const sel = document.getElementById('semanaFilter');
-  const prev = STATE.semana;
+  if (!semanas.includes(STATE.semana)) STATE.semana = '__ALL__';
+  const sel = $id('semanaFilter');
   sel.innerHTML = '<option value="__ALL__">Todas</option>' +
     semanas.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join('');
-  if (prev !== '__ALL__' && semanas.includes(prev)) sel.value = prev;
-  else { sel.value = '__ALL__'; STATE.semana = '__ALL__'; }
-
-  document.getElementById('statusBadge').textContent =
-    RECORDS_ALL.length.toLocaleString('es-MX') + ' paradas E · ' +
-    (semanas.length ? semanas.length + ' semanas' : 'sin col. Semana');
-
+  sel.value = STATE.semana;
   applySemanaFilter();
-  if (!(opts && opts.skipRender)) render();
-}
 
-/* ===================== CACHE LOCAL (localStorage) ===================== */
-/* Guarda la última carga buena. Si Google falla, el tablero sigue
-   mostrando los últimos datos en lugar de quedarse bloqueado. */
-const CACHE_KEY = 'maeCalidadCache_v1';
-let DATA_TS = null;
-let DATA_FROM_CACHE = false;
-
-function saveCache(rows) {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), rows }));
-  } catch (e) { /* sin espacio o no disponible: se ignora, no es crítico */ }
-}
-function loadCache() {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    const obj = JSON.parse(raw);
-    if (!obj || !Array.isArray(obj.rows) || obj.rows.length === 0) return null;
-    return obj;
-  } catch (e) { return null; }
-}
-function markFreshness() {
-  const el = document.getElementById('statusBadge');
-  if (!el || !DATA_TS) return;
-  const d = new Date(DATA_TS);
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  el.textContent += (DATA_FROM_CACHE ? ' · caché ' : ' · actualizado ') + hh + ':' + mm;
-}
-
-/* ===================== DATA LOAD (JSONP) ===================== */
-function loadSheet(attempt, opts) {
-  attempt = attempt || 1;
-  opts = opts || {};
-  const background = !!opts.background;   // refresco silencioso: no bloquea la UI
-  const force = !!opts.force;             // "Actualizar": fuerza recálculo en Google
-  const MAX_ATTEMPTS = 4;                 // reintentos automáticos antes de rendirse
-  const TIMEOUT_MS = 45000;               // la hoja es grande (~109k filas): más margen
-  const overlay = document.getElementById('loadingOverlay');
-  const txt = document.getElementById('loadingText');
-
-  if (!background) {
-    overlay.classList.remove('hidden');
-    txt.textContent = attempt === 1
-      ? 'Cargando datos desde Google Sheets…'
-      : 'Reintentando carga… (' + attempt + '/' + MAX_ATTEMPTS + ')';
-    document.querySelector('.loading-error')?.remove();
+  // Conserva la vista actual; si la planta o ruta ya no existe, sube un nivel
+  if (STATE.view === 'stops' && !stopsForRoute(STATE.planta, STATE.ruta).length) { STATE.view = 'routes'; STATE.ruta = null; }
+  if (STATE.view === 'routes' && !RECORDS.some(r => r.planta === STATE.planta)) { STATE.view = 'plants'; STATE.planta = null; }
+  if (STATE.view === 'stops') {
+    if (stopsKey() === before) return;      // esta ruta no cambió: no tocar el mapa
+    if (mapInstance) KEEP_MAP_VIEW = { center: mapInstance.getCenter(), zoom: mapInstance.getZoom() };
   }
-
-  const cb = 'gvizCB_' + Math.random().toString(36).slice(2).replace(/[^a-z0-9]/g,'');
-  // Pedimos SOLO las columnas que el tablero usa y SOLO las filas tipo "E".
-  // Reduce la descarga de 23 columnas × ~109k filas a 13 columnas × filas E,
-  // que es lo que causaba el timeout / error al cargar.
-  // Columnas: A Planta, B Tip.Ser, C Desc Ruta, D ID Ruta, E Sec, F Pos,
-  //           G Parada, H Lat, I Lng, J H1, T Cal Rt, U Cal Pd, W Semana.
-  const TQ = encodeURIComponent("select A,B,C,D,E,F,G,H,I,J,T,U,W where B='E'");
-  // SIN cache-buster en la carga normal: así Google puede devolver una respuesta
-  // ya calculada (mucho más rápido y estable). Solo forzamos recálculo con "Actualizar".
-  const buster = force ? ('&_=' + Date.now()) : '';
-  const url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
-              '/gviz/tq?tqx=out:json;responseHandler:' + cb +
-              '&tq=' + TQ +
-              '&gid=' + SHEET_GID + buster;
-
-  let timeoutId = null;
-  const cleanup = () => {
-    try { delete window[cb]; } catch(e) { window[cb] = undefined; }
-    const s = document.getElementById(cb);   // id único por carga (evita choques entre cargas simultáneas)
-    if (s) s.remove();
-    if (timeoutId) clearTimeout(timeoutId);
-  };
-
-  const haveUsableData = () => RECORDS_ALL.length > 0 || !!loadCache();
-  const renderFromCacheIfNeeded = () => {
-    if (RECORDS_ALL.length > 0) return;    // ya hay algo pintado
-    const c = loadCache();
-    if (!c) return;
-    DATA_TS = c.ts; DATA_FROM_CACHE = true;
-    try { processRows(c.rows); markFreshness(); } catch (e) {}
-  };
-
-  const fail = (msg) => {
-    // Reintento automático: muchos de estos fallos son cortes pasajeros de red/JSONP
-    if (attempt < MAX_ATTEMPTS) {
-      const wait = Math.min(8000, 2000 * attempt);   // backoff 2s,4s,6s,8s (no satura a Google)
-      if (!background) {
-        txt.textContent = 'Conectando con Google Sheets… (intento ' + (attempt + 1) + ' de ' + MAX_ATTEMPTS + ')';
-      }
-      setTimeout(() => loadSheet(attempt + 1, opts), wait);
-      return;
-    }
-    // Falla definitiva. Si ya hay datos (en memoria o en caché), NO bloqueamos:
-    // mostramos lo último bueno y avisamos discretamente.
-    if (background || haveUsableData()) {
-      renderFromCacheIfNeeded();
-      overlay.classList.add('hidden');
-      toast('No se pudo actualizar desde Google Sheets. Mostrando los últimos datos.', 3500);
-      const sb = document.getElementById('statusBadge');
-      if (sb) sb.textContent += ' · sin conexión';
-      return;
-    }
-    // Primera carga y sin caché: error bloqueante con opción de reintentar.
-    txt.textContent = 'No se pudo cargar el Sheet.';
-    document.querySelector('.loading-error')?.remove();
-    const errBox = document.createElement('div');
-    errBox.className = 'loading-error';
-    errBox.innerHTML =
-      'Error: ' + escapeHtml(msg) +
-      '<br><br>Verifica que el Sheet siga siendo público (Cualquier persona con el enlace).' +
-      '<br><a href="https://docs.google.com/spreadsheets/d/' + SHEET_ID + '" target="_blank">Abrir el Sheet</a>' +
-      '<br><br><button onclick="loadSheet(1,{force:true})" style="margin-top:8px;padding:6px 14px;background:#22c55e;color:#0d1421;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Reintentar</button>';
-    overlay.appendChild(errBox);
-    document.getElementById('statusBadge').textContent = 'Error al cargar';
-  };
-
-  window[cb] = function(response) {
-    cleanup();
-    try {
-      const rows = gvizToRows(response);
-      DATA_TS = Date.now(); DATA_FROM_CACHE = false;
-      // Si el usuario ya navegó a rutas/paradas, actualizamos datos sin re-render
-      // para no interrumpir (no recargar el mapa debajo de sus pies).
-      processRows(rows, { skipRender: background && STATE.view !== 'plants' });
-      markFreshness();
-      saveCache(rows);
-      overlay.classList.add('hidden');
-    } catch(err) {
-      fail(err.message || String(err));
-    }
-  };
-
-  const script = document.createElement('script');
-  script.id = cb;
-  script.src = url;
-  script.onerror = () => {
-    cleanup();
-    fail('El navegador no pudo cargar la respuesta del Sheet. Revisa que sea público con acceso "Cualquier persona con el enlace".');
-  };
-  timeoutId = setTimeout(() => {
-    cleanup();
-    fail('Timeout esperando la respuesta del Sheet.');
-  }, TIMEOUT_MS);
-  document.body.appendChild(script);
+  render();
 }
-
-/* Arranque: pinta primero desde caché (si existe) y refresca en segundo plano.
-   Así el tablero abre al instante y, aunque Google falle, siempre hay datos. */
-function init() {
-  const cached = loadCache();
-  if (cached) {
-    DATA_TS = cached.ts; DATA_FROM_CACHE = true;
-    try {
-      processRows(cached.rows);
-      markFreshness();
-      document.getElementById('loadingOverlay').classList.add('hidden');
-    } catch (e) {}
-    loadSheet(1, { background: true });
-  } else {
-    loadSheet(1, { background: false });
-  }
-}
+let KEEP_MAP_VIEW = null;
 
 function applySemanaFilter() {
   if (STATE.semana === '__ALL__' || !STATE.semana) RECORDS = RECORDS_ALL.slice();
@@ -1238,7 +1581,9 @@ function initMap(stops, list) {
   if (latlngs.length > 1) {
     mapRouteLayer = L.polyline(latlngs, {color: '#0d1421', weight: 2, opacity: 0.35, dashArray: '5,7'}).addTo(mapInstance);
   }
-  if (bounds.length > 1) mapInstance.fitBounds(bounds, {padding: [40,40]});
+  if (KEEP_MAP_VIEW) mapInstance.setView(KEEP_MAP_VIEW.center, KEEP_MAP_VIEW.zoom, {animate: false});
+  else if (bounds.length > 1) mapInstance.fitBounds(bounds, {padding: [40,40]});
+  KEEP_MAP_VIEW = null;
 
   fetchAndDrawRoadRoute(latlngs);
 
@@ -1453,7 +1798,18 @@ document.getElementById('semanaFilter').addEventListener('change', (e) => {
   applySemanaFilter();
   render();
 });
-document.getElementById('refreshBtn').addEventListener('click', () => loadSheet(1, {force:true}));
+document.getElementById('refreshBtn').addEventListener('click', () => {
+  if (!ADMIN) { reloadKeepingView(); return; }
+  if (BUSY) return;
+  if (DIR && CONN === 'prompt') resumeFolder();
+  else if (DIR) { CONN = 'ok'; checkFolder(true); }
+  else pickFolder();
+});
+document.getElementById('folderBtn').addEventListener('click', () => { if (!BUSY) folderAction(); });
+document.getElementById('outBtn').addEventListener('click', () => { if (!PUBLISHING) (OUT && PUB_STATE === 'prompt') ? resumeOut() : pickOut(); });
+document.getElementById('connectBtn').addEventListener('click', () => folderAction());
+document.getElementById('manualBtn').addEventListener('click', () => $id('fileInput').click());
+document.getElementById('fileInput').addEventListener('change', (e) => { manualFile(e.target.files[0]); e.target.value = ''; });
 document.getElementById('exportBtn').addEventListener('click', () => exportCurrentView());
 
 // Keyboard: Alt+← as back shortcut
